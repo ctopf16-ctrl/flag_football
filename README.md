@@ -26,23 +26,60 @@ Open the link and turn your phone sideways. For the best experience, add it to y
 
 ## On a computer
 
-| | Mouse | Keyboard |
+You can play with just the keyboard, just the mouse, or both. W/A/S/D work the same as the arrow keys.
+
+| | Keyboard | Mouse |
 |---|---|---|
-| Snap | Click the field or **HIKE** | Space or Enter |
-| Throw | Click, drag back to aim, release | |
-| Bullet / regular pass | Right-click to switch, any time the QB has the ball (before the snap, before aiming, or mid-aim). Each play starts as regular. | B (or Space after the snap) |
-| Hand off | Click the runner | |
-| QB run | Drag forward, or aim backward | |
-| Steer | Hold and drag | W / S or ↑ / ↓ |
-| Juke | Flick up or down | Space |
-| Stutter / burst | Flick back / flick forward | A / D (or ← / →) |
-| Next play | | Enter |
-| Back to plays | | Esc |
-| Fullscreen | | F |
+| Snap | Space or Enter | Click the field or **HIKE** |
+| Move the QB | Arrow keys. Run past the line of scrimmage to take off (when a rusher is coming) | |
+| Hand off | **H** gives it to the closest runner. Press it a moment early and the QB gives it as soon as the runner gets there | Click the runner |
+| Throw | **1–4** throws to that read, or **X / Y / Z / C** throws to that player. The QB leads the receiver, and throws are less accurate on the move or under pressure | Click, drag back to aim, release |
+| Bullet / regular pass | **B** (or Space after the snap) | Right-click to switch, any time the QB has the ball (before the snap, before aiming, or mid-aim). Each play starts as regular. |
+| QB run | Arrow keys | Drag forward, or aim backward |
+| Steer the runner | ↑ / ↓ | Hold and drag |
+| Juke | Space (or J) | Flick up or down |
+| Slow down / stutter | ← (hold to keep slowing) | Flick back |
+| Burst | → | Flick forward |
+| Next play / OK | Enter. When there's a choice like 1 PT / 2 PT, press 1 or 2 | |
+| Back to plays | Esc (before the snap) | |
+| Fullscreen | F | |
+
+When the QB has the ball, each receiver shows a number for their read, and a runner who can take a handoff flashes **H**.
+
+## Season mode
+
+Tap **🏆 SEASON** on the title screen.
+
+1. **Enter your name**, name your team and pick its colors.
+2. **Play a 7-week season.** You play each of the 7 other teams once, roughly from the easiest to the hardest. The other teams play each other too, and those scores show up in the standings.
+3. **Top 4 make the playoffs.** It's 1 vs 4 and 2 vs 3 in the semifinals, and the winners play in **THE FLAG BOWL**.
+4. **Ties go to overtime.** In a season game, each side gets a 2-point try until somebody wins.
+
+### The teams
+
+Each team is rated 1–5 on offense and defense. Offense is how often they score on their drives. Defense is how fast their defenders react, how tight they cover, how often they rush, and how often they pick the ball off. Each team also has its own favorite coverages and its own rush rate.
+
+| Team | Offense | Defense | Style |
+|---|---|---|---|
+| Maple Hollow Moose | 1 | 2 | A young team. Soft zones and an offense that sputters. A good warm-up. |
+| Sunset Coast Stingrays | 5 | 1 | An air-raid offense that scores almost every time. Their defense can't stop anybody, so expect a shootout. |
+| Bayside Blitz | 2 | 5 | The best defense in the league: fast defenders, tight man coverage and a rusher on almost every play. Their offense barely moves. |
+| Cedar Falls Comets | 4 | 2 | A quick-strike offense. Their defense gives up big plays, so take your shots. |
+| Thunder Valley Bolts | 3 | 3 | Right in the middle, and they mix up every coverage. |
+| Iron Ridge Grizzlies | 3 | 4 | A tough defense that loves two deep safeties. Their offense grinds out long drives. |
+| Granite Peak Goats | 5 | 4 | Last year's champions. A great offense and a smart defense that rarely gets fooled. |
+
+Before each game, the hub shows your next opponent with a scouting report: their ratings, their favorite coverages and how often they rush. Ratings move a little from one season to the next.
+
+### Saving your season
+
+The season is saved under your name on the device you play on, so more than one person can each keep a season on the same device. Next time, type the same name (capitals don't matter) to pick up where you left off. A game in progress is saved too: leave in the middle of a game with **◀ SEASON** and the hub will show **▶ RESUME**.
+
+On the season hub you can check the **standings**, the **schedule** with every score, scouting info on each **team**, and your **stats**. **◀ MENU** on the play-call screen goes back to the title. **KICK OFF** on the title screen still plays a quick HOME vs AWAY game, and that game doesn't count toward your season.
 
 ## Saving
 
-Your plays from the play maker, keep/toss picks, route tweaks and settings are saved in your browser on the device you play on. They don't sync between devices.
+Your plays from the play maker, keep/toss picks, route tweaks, settings and seasons are saved in your browser on the device you play on. They don't sync between devices.
 
 The first time the game opens on a device, My Plays starts with the plays drawn in the original version, and the New Plays already kept (Mesh, Dagger, Bunch Spot) are in the playbook. After that, your own changes on that device win.
 
