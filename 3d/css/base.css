@@ -159,3 +159,8 @@ h1,h2,h3{margin:0;font-weight:400}
 #lay{background:radial-gradient(ellipse 75% 85% at 50% 52%,transparent 55%,rgba(0,40,20,.16))}
 #lay[data-look=night]{background:radial-gradient(ellipse 70% 82% at 50% 52%,transparent 38%,rgba(2,14,30,.62))}
 #lay[data-look=dusk]{background:radial-gradient(ellipse 75% 85% at 50% 52%,transparent 50%,rgba(50,14,40,.3))}
+
+.tool[hidden]{display:none}.tool.dim{opacity:.55}.tool .ic{width:1.35rem;height:1.35rem}
+#read .pn{background:none;padding:.1rem .2rem;font:400 1.05rem/1 var(--head);text-shadow:0 .1rem .4rem rgba(0,40,25,.7)}
+#read .pn b{font:800 .95rem/1 var(--lab);background:var(--flag);color:var(--ink);border-radius:.3rem;padding:.2rem .4rem;text-shadow:none}
+#maker.on~#mkToast{top:auto;bottom:calc(var(--sb) + .4rem)}

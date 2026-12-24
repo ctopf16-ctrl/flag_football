@@ -3,6 +3,7 @@
 const root=document.documentElement;
 // ---- icons ----
 const IC={
+ route:'<path d="M6 20V9h11M13 5l4 4-4 4"/><circle cx="6" cy="20" r="1.6"/>',
  back:'<path d="M15 5l-7 7 7 7"/>',next:'<path d="M9 5l7 7-7 7"/>',play:'<path class="f" d="M7 4.5v15l12-7.5z" fill="currentColor"/>',
  flip:'<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>',swap:'<path d="M8 4v15M4 8l4-4 4 4M16 20V5M12 16l4 4 4-4"/>',
  on:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a9 9 0 010 12"/>',sfx:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 010 7"/>',off:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/>',
@@ -10,8 +11,8 @@ const IC={
  cup:'<path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4c0 3 1 5 3.4 5M17 6h3c0 3-1 5-3.4 5M12 14v4M8 20h8"/>',ball:'<path d="M4 20C2 11 11 2 20 4c2 9-7 18-16 16zM9 15l6-6M10.5 11l2.5 2.5"/>',
  check:'<path d="M5 12.5l4.5 4.5L19 7"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',undo:'<path d="M9 5L4 10l5 5M4 10h10a5 5 0 010 10h-3"/>',plus:'<path d="M12 5v14M5 12h14"/>',
  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',redo:'<path d="M20 11a8 8 0 10-2 6M20 5v6h-6"/>',open:'<path d="M3 7h7l2 2h9v10H3z"/>',hand:'<path d="M8 12V6a1.5 1.5 0 013 0v5V4.500a1.5 1.5 0 013 0V11V6a1.5 1.5 0 013 0v8c0 4-2 6-5 6-3 0-4.5-1.5-6-4l-2-3.500c.8-1 2-.8 3 .5z"/>',
- eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.500a2.5 2.5 0 114 2c-1 .7-1.5 1.2-1.5 2.300M12 17v.1"/>',trash:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
- bolt:'<path d="M13 3L5 13h6l-1 8 8-10h-6z"/>',star:'<path d="M12 4l2.5 5.2 5.7.700-4.2 3.9 1.1 5.7-5.1-2.9-5.1 2.9 1.1-5.700L3.8 9.900l5.7-.700z"/>',target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20c1-4 4-5.5 7.5-5.500s6.5 1.5 7.5 5.5"/>',move:'<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>'};
+ eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1.2-1.5 2.3M12 17v.1"/>',trash:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
+ bolt:'<path d="M13 3L5 13h6l-1 8 8-10h-6z"/>',star:'<path d="M12 4l2.5 5.2 5.7.7-4.2 3.9 1.1 5.7-5.1-2.9-5.1 2.9 1.1-5.700L3.8 9.900l5.7-.700z"/>',target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20c1-4 4-5.5 7.5-5.500s6.5 1.5 7.5 5.5"/>',move:'<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>'};
 const icon=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||''}</svg>`;
 // ---- play diagram: offense goes left to right, like on the field ----
 let did=0;
@@ -49,6 +50,7 @@ window.snap=()=>{if(G.phase!=='pre')return;closePick();$('#preBar').classList.re
 document.addEventListener('click',e=>{const b=e.target.closest('.sndB');if(b){e.stopPropagation();cycleSnd()}});
 $('#spd').onclick=()=>{setSpeed((SPI+1)%3);beep(620,.04)};
 $('#hike').onclick=()=>snap();
+$('#rts').innerHTML=icon('route');$('#help').innerHTML=icon('help');$('#rts').onclick=()=>{G.showRoutes=G.showRoutes===false;beep(620,.04)};$('#help').onclick=()=>how();
 $('#chg').onclick=()=>{if(G.practice){if(G.practice.study)backToStudy();else backToMaker()}else toCall()};
 
 // ---- results. The engine writes the words; this decides how big a moment it is ----
@@ -87,6 +89,7 @@ function ideaRow(){const el=$('#bIdea');if(!P||!P.idea){el.innerHTML='';return}c
 // ---- scoreboard and live controls, refreshed from the main loop only when something changed ----
 const LAST={};const put=(k,sel,html)=>{if(LAST[k]===html)return false;LAST[k]=html;$(sel).innerHTML=html;return true};
 const title=s=>s.toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase());
+UI.name=()=>P&&P.name?`<span class="pn">${P.idea&&!IDEA_ST[P.id]&&!G.practice?'<b>New play</b>':''}${esc(UI.titleCase(P.name))}</span>`:'';
 UI.hud=()=>{
  const ph=G.phase,on=['pre','live','air','run','dead'].includes(ph);$('#hud').classList.toggle('on',on);if(!on)return;
  const pat=G.mode==='pat',left=G.practice||pat?0:5-G.down;
@@ -96,12 +99,14 @@ UI.hud=()=>{
  if(put('bug','#bug',`<div class="tm" style="--tc:${UNI.off.j}">${esc(title(UNI.hn))}<b id="bh">${G.home}</b></div><div class="tm" style="--tc:${UNI.def.j}">${esc(title(UNI.an))}<b id="ba">${G.away}</b></div><div class="ck">${G.ot?'OT':fmt(G.clock)}<small>${G.ot?'Overtime':'Quarter '+Math.min(4,G.q)}</small></div><div class="sit">${left?`<span class="belt">${[0,1,2,3].map(i=>`<i class="${i>=left?'gone':''}"></i>`).join('')}</span>`:''}<span>${sit}<small>${spot}</small></span></div>`)){
   if(oh!=null&&oh!==G.home)$('#bh').classList.add('bump');if(oa!=null&&oa!==G.away)$('#ba').classList.add('bump');LAST.h=G.home;LAST.a=G.away}
  // the key to read, before the snap
- let r='';if(ph==='pre'){const key=(P.mine?P.key:relab(P.key))||'';r=`<span class="${G.rushOn?'rush':'norush'}">${G.rushOn?'Rusher coming. QB can run.':'No rush. QB must throw.'}</span>${key?`<span><small>${P.mine?'':'Key'}</small>${esc(P.mine?key:key.charAt(0)+lowKey(key))}</span>`:''}`}
- put('read','#read',r);
+ let r='';if(ph==='pre'){const key=(P.mine?P.key:relab(P.key))||'';r=`${UI.name()}<span class="${G.rushOn?'rush':'norush'}">${G.rushOn?'Rusher coming. QB can run.':'No rush. QB must throw.'}</span>${key?`<span><small>${P.mine?'':'Key'}</small>${esc(UI.lowKey(key))}</span>`:''}`}
+ else if(ph==='live')r=UI.name();
+ put('read','#read',r);if(ph==='pre'){put('chg','#chg',G.practice?G.practice.study?'Study':'Play maker':'Plays');const n=G.showRoutes!==false?'on':'';if(LAST.rts!==n){LAST.rts=n;$('#rts').classList.toggle('dim',!n);$('#rts').setAttribute('aria-pressed',!!n)}}
+ $('#rts').hidden=$('#help').hidden=ph!=='pre';
  // live controls
  const M=INPUT==='mouse',kb=(k,t)=>`<kbd>${k}</kbd> ${t}`;let l='';
  if(ph==='live'&&BALL.st==='qb'){const bul=aim?aim.bullet:nextBullet;const can=P.runners.length?handTarget():null;
-  if(!M){l=`<button class="btn ghost${bul?' hot':''}" data-l="bul">${icon('bolt')}${bul?'Bullet on':'Bullet'}</button>`;if(P.runners.length)l+=`<button class="btn ${can?'flag':'ghost'}" data-l="hand">Hand off ${P.runners.map(DL).join('/')}</button>`}
+  if(!M){l=`<button class="btn ghost${bul?' hot':''}" data-l="bul">${icon('bolt')}${bul?'Bullet on':'Bullet'}</button>`;if(P.runners.length)l+=`<button class="btn ${can?'flag':'ghost'}" data-l="hand">Hand off ${P.runners.map(DL).join('/')}</button>`;if(!aim)l+=`<div class="tip">Pull back to aim, let go to throw<br>${G.rushOn?'Push forward or tap the QB to run':'Second finger: bullet'}</div>`}
   else l=`<div class="tip">${[kb('Arrows','move'),(P.prog.length?kb('1–'+P.prog.length,'throw'):''),(P.runners.length?kb('H','hand off'):''),kb('B',bul?'regular pass':'bullet')].filter(Boolean).join(' &nbsp; ')} &nbsp; or drag back to aim</div>`}
  else if(ph==='run'){const ready=burstCD<=0;l=M?`<div class="tip">${kb('↑ ↓','steer')} &nbsp; ${kb('Space','juke')} &nbsp; ${kb('←','slow')} &nbsp; ${kb('→','burst')}</div>`:`<div class="tip">${ready?'Burst ready: flick forward':'Burst recharging'}</div>`}
  else if(ph==='pre'&&!M&&P&&!P.vars)l='';
@@ -129,7 +134,9 @@ UI.title=()=>{const p=curPlayer();
  document.querySelectorAll('#speeds button').forEach(b=>b.onclick=()=>{setSpeed(+b.dataset.s);beep(600,.04)})};
 UI.showTitle=()=>{G.phase='title';UI.title();$('#title').classList.add('on')};
 function how(){let e=$('#how');if(!e){e=document.createElement('div');e.id='how';e.className='ov';$('#stage').appendChild(e);e.onclick=ev=>{if(ev.target===e||ev.target.closest('.btn'))e.classList.remove('on')}}
- const rows=INPUT==='touch'?[['Snap','Tap the field or Hike'],['Throw','Pull back, aim, release'],['Bullet pass','Tap Bullet, or a second finger while aiming'],['Hand off','Tap the runner or Hand off'],['QB run','Push forward, or aim backward'],['Steer','Hold and drag'],['Juke','Flick up or down'],['Burst / stutter','Flick forward / flick back']]
+ const rows=INPUT==='touch'?[['Snap','Tap the field or Hike'],['Throw','Pull back, aim, release'],['Bullet pass','Tap Bullet, or a second finger while aiming'],['Hand off','Tap the runner or Hand off'],['QB run','Push forward, aim backward or tap the QB'],['Steer','Hold and drag'],['Juke','Flick up or down'],['Burst / stutter','Flick forward / flick back']]
   :[['Snap','Space, or click the field'],['Move the QB','Arrow keys'],['Throw','1–4 or X Y Z C, or drag back and release'],['Bullet pass','B or right-click'],['Hand off','H, or click the runner'],['QB run','Run past the line, or aim backward'],['Steer','↑ ↓, or hold and drag'],['Juke','Space, or flick up or down'],['Burst / slow','→ / ←'],['Fullscreen','F']];
  e.innerHTML=`<div class="card scroll"><h2 class="disp" style="font-size:1.8rem">Controls</h2><div class="g">${rows.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div><button class="btn">Got it</button></div>`;e.classList.add('on')}
+// while the controls are open, keys close them instead of snapping the ball
+window.addEventListener('keydown',e=>{const h=$('#how');if(h&&h.classList.contains('on')){e.stopImmediatePropagation();e.preventDefault();if(!e.repeat)h.classList.remove('on')}},true);
 })();
