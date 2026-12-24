@@ -32,9 +32,9 @@ html.desktop #cv{cursor:crosshair}
 .ic.f{fill:currentColor;stroke:none}
 
 /* ---- buttons ---- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4em;min-height:2.5rem;padding:.3rem 1rem;border-radius:var(--rs);background:var(--pine);color:#fff;font:800 1.15rem/1 var(--lab);letter-spacing:.01em;white-space:nowrap;transition:transform .12s,filter .12s,background .12s}
+.btn,.again{display:inline-flex;align-items:center;justify-content:center;gap:.4em;min-height:2.5rem;padding:.3rem 1rem;border-radius:var(--rs);background:var(--pine);color:#fff;font:800 1.15rem/1 var(--lab);letter-spacing:.01em;white-space:nowrap;transition:transform .12s,filter .12s,background .12s}
 .btn:active{transform:translateY(.1rem) scale(.98)}
-.btn.quiet{background:var(--mist);color:var(--ink)}               /* secondary on light */
+.btn.quiet,.again{background:var(--mist);color:var(--ink)}               /* secondary on light */
 .btn.ghost{background:rgba(9,38,29,.72);color:#fff}                /* secondary over the field */
 .btn.danger{background:var(--coral);color:#fff}
 .btn.on{background:var(--go);color:#fff}
@@ -156,3 +156,6 @@ h1,h2,h3{margin:0;font-weight:400}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 
 .finS i{font:400 1.6rem/1 var(--head);color:var(--ink3);font-style:normal}
+#lay{background:radial-gradient(ellipse 75% 85% at 50% 52%,transparent 55%,rgba(0,40,20,.16))}
+#lay[data-look=night]{background:radial-gradient(ellipse 70% 82% at 50% 52%,transparent 38%,rgba(2,14,30,.62))}
+#lay[data-look=dusk]{background:radial-gradient(ellipse 75% 85% at 50% 52%,transparent 50%,rgba(50,14,40,.3))}

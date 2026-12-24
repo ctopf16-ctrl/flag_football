@@ -63,14 +63,19 @@ window.banner=(t,s,btns,showIdea)=>{
  let head='',body=s;if(play){const i=s.indexOf('<br>');head=i<0?s:s.slice(0,i);body=i<0?'':s.slice(i+4);if(head.length>46){body=s;head=''}}
  if(G.phase==='final'){const m=s.split('<table>')[0],x=m.match(/<\/div>([\s\S]*)$/),st=G.stats,extra=(x?x[1]:'').replace(/<[^>]+>/g,'').trim();
   body=`<div class="finS"><span>${esc(UNI.hn)}</span><b>${G.home}</b><i>–</i><b>${G.away}</b><span>${esc(UNI.an)}</span>${G.ot?'<span class="mut">OT</span>':''}</div>${extra?`<p style="margin:.6rem 0">${extra}</p>`:''}<div class="fin">${[['Comp/att',st.comp+'/'+st.att],['Pass yd',st.pyd],['Rush yd',st.ryd],['TD',st.td],['INT',st.int],['Sacks',st.sack]].map(([l,v])=>`<div><b>${v}</b>${l}</div>`).join('')}</div>`}
- $('#bMeta').innerHTML=head;$('#bSub').innerHTML=body;$('#bSub').scrollTop=0;
+ $('#bMeta').innerHTML=head;$('#bSub').innerHTML=body;calm($('#bMeta'));calm($('#bSub'));$('#bSub').scrollTop=0;
  if(showIdea)ideaRow();else $('#bIdea').innerHTML='';
  const b=$('#bBtns');b.innerHTML='';bAt=performance.now();
  // same play again, right from the result: one tap instead of a trip through the playbook
- if(play&&!G.practice&&G.mode==='normal'&&pending&&/gain|sack|inc/.test(pending.type)&&P){const id=P.id,e=document.createElement('button');e.className='btn quiet again';e.innerHTML=icon('redo')+'Same play';e.onclick=()=>{unlockAudio();nextPlay();if(G.phase==='call'&&!ovOn('#banner'))startPlay(id)};b.appendChild(e)}
+ if(play&&!G.practice&&G.mode==='normal'&&pending&&/gain|sack|inc/.test(pending.type)&&P){const id=P.id,e=document.createElement('button');e.className='again';e.innerHTML=icon('redo')+'Same play';e.onclick=()=>{unlockAudio();nextPlay();if(G.phase==='call'&&!ovOn('#banner'))startPlay(id)};b.appendChild(e)}
  btns.forEach(([l,f],i)=>{const e=document.createElement('button');e.className='btn '+(i===btns.length-1||btns.length===2&&/PT/.test(l)?'flag':'quiet');e.textContent=sentence(l);e.onclick=ev=>{ev.stopPropagation();unlockAudio();f()};b.appendChild(e)});
  $('#preBar').classList.remove('on');SCENE.moment(t,big)};
 window.hideBanner=()=>$('#banner').classList.remove('on');
+// the shared engine writes some lines in arcade capitals: team names become names, the rest becomes a sentence
+const KEEP=/^(QB|RB|RPO|TD|INT|PAT|OT|Q[1-4]|[XYZCHD]|YD)$/,NAMES=()=>[UNI.hn,UNI.an].concat(TEAMS.flatMap(t=>[t.name,t.city])).join(' ').toUpperCase().split(/\s+/);
+function calm(el){const names=NAMES(),w=document.createTreeWalker(el,4);let n,open=true;while(n=w.nextNode()){n.data=n.data.replace(/[A-Z][A-Z’']*[A-Z]\b|\b[A-Z]\b|[a-z]+|[·:.!?]/g,(m,i,all)=>{
+  if(/[·.!?]/.test(m)){open=true;return m}if(m===':')return m;if(/^[a-z]/.test(m)){open=false;return m}if(KEEP.test(m)&&!/^[A-Z]{3}/.test(m)||m.length<2){open=false;return m}
+  if(!KEEP.test(m)&&/^[A-Z]/.test(m)){if(m.length>1&&m===m.toUpperCase()){const cap=open||names.includes(m)||/^COVER$/.test(m)&&0;open=false;return cap?m[0]+m.slice(1).toLowerCase():m.toLowerCase()}}open=false;return m});if(n.parentNode&&n.nextSibling===null&&n.parentNode.nextSibling&&n.parentNode.nextSibling.nodeName==='BR')open=true;if(n.nextSibling&&n.nextSibling.nodeName==='BR')open=true}}
 const sentence=l=>{l=l.replace(/[▶◀↻✎]/g,'').trim();return /PT$/.test(l)?l.replace('PT','point'+(l[0]==='2'?'s':'')):l.charAt(0)+l.slice(1).toLowerCase()};
 UI.sentence=sentence;
 // tapping the field moves on too, when there's only one thing to do next

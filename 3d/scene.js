@@ -11,11 +11,11 @@ const LOOK={
  day:{sun:'#fff3d8',si:3.0,dir:[-.45,1,.42],top:'#3f9fe0',hor:'#cfeefa',low:'#e9f6ea',hs:'#cfeaff',hg:'#5f8f58',hi:1.55,fog:'#cdeaf0',rim:'#ffffff',lamp:0,crowd:1},
  gold:{sun:'#ffd9a0',si:3.3,dir:[-.95,.78,.34],top:'#4a9ccc',hor:'#ffd9a3',low:'#ffe9c4',hs:'#cfe6f2',hg:'#6f8a4a',hi:1.35,fog:'#f3dcb6',rim:'#ffcf8a',lamp:0,crowd:1},
  dusk:{sun:'#ffb68a',si:3.1,dir:[-1.05,.6,.3],top:'#38507f',hor:'#ff9d74',low:'#ffc79a',hs:'#b9b6de',hg:'#54705a',hi:2.0,fog:'#d99a86',rim:'#ffb18a',lamp:.8,crowd:.85},
- night:{sun:'#eaf4ff',si:2.5,dir:[-.35,1,.5],top:'#06121f',hor:'#14384a',low:'#1d4a55',hs:'#86aede',hg:'#1f4a48',hi:.8,fog:'#0f2c38',rim:'#d9f1ff',lamp:1,crowd:.7}};
+ night:{sun:'#eaf4ff',si:2.35,dir:[-.35,1,.5],top:'#06121f',hor:'#14384a',low:'#1d4a55',hs:'#86aede',hg:'#1f4a48',hi:.62,fog:'#0f2c38',rim:'#d9f1ff',lamp:1,crowd:.7}};
 let lookNow='';
 function setLook(n){if(n===lookNow)return;lookNow=n;const L=LOOK[n];sun.color.set(L.sun);sun.intensity=L.si;sunDir.set(...L.dir).normalize();hemi.color.set(L.hs);hemi.groundColor.set(L.hg);hemi.intensity=L.hi;
  sky.material.uniforms.top.value.set(L.top);sky.material.uniforms.hor.value.set(L.hor);sky.material.uniforms.low.value.set(L.low);sky.material.uniforms.sunC.value.set(L.sun);sky.material.uniforms.night.value=n==='night'?1:0;sky.material.uniforms.dir.value.copy(n==='night'?new V3(0,-1,0):sunDir);
- scn.fog.color.set(L.fog);U.rim.value.set(L.rim);lampMat.color.set(L.lamp?'#ffffff':'#c9d3cf');glows.forEach(g=>g.visible=L.lamp>0);glowMat.opacity=L.lamp*.55}
+ scn.fog.color.set(L.fog);U.rim.value.set(L.rim);lampMat.color.set(L.lamp?'#ffffff':'#c9d3cf');glows.forEach(g=>g.visible=L.lamp>0);glowMat.opacity=L.lamp*.55;$('#lay').dataset.look=n}
 const sunDir=new V3(-1,.8,.3).normalize();let lampMat,glowMat;const glows=[];
 function wantLook(){if(!G.season)return'gold';if(G.season.kind==='final')return'night';if(G.season.kind==='semi')return'dusk';const p=SEAS.players[G.season.pid],w=p?p.season.week:0;return['day','gold','day','dusk','gold','day','dusk'][Math.min(6,w)]}
 
