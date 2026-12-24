@@ -6,6 +6,10 @@ A retro flag football game where you play quarterback. Run your own playbook aga
 
 It's built for phones first and also works on a computer. The game checks what device you're on and sets up the controls to match.
 
+## Flag Bowl 3D
+
+Tap **PLAY FLAG BOWL 3D** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/3d/. It's the same game in a 3D stadium, with redesigned menus. The plays, rules, controls and difficulty are the same, and both versions share your saved plays, settings and seasons, so you can switch at any time.
+
 ## On your phone
 
 Open the link and turn your phone sideways. For the best experience, add it to your home screen so it opens full screen like an app:
@@ -96,4 +100,20 @@ The first time the game opens on a device, My Plays starts with the plays drawn 
 
 ## How it's built
 
-The whole game is one file, [`index.html`](index.html): plain HTML, CSS and JavaScript with a canvas for the field. The music and sound effects are generated live with the Web Audio API. There's no build step. Edit the file and push, and GitHub Pages serves the new version.
+The classic game is one file, [`index.html`](index.html): plain HTML, CSS and JavaScript with a canvas for the field. The music and sound effects are generated live with the Web Audio API. There's no build step. Edit the file and push, and GitHub Pages serves the new version.
+
+### The 3D version
+
+The 3D version is in [`3d/`](3d/) and draws the stadium with three.js. It has no build step to run either.
+
+**The rules live in one place: `index.html`.** The 3D version uses a copy of them in `3d/engine.js`, which is generated, so don't edit that file. After changing plays, rules or the season in `index.html`, run:
+
+```
+node tools/sync-3d.mjs          # rebuild 3d/engine.js
+node tools/sync-3d.mjs --check  # only check that it's up to date
+node tests/parity.mjs           # check that both versions play the same (--quick for a short run)
+```
+
+The parity test runs the same snaps, games and seasons through both versions and fails if any result differs. It needs Node and Playwright.
+
+Licenses for three.js and the fonts are in `3d/vendor/LICENSES.txt`.

@@ -1,0 +1,50 @@
+/* Play maker */
+#maker{background:var(--mist);flex-direction:column;gap:.55rem;padding:var(--st) var(--sr) var(--sb) var(--sl)}
+#mkTop{display:flex;align-items:center;gap:.4rem;flex:none}
+#mkTop .btn{padding:.3rem .8rem}
+#mkTop .btn.quiet,#mkTop .seg{background:#fff}
+#mkTop .btn.quiet.sel{background:var(--pine);color:#fff}
+#mkTop .btn.flag{padding-right:1.7rem}
+#mkTop .grow{flex:1 1 0}
+#mkTop .seg{flex:none}
+#mkTop .seg button{padding:0 .65rem;white-space:nowrap}
+#mkName,#mkKey{border:0;border-radius:var(--rs);background:#fff;height:2.5rem;padding:0 .8rem;font:700 max(1.05rem,16px)/1 var(--body);outline:0;color:var(--ink)}
+#mkName{flex:0 1 14rem;width:8rem;min-width:5rem}
+#mkName:focus,#mkKey:focus{box-shadow:inset 0 0 0 .14rem var(--go)}
+#mkBody{flex:1;min-height:0;display:flex;gap:.8rem}
+#mkLeft{display:flex;flex-direction:column;gap:.4rem;height:100%;flex:none}
+#mk{display:block;flex:none;width:auto;height:min(100% - 2.7rem,43vw);aspect-ratio:30/25.6;border-radius:var(--r);touch-action:none;cursor:crosshair}
+#mkHint{width:0;min-width:100%;height:2.3rem;font-size:.92rem;line-height:1.15rem;color:var(--ink2);overflow:hidden}
+#mkPanel{flex:1;min-width:0;background:#fff;border-radius:var(--r);padding:.7rem .8rem;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#mkPanel h3{font:800 1.02rem/1.2 var(--lab);color:var(--ink2);margin:.75rem 0 .35rem}
+#mkPanel p{margin:.6rem 0;font-size:.98rem;line-height:1.35;color:var(--ink2)}
+#mkPanel p.warn{background:#ffe7e1;color:#8a2412;border-radius:var(--rs);padding:.5rem .7rem}
+#mkPanel p.sync{font-size:.9rem;color:var(--ink3);margin-bottom:0}
+#mkPanel .hd{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+#mkPanel .hd>b{font:400 1.25rem/1.1 var(--head)}
+#mkPanel .row{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.7rem}
+#mkPanel h3+.row{margin-top:0}
+#mkPanel .btn{padding:.3rem .8rem;font-size:1.08rem;min-height:2.4rem}
+#mkPanel .mkw{display:flex;gap:.15rem}
+#mkPanel .mkw button{width:2.55rem;height:2.55rem;border-radius:50%;display:grid;place-items:center;font-size:1.25rem}
+#mkPanel .mkw button.on{background:var(--pine)}
+#mkPanel .seg .ic{width:1em;height:1em}
+#mkPanel .tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.35rem}
+#mkPanel .tiles.q{grid-template-columns:repeat(3,minmax(0,1fr))}#mkPanel .tiles.f{grid-template-columns:repeat(4,minmax(0,1fr))}
+#mkPanel .tile{background:var(--mist);border-radius:var(--rs);padding:.3rem .2rem .4rem;display:flex;flex-direction:column;align-items:center;gap:.1rem;font:800 .98rem/1.05 var(--lab);min-height:3.1rem;justify-content:flex-end;white-space:nowrap}
+#mkPanel .tile:active{background:var(--line)}
+html.desktop #mkPanel .tile:hover,html.desktop #mkPanel .mkp:hover{background:var(--line)}
+#mkPanel .gl{width:2.7rem;height:1.75rem}
+#mkPanel .tiles.f .gl{width:3.6rem;height:2.5rem;margin-top:.1rem}
+#mkPanel .opts{display:flex;flex-direction:column;gap:.4rem;margin-top:.8rem}
+#mkPanel .mko{display:flex;align-items:center;justify-content:space-between;gap:.6rem;font:800 1.05rem/1.1 var(--lab)}
+#mkPanel .mko .seg button{min-width:4.2rem;height:2.1rem}
+#mkKey{width:100%;background:var(--mist)}
+#mkPanel .mkr{display:flex;gap:.7rem;list-style-position:inside;margin:.4rem 0;padding:0;font-size:1.6rem}
+#mkPanel .mkr li{list-style:none}
+#mkPanel .pl.none{background:none;box-shadow:inset 0 0 0 .14rem var(--line)}
+#mkPanel .mkps{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.4rem,1fr));gap:.45rem}
+#mkPanel .mkp{background:var(--mist);border-radius:var(--rs);padding:.3rem;font:800 1rem/1.1 var(--lab);text-align:center}
+#mkPanel .mkp svg{width:100%;display:block;border-radius:.3rem;margin-bottom:.3rem}
+@media (max-width:760px){#mkUndo span,#mkOpen span{display:none}#mkTop .btn{padding:.3rem .6rem}#mkTop .seg button{padding:0 .45rem}#mkPanel{padding:.6rem}#mkPanel .hd .seg .ic{display:none}#mkPanel .hd .seg button{padding:0 .5rem}#mkPanel .hd{gap:.2rem}#mkPanel .mkw{gap:0}#mkPanel .hd>b{font-size:1.1rem}#mkPanel .hd .btn{padding:.3rem .55rem}#mkPanel .mkw button{width:2.3rem;height:2.3rem}#mkPanel .mkps{grid-template-columns:repeat(3,minmax(0,1fr))}#mkPanel .tiles.f{grid-template-columns:repeat(4,minmax(0,1fr))}#mkPanel .tiles{gap:.25rem}#mkPanel .tile{font-size:.92rem}}
+@media (min-width:1100px){#mkPanel .mkw{gap:0}#mkPanel .mkw button{width:2.4rem;height:2.4rem}#mkPanel .hd .seg button{padding:0 .6rem}#mkBody{gap:1.1rem}#mkPanel{padding:1rem 1.2rem}}

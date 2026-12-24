@@ -1,0 +1,40 @@
+/* Study: a clean whiteboard. Diagram on the left, the read on the right. */
+#study{background:#fff;flex-direction:column;gap:.6rem;padding:var(--st) var(--sr) 0 var(--sl)}
+#stTop{display:flex;align-items:center;gap:.7rem;flex:none}
+#stTop #stBack{padding-left:.6rem}
+#stTabs{display:flex;gap:.15rem;flex:1}
+#stTabs button{height:2.5rem;padding:0 .75rem;font:800 1.12rem/1 var(--lab);color:var(--ink2);white-space:nowrap;flex:none;border-bottom:.2rem solid transparent;display:flex;align-items:center;gap:.35rem}
+#stTabs button.on{color:var(--ink);border-color:var(--flag2)}
+#stTabs button.dr{color:var(--go);margin-left:auto}
+#stBody{flex:1;min-height:0;display:flex;gap:1.3rem}
+#stDia{flex:none;width:min(45%,(100vh - 4.6rem - var(--sb))*.98)}
+#stDia svg{width:100%;height:auto;display:block;border-radius:var(--r)}
+#stSide{flex:1;min-width:0;display:flex;flex-direction:column;gap:.5rem}
+#stChips{display:flex;flex-wrap:wrap;gap:.35rem;flex:none}
+#stChips .seg button{padding:0 .6rem;font-size:1rem;min-height:2.2rem}
+#stRight{flex:1;min-height:0;padding:0 .6rem 1.4rem 0;font-size:1.02rem;line-height:1.4;max-width:46rem}
+#stRight h2{font:400 1.5rem/1.1 var(--head);margin:.2rem 0 0;letter-spacing:-.01em}
+#stRight h2 span{color:var(--ink3);font:800 1.35rem/1 var(--lab);letter-spacing:0;white-space:nowrap}
+#stRight h3{font:800 1.12rem/1.2 var(--lab);margin:1rem 0 .15rem}
+#stRight p{margin:.35rem 0;color:var(--ink2)}#stRight p b{color:var(--ink)}
+#stRight .top{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+#stRight .key,#stRight .hot,#stRight .note{background:var(--mist);border-radius:var(--rs);padding:.55rem .75rem;color:var(--ink);margin:.6rem 0}
+#stRight .key{background:#fff3b0}
+#stRight .key,#stRight .hot{display:flex;gap:.6rem;align-items:flex-start}#stRight .key .ic,#stRight .hot .ic{margin-top:.15rem}
+#stRight .key b,#stRight .hot b{font:800 1.1em/1 var(--lab);margin-right:.25rem}
+#stRight .steps{list-style:none;margin:.4rem 0;padding:0;display:flex;flex-direction:column;gap:.55rem}
+#stRight .steps li{display:flex;gap:.65rem;align-items:flex-start}#stRight .steps p{margin:.12rem 0 0}
+#stRight .steps b{font:800 1.12rem/1.25 var(--lab)}
+#stRight .n{flex:none;width:1.75rem;height:1.75rem;border-radius:.45rem;background:var(--mist);display:grid;place-items:center;font:900 1.15rem/1 var(--lab);font-style:normal}
+#stRight .n.one{background:var(--flag)}#stRight .n.no{background:var(--coral);color:#fff;font-size:.95rem}
+#stRight .rt{display:flex;align-items:center;gap:.4rem;font:800 1.15rem/1.2 var(--lab)}#stRight .rt .pl{font-size:1rem}
+#stRight .leg{display:flex;flex-wrap:wrap;gap:.3rem 1rem;font:700 1rem/1.3 var(--lab)}#stRight .leg i{display:inline-block;width:.8rem;height:.8rem;border-radius:50%;margin-right:.35rem;vertical-align:-.05em;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+#stRight .ask{font:800 1.3rem/1.2 var(--lab);color:var(--ink);margin:.8rem 0 .5rem}
+#stRight .ans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;max-width:30rem}#stRight .ans .btn{min-height:2.9rem;justify-content:flex-start;font-size:1.2rem}
+#stRight .act{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0}
+#stRight .fb{display:flex;align-items:center;gap:.5rem;font:800 1.25rem/1.2 var(--lab);margin:.55rem 0}
+#stRight .fb .ic{padding:.22rem;width:1.7rem;height:1.7rem;border-radius:50%;color:#fff;background:var(--go);stroke-width:3.2}#stRight .fb.bad .ic{background:var(--coral)}
+#stChips .score{display:flex;gap:1.4rem;font:700 1.05rem/1 var(--lab);color:var(--ink2);align-items:center;min-height:2.6rem}#stChips .score b{font:400 1.35rem/1 var(--head);color:var(--ink);margin-right:.35rem}
+@media (max-width:950px){#stBody{gap:1rem}#stChips{gap:.3rem}#stChips .seg{gap:.05rem;padding:.15rem}#stChips .seg button{padding:0 .42rem;font-size:.98rem}#stTabs button{padding:0 .6rem;font-size:1.05rem}}
+@media (max-width:760px){#stRight h2{font-size:1.3rem}#stRight h2 span{display:block;font-size:1.15rem;margin-top:.2rem}#stRight .top{flex-wrap:nowrap}#stRight .ans .btn{padding:.3rem .6rem;font-size:1.1rem}}
+@media (min-width:951px){#stChips{gap:.25rem}#stChips .seg button{padding:0 .45rem}}

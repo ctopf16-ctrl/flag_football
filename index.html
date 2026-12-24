@@ -171,6 +171,13 @@ html.in-mouse .tHint,html.in-touch .dHint{display:none}
 /* season mode */
 #goRow{white-space:nowrap}#goRow .btn{padding:calc(var(--u)*6) calc(var(--u)*7)}
 #title .btn.season{background:#3fe08c;box-shadow:inset calc(var(--u)*-2) calc(var(--u)*-2) 0 #1d9a5a,0 0 0 calc(var(--u)*2) #000}
+/* link to the 3D version */
+#title{box-sizing:border-box;padding-bottom:calc(var(--u)*20)}#title .panel{padding-top:calc(var(--u)*7);padding-bottom:calc(var(--u)*7)}
+#go3d{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*7);margin:0 calc(var(--u)*3) calc(var(--u)*7);padding:calc(var(--u)*5) calc(var(--u)*8);font-size:calc(var(--u)*9);color:#fff;text-decoration:none;text-shadow:calc(var(--u)*1) calc(var(--u)*1) 0 #7c1f10;background:#ff5638;box-shadow:inset calc(var(--u)*-2) calc(var(--u)*-2) 0 #b8321a,inset calc(var(--u)*2) calc(var(--u)*2) 0 #ff8a70,0 0 0 calc(var(--u)*2) #000}
+#go3d i{font-style:normal;font-size:calc(var(--u)*6);color:#111;text-shadow:none;background:#ffd23f;padding:calc(var(--u)*2) calc(var(--u)*3);animation:go3d 1.2s steps(1) infinite}
+#go3d b{border-left:calc(var(--u)*7) solid #fff;border-top:calc(var(--u)*4.5) solid transparent;border-bottom:calc(var(--u)*4.5) solid transparent}
+#go3d:focus-visible{outline:calc(var(--u)*2) solid #fff;outline-offset:calc(var(--u)*2)}html.desktop #go3d:hover{filter:brightness(1.1)}
+@keyframes go3d{50%{background:#fff}}@media(prefers-reduced-motion:reduce){#go3d i{animation:none}}
 #season{background:#05070d;justify-content:flex-start;align-items:stretch;padding:calc(var(--u)*5) calc(var(--u)*6);gap:calc(var(--u)*4)}
 #snTop{display:flex;align-items:center;gap:calc(var(--u)*3);flex-wrap:wrap}
 #snTop .btn,#season .snCol .btn{font-size:calc(var(--u)*5.5);padding:calc(var(--u)*3.5) calc(var(--u)*5);margin:0}
@@ -221,7 +228,8 @@ td:last-child{text-align:right;color:#ffd23f}
  <div id="preBar"><button class="btn alt" id="chg">◀ PLAYS</button><button class="btn alt" id="rts">ROUTES: ON</button><button class="btn alt" id="spd">SPEED: 1X</button><div id="vBar"></div><button class="btn" id="hike">HIKE ▶</button></div>
 
  <div class="ov on" id="title"><button class="btn alt sndB" id="sndBtnT" style="position:absolute;bottom:calc(var(--u)*5);right:calc(var(--u)*5);font-size:calc(var(--u)*6);padding:calc(var(--u)*4) calc(var(--u)*6)">♪ SOUND: ON</button><div class="panel">
-  <h1>FLAG BOWL</h1><div class="sm" style="margin-bottom:calc(var(--u)*8)">QB EDITION · YOUR PLAYBOOK</div>
+  <h1>FLAG BOWL</h1><div class="sm" style="margin-bottom:calc(var(--u)*5)">QB EDITION · YOUR PLAYBOOK</div>
+  <a id="go3d" href="3d/"><i>NEW!</i>PLAY FLAG BOWL 3D<b></b></a>
   <div class="sm mut">DIFFICULTY</div>
   <div id="diffs"><button class="btn alt" data-d="0">ROOKIE</button><button class="btn sel" data-d="1">PRO</button><button class="btn alt" data-d="2">ALL-PRO</button></div>
   <div class="sm mut" style="margin-top:calc(var(--u)*4)">GAME SPEED</div>

@@ -1,0 +1,91 @@
+/* Season hub: the next game is the poster, everything else is on the noticeboard beside it. */
+#season{flex-direction:column;background:linear-gradient(rgba(16,57,45,.93),rgba(16,57,45,.86));padding:var(--st) var(--sr) var(--sb) var(--sl);gap:.55rem;z-index:3;align-items:center}
+#season>*{width:100%;max-width:76rem}
+.snTop{display:flex;align-items:center;gap:.9rem;color:#fff}.snTop h2{font-size:1.6rem}
+.snTop .btn{background:rgba(255,255,255,.13)}.snTop .btn .ic{margin-left:-.2rem}
+.snBody{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.7rem;min-height:0}
+.snPane{background:var(--chalk);border-radius:var(--r);padding:.9rem 1rem}
+.snPane.tabs{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.snPane.tabs>.seg{margin:.6rem .6rem .3rem}.snPane.tabs>.seg button{flex:1;min-height:2.3rem;padding:0 .4rem}
+.snIn{flex:1;padding:.2rem 1rem 1rem}
+#season h3:not(.disp){font:900 1.25rem/1.2 var(--lab)}
+#season p{margin:.45rem 0 0;font-size:1rem;line-height:1.38}
+#season .note{color:var(--ink2);font-size:.95rem}
+.sc{display:flex;gap:.45rem;color:var(--go);font-weight:700}.sc .ic{margin-top:.15em}
+/* a team is its flag: two colors on one ribbon */
+.tf{display:inline-block;width:1.15em;height:1.35em;flex:none;background:linear-gradient(90deg,var(--a) 60%,var(--b) 60%);clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)}
+
+/* ---- the matchup ---- */
+.snL{display:flex;flex-direction:column;gap:.6rem;border-radius:var(--r)}
+.match,.over,.snCard{border-radius:var(--r);background:var(--chalk);flex:none}
+.match{overflow:hidden}
+.mSides{position:relative;display:grid;grid-template-columns:1fr 1fr;height:9.2rem}
+.side{container-type:inline-size;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:.8rem .9rem}
+.side::before{content:"";position:absolute;inset:0;background:var(--tc)}
+.side.a::before{right:-1.6rem;clip-path:polygon(0 0,100% 0,calc(100% - 3.2rem) 100%,0 100%);z-index:1}
+.side.b{text-align:right;align-items:flex-end}.side.b::before{left:-1.6rem}
+.side>*{position:relative;z-index:2}
+.side small,.side b,.side span{max-width:100%}
+.side.b{align-items:stretch}
+.side small{font:700 1rem/1.1 var(--lab);opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.side b{font:400 2rem/1.02 var(--head);font-size:min(2.3rem,calc(112cqw/var(--n)));letter-spacing:-.02em;margin:.15rem 0 .3rem}
+.side span{font:800 1.1rem/1 var(--lab)}
+.mLab{position:absolute;z-index:3;top:.7rem;left:.9rem;background:var(--chalk);color:var(--ink);font:900 1.1rem/1 var(--lab);padding:.35rem .7rem;border-radius:2rem;display:flex;gap:.6rem;align-items:center}
+.match.final .mLab{background:var(--flag)}
+.cups{display:inline-flex;gap:.2rem}
+.mGo{display:flex;align-items:center;gap:.9rem;padding:.6rem}
+.mGo .btn{flex:1;min-height:3rem}
+.mSv{font:700 1rem/1.15 var(--lab);color:var(--ink2);padding-right:.5rem}.mSv b{display:block;font:400 1.4rem/1 var(--head);color:var(--ink)}
+.snCard{padding:.8rem 1rem .9rem}
+.snCard.row{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.5rem .6rem .5rem 1rem}
+.rates{display:flex;flex-wrap:wrap;gap:.35rem 1.4rem;margin-top:.45rem}
+.rate{display:flex;align-items:center;gap:.5rem;font:700 1.05rem/1 var(--lab);color:var(--ink2)}.rate b{color:var(--ink);font-weight:900}
+.pips{display:inline-flex;gap:.16rem}.pips i{width:.55rem;height:1.05rem;background:var(--line);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+.pips.o i.on{background:var(--coral)}.pips.d i.on{background:var(--pine3)}
+.over{background:var(--tc);padding:1.3rem 1.3rem 1.2rem}
+.over h3{font-size:2.1rem;line-height:1}.over .btn{margin-top:1rem}.ocup{font-size:2.6rem;line-height:1;margin-bottom:.4rem}
+
+/* ---- tables ---- */
+#season table{width:100%;border-collapse:separate;border-spacing:0;font:700 1.1rem/1.15 var(--lab)}
+#season td{padding:.44rem .3rem;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+#season td:first-child{text-align:left;color:var(--ink2);padding-left:.5rem}#season td:nth-child(2){text-align:left;width:60%}
+#season .hd td{color:var(--ink2);font-size:.95rem;padding-block:.25rem}
+#season tr.me td{background:var(--pine);color:#fff}#season tr.me td:first-child{border-radius:.4rem 0 0 .4rem}#season tr.me td:last-child{border-radius:0 .4rem .4rem 0}
+#season tr.cut td{border-bottom:.16rem dashed var(--flag2)}
+#season .lg td{color:var(--ink)}#season .lg td:nth-child(2){width:auto;text-align:center;font-weight:900}#season .lg td:nth-child(3){text-align:left;width:40%}#season .lg td:first-child{width:40%}
+.nmx{display:inline-flex;align-items:center;gap:.5rem;vertical-align:middle}
+#season .w{color:var(--go)}#season .l{color:var(--coral2)}#season .me .w{color:var(--flag)}
+.snIn h3{margin:1rem 0 .3rem}.snIn h3:first-child{margin-top:.4rem}
+.tm{border-bottom:1px solid var(--line);padding:.8rem 0}.tm:last-child{border:0}
+.tmH{display:flex;align-items:center;gap:.5rem;font-size:1.1rem}.tmH b{font:900 1.25rem/1.1 var(--lab);flex:1}.tmH span{font:800 1.1rem/1 var(--lab);color:var(--ink2)}
+.stG{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin-top:.4rem}
+.stG div{background:var(--mist);border-radius:var(--rs);padding:.6rem .2rem;text-align:center;font:700 .95rem/1.1 var(--lab);color:var(--ink2)}
+.stG b{display:block;font:400 1.4rem/1.2 var(--head);color:var(--ink);letter-spacing:-.02em}
+.brk{display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-items:center}
+.bx{font:800 1.05rem/1 var(--lab)}.bx+.bx{margin-top:.6rem}
+.bx small{font:700 .95rem/1.4 var(--lab);color:var(--ink2)}
+.bx>div{display:flex;align-items:center;gap:.4rem;background:var(--mist);padding:.4rem .5rem;margin-top:.15rem;border-radius:.35rem;min-height:2.1rem}
+.bx em{font-style:normal;color:var(--ink3);width:.7em}.bx>div b{margin-left:auto}.bx .nmx{overflow:hidden}
+.bx .out{opacity:.6}.bx .me{background:var(--pine);color:#fff}.bx .me em{color:var(--onpine2)}.bx .tbd{color:var(--ink3)}
+.bx.final>div.win{background:var(--flag);color:var(--ink)}
+
+/* ---- pick a player ---- */
+.pRow{display:flex;gap:.4rem;margin-top:.5rem;align-items:stretch}
+.pPick{flex:1;display:flex;align-items:center;gap:.8rem;background:var(--mist);border-radius:var(--rs);padding:.55rem .8rem;text-align:left}
+.pPick .tf{font-size:1.7rem}.pPick span{flex:1}.pPick b{display:block;font:900 1.25rem/1.1 var(--lab)}.pPick small{display:block;font:700 1rem/1.2 var(--lab);color:var(--ink2)}
+html.desktop .pPick:hover{background:var(--line)}
+.snPitch{color:#fff;align-self:center;padding:0 1.5rem 0 .5rem}.snPitch h3{font-size:2.5rem;line-height:1.02}#season .snPitch p{font-size:1.15rem;color:var(--onpine);max-width:26rem;margin-top:1rem}
+.pitchF{display:flex;gap:.4rem;margin-top:1.2rem;font-size:1.9rem;border-top:.25rem solid var(--onpine2);width:max-content;padding:0 .3rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:.6rem}
+#season label,.lb{font:800 1.05rem/1 var(--lab);color:var(--ink2);display:block}
+#season input{display:block;width:100%;margin-top:.35rem;height:2.8rem;border:0;border-radius:var(--rs);background:var(--mist);box-shadow:inset 0 0 0 1px var(--line);padding:0 .8rem;font:700 max(16px,1.1rem)/1 var(--body);color:var(--ink);outline-offset:0}
+#season input::placeholder{color:var(--ink3)}
+.lb{margin-top:.9rem}.cols{display:grid;grid-template-columns:repeat(8,1fr);gap:.2rem;margin:.4rem 0 .9rem}
+.cols button{font-size:1.65rem;line-height:0;height:2.9rem;border-radius:var(--rs);display:flex;align-items:center;justify-content:center}
+.cols button.on{background:var(--pine)}
+#snGo{width:100%}
+#season .bx.final>div.win em,.pPick .ic{color:inherit}
+#season.on~#mkToast{top:calc(var(--st) + .15rem);padding-block:.6rem}
+@media (max-width:760px){.snPitch h3{font-size:1.9rem}#season .snPitch p{font-size:1rem}.mSides{height:8.4rem}.bx .nmx{font-size:.95rem;gap:.3rem}.brk{gap:.5rem}#season input{padding:0 .5rem}}
+@media (min-height:620px){.mSides{height:min(30vh,17rem)}.mGo .btn{min-height:3.6rem;font-size:1.5rem}.side{padding:1.2rem}.side b{font-size:min(3.2rem,calc(112cqw/var(--n)))}#season td{padding-block:.62rem}.snCard{padding:1.1rem 1.2rem}}
+@media (max-height:619px){.side.a small{display:none}} /* the coach is already named top right, and long team names need the room */

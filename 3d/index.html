@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Flag Bowl 3D">
+<meta name="theme-color" content="#10392d">
+<meta name="description" content="Flag Bowl 3D: the same flag football playbook and rules as Flag Bowl QB, played in a 3D stadium.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Flag Bowl 3D</title>
+<script>
+// Device check, same as the classic game: phones/tablets get the touch setup, computers with a mouse get desktop extras.
+(function(){var mq=function(q){try{return window.matchMedia(q).matches}catch(e){return false}};
+ var touch=mq('(pointer:coarse)')||(!mq('(pointer:fine)')&&navigator.maxTouchPoints>0);
+ var c=document.documentElement.classList;c.add(touch?'touch':'desktop');c.add(touch?'in-touch':'in-mouse');})();
+</script>
+<link rel="preload" href="fonts/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/sofia-xc.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/call.css">
+<link rel="stylesheet" href="css/season.css">
+<link rel="stylesheet" href="css/maker.css">
+<link rel="stylesheet" href="css/study.css">
+</head>
+<body>
+<div id="stage">
+ <canvas id="cv" aria-label="Football field"></canvas>
+ <canvas id="lay" aria-hidden="true"></canvas>
+
+ <!-- in-game: scoreboard, tips, controls -->
+ <div id="hud">
+  <div id="bug"></div>
+  <div id="tools"><button class="tool" id="spd" aria-label="Game speed"></button><button class="tool sndB" id="sndHud" aria-label="Sound"></button></div>
+  <div id="read"></div>
+  <div id="live"></div>
+ </div>
+ <div id="preBar"><button class="btn ghost" id="chg">Plays</button><div id="vBar"></div><button class="btn flag" id="hike">Hike</button></div>
+
+ <div class="ov on" id="title"></div>
+ <div class="ov" id="call"></div>
+ <div class="ov" id="maker">
+  <div id="mkTop"><button class="btn quiet" id="mkBack">Back</button><input id="mkName" maxlength="24" placeholder="Play name" aria-label="Play name"><div class="seg" id="mkCat"><button data-c="PASS">Pass</button><button data-c="PA">Play action</button><button data-c="RUN">Run</button></div><span class="grow"></span><button class="btn quiet" id="mkUndo">Undo</button><button class="btn quiet" id="mkOpen">Open</button><button class="btn" id="mkSave">Save</button><button class="btn flag" id="mkTry">Try it</button></div>
+  <div id="mkBody"><div id="mkLeft"><canvas id="mk"></canvas><div id="mkHint"></div></div><div id="mkPanel"></div></div>
+ </div>
+ <div class="ov" id="season"></div>
+ <div class="ov" id="study"></div>
+ <div class="ov" id="lblPick"></div>
+ <div class="ov" id="vPick"></div>
+ <div class="ov" id="banner"><div class="card" id="bCard"><div id="bHead"><div id="bTitle"></div><div id="bMeta"></div></div><div id="bSub"></div><div id="bIdea"></div><div id="bBtns"></div></div></div>
+ <div id="mkToast" role="status"></div>
+</div>
+<div id="rotate"><div class="ph"></div><b>Turn your phone sideways to play</b></div>
+<div id="loader"><b>Flag Bowl</b><i></i></div>
+
+<script src="vendor/three.js"></script>
+<script>const cv=document.querySelector('#cv');</script>
+<script src="engine.js"></script>
+<script src="audio.js"></script>
+<script src="ui-core.js"></script>
+<script src="ui-call.js"></script>
+<script src="ui-season.js"></script>
+<script src="ui-maker.js"></script>
+<script src="ui-study.js"></script>
+<script src="scene.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
