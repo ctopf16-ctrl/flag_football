@@ -46,6 +46,17 @@ You can play with just the keyboard, just the mouse, or both. W/A/S/D work the s
 
 When the QB has the ball, each receiver shows a number for their read, and a runner who can take a handoff flashes **H**.
 
+## Short + Run plays
+
+The **⚡ SHORT + RUN** tab on the play-call screen has nine quick plays built around Z as your running back.
+
+- **Short and mid:** Quick Dive, RB Swing, RB Hook, Sweep Left, RB Angle
+- **Escort plays:** Convoy, Escort Sweep, Wall Screen, Convoy Pop
+
+Tap **↩ RB HOOK** on a card and Z runs the same path, then turns back to you for a short throw. You can also swap anyone's route before the snap.
+
+On the escort plays, the players with a white outline line up next to the center and go forward. Defenders can't touch them and have to go around, so keep your runner behind them.
+
 ## Season mode
 
 Tap **🏆 SEASON** on the title screen.

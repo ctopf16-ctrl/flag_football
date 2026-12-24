@@ -75,6 +75,9 @@ h2{font-size:calc(var(--u)*13);margin:0 0 calc(var(--u)*6);color:#ffd23f;text-sh
 .card.plan{border-color:#ffd23f}
 .card .tw{font-size:calc(var(--u)*4.8);line-height:1.7;color:#9fe0ff}
 #preBar{align-items:flex-end}
+#tabs .btn.short.alt{background:#bfe6ff;box-shadow:inset calc(var(--u)*-2) calc(var(--u)*-2) 0 #5f9fc4,0 0 0 calc(var(--u)*2) #000}
+.card.short{border-color:#7cc8ff}
+.card .acts{flex-wrap:wrap}
 #vBar{display:flex;gap:calc(var(--u)*3);pointer-events:auto;margin:0 calc(var(--u)*2)}
 .vchip{font-family:inherit;background:#101a3a;color:#fff;border:calc(var(--u)*1.2) solid #fff;box-shadow:0 0 0 calc(var(--u)*1.5) #000;padding:calc(var(--u)*2.2) calc(var(--u)*3);cursor:pointer;text-align:center;line-height:1.4;min-width:calc(var(--u)*34)}
 .vchip b{display:block;font-size:calc(var(--u)*7);font-weight:normal}
@@ -229,7 +232,7 @@ td:last-child{text-align:right;color:#ffd23f}
  </div></div>
 
  <div class="ov" id="call">
-  <div id="callHead"><span id="callSit"></span><div id="tabs"><button class="btn alt" id="menuBtn">◀ MENU</button><button class="btn sel plan" data-t="PLAN">★ GAME PLAN</button><button class="btn alt" data-t="ALL">ALL</button><button class="btn alt" data-t="PASS">PASS</button><button class="btn alt" data-t="PA">PA</button><button class="btn alt" data-t="RUN">RUN</button><button class="btn alt" data-t="MINE" id="mineTab">MY PLAYS</button><button class="btn alt idea" data-t="IDEAS" id="ideaTab">NEW PLAYS</button><button class="btn alt" id="lblBtn">⇆ PLAYERS</button><button class="btn alt" id="flipBtn">⇄ FLIP: OFF</button><button class="btn alt sndB" id="sndBtn">♪ SOUND: ON</button><button class="btn alt" id="studyBtn">📖 STUDY</button><button class="btn mk" id="mkBtn">✎ PLAY MAKER</button></div></div>
+  <div id="callHead"><span id="callSit"></span><div id="tabs"><button class="btn alt" id="menuBtn">◀ MENU</button><button class="btn sel plan" data-t="PLAN">★ GAME PLAN</button><button class="btn alt short" data-t="SHORT">⚡ SHORT + RUN</button><button class="btn alt" data-t="ALL">ALL</button><button class="btn alt" data-t="PASS">PASS</button><button class="btn alt" data-t="PA">PA</button><button class="btn alt" data-t="RUN">RUN</button><button class="btn alt" data-t="MINE" id="mineTab">MY PLAYS</button><button class="btn alt idea" data-t="IDEAS" id="ideaTab">NEW PLAYS</button><button class="btn alt" id="lblBtn">⇆ PLAYERS</button><button class="btn alt" id="flipBtn">⇄ FLIP: OFF</button><button class="btn alt sndB" id="sndBtn">♪ SOUND: ON</button><button class="btn alt" id="studyBtn">📖 STUDY</button><button class="btn mk" id="mkBtn">✎ PLAY MAKER</button></div></div>
   <div id="cards"></div>
  </div>
 
@@ -601,13 +604,121 @@ const GP2=[
  notes:{man:'Y’s defender has to chase him across the whole field. X crossing to the empty right is open late.',c2:'Y’s post splits the safeties before he reaches the left side. C’s wheel fits under the left safety.',c3:'The left deep defender can’t cover Z and Y both. Throw to whoever he doesn’t take. C’s wheel is underneath.',c4:'Deep is crowded. C’s wheel down the left side is your best throw.'},
  base:{X:'DEEP CROSS →',Y:'DEEP POST ←',Z:'GO',C:'WHEEL ←'},vars:{}}
 ];
-GP.concat(GP2).forEach(p=>{p.plan=true;p.pos=JSON.parse(JSON.stringify(p.pos));
+// ===== SHORT & RUN: quick throws, runs, and a running back hook on every play (real yards) =====
+// esc = players beside the center who go forward and can't be interfered with (league rule)
+const BACK_POS={X:[3,0],C:[12.5,0],Y:[22,0],Q:[12.5,-2.6],Z:[12.5,-5.4]};
+const HK=(pts,t)=>Object.assign(V('HOOK BACK ↩',pts,1,t),{hook:1});
+const EV=(n,pts,stop,t)=>Object.assign(V(n,pts,stop,t),{esc:1});
+const GP3=[
+{id:'s_dive',cat:'RUN',name:'Quick Dive',runners:['Z'],pos:BACK_POS,
+ paths:{Z:{pts:[[14,-2.8],[14.6,2.5]],stop:0},X:{pts:[[3.4,2],[8.5,5.5]],stop:0},Y:{pts:[[22,5.5],[21.5,4.6]],stop:1},C:{pts:[[10.5,2],[4,3]],stop:0}},
+ qb:[[11.5,-3.6]],prog:['X','Y','C'],key:'HAND IT TO Z RIGHT AWAY',
+ why:'Your base run. Z hits it just right of the ball while C drags left and pulls the middle defender with him. Swap Z to the hook and it looks the same, but he turns around at 3 for a dump-off.',
+ base:{X:'SLANT',Y:'HITCH @ 5',Z:'DIVE RIGHT',C:'DRAG ←'},
+ vars:{Z:[HK([[14,-2.8],[15.2,3.6],[14.4,2.6]],'Same dive path, but he turns back to you at 3 yards. Dump it to him when the middle crashes on the run.'),
+   V('CUTBACK LEFT',[[13.3,-3.2],[11,-1.5],[9,2.5]],0,'They’re overplaying the right side. Z starts right and cuts back left.'),
+   V('BOUNCE RIGHT',[[14.5,-3.4],[18.5,-0.5],[19.5,3]],0,'The middle is jammed. Z bounces it outside.')],
+  X:[V('GO',[[3,12]],0,'Runs the left corner out of the play.'),V('HITCH @ 5',[[3,5.5],[3.5,4.6]],1,'A quick 5 when the corner plays off.')],
+  Y:[V('SLANT',[[21.6,2],[16,6]],0,'A quick throw behind anyone who steps up on the dive.'),V('GO',[[22,12]],0,'Clears the right side for the run.')],
+  C:[V('SEAM',[[11.5,9]],0,'Runs the middle defender deep.'),V('SIT @ 4',[[10.5,4]],1,'An extra dump-off just left of the crease.')]}},
+{id:'s_swing',cat:'PASS',name:'RB Swing',runners:['Z'],pos:BACK_POS,
+ paths:{Z:{pts:[[16,-5],[20,-2.5],[22.5,1.5]],stop:0},Y:{pts:[[21.5,2],[16,6]],stop:0},X:{pts:[[3,5.5],[3.5,4.6]],stop:1},C:{pts:[[12.5,5]],stop:1}},
+ qb:[],prog:['Z','Y','C','X'],key:'THE RIGHT FLAT DEFENDER',
+ why:'Get the ball to your back in space. Y slants inside and takes his defender with him, so the right sideline is open for Z. If someone jumps Z, Y is right behind him.',
+ base:{X:'HITCH @ 5',Y:'SLANT',Z:'SWING RIGHT',C:'SIT @ 5'},
+ vars:{Z:[HK([[15.5,-3],[18.5,2.5],[17.3,1.4]],'Z starts to the flat, then turns back to you at 2. Good when the flat defender runs past him to the sideline.'),
+   V('SWING LEFT',[[9,-5],[5,-2.5],[2.8,1.5]],0,'Same idea to the other side. Pair it with X on a slant.'),
+   V('WHEEL RIGHT',[[17,-4],[21.5,-0.5],[22.8,4],[22.8,10]],0,'They keep jumping the swing. Z turns it up the sideline.')],
+  Y:[V('GO',[[22,12]],0,'Clears out the whole right side.'),V('CURL @ 7',[[22,7.5],[21.2,6.6]],1,'A high-low on the flat defender with Z underneath.')],
+  X:[V('SLANT',[[3.4,2],[8.5,5.5]],0,'A quick throw on the left.'),V('IN @ 7',[[3,7],[11,7]],1,'A mid-range throw behind the short defenders.')],
+  C:[V('DRAG ←',[[10.5,2],[4,3]],0,'Pulls the middle defender away from Z.'),V('OUT @ 6 →',[[13,6],[18,6]],1,'Mid-range throw on Z’s side.')]}},
+{id:'s_hook',cat:'PASS',name:'RB Hook',runners:['Z'],pos:BACK_POS,
+ paths:{Z:{pts:[[14,-2.8],[14.8,4],[14,3]],stop:1},X:{pts:[[3,7],[3.9,6]],stop:1},Y:{pts:[[22,7],[21.1,6]],stop:1},C:{pts:[[10.5,1.5],[4.5,2.5]],stop:1}},
+ qb:[],prog:['Z','X','Y','C'],key:'THE MIDDLE DEFENDER',
+ why:'Z runs right past you like a dive, then hooks back to you at 3. The outside curls hold everyone wide, so he has the middle to himself. You can still hand it to him as he goes by.',
+ base:{X:'CURL @ 7',Y:'CURL @ 7',Z:'HOOK BACK @ 3',C:'FLAT ←'},
+ vars:{Z:[V('DIVE',[[14,-2.8],[14.6,3]],0,'Skip the hook and just run it.'),
+   V('HOOK & GO',[[14,-2.8],[14.8,4],[14.2,3.2],[16.5,10]],0,'They start jumping the hook. He turns, then takes off.'),
+   V('HOOK LEFT',[[11,-2.8],[10,4],[10.8,3]],1,'Same hook on the left side of the ball. Send C the other way.')],
+  X:[V('SLANT',[[3.4,2],[8.5,5.5]],0,'Quicker throw on the left.'),V('GO',[[3,12]],0,'Clears out the corner.')],
+  Y:[V('SLANT',[[21.6,2],[16.5,6]],0,'Quicker throw on the right, behind Z.'),V('OUT @ 6',[[22,6],[24.3,6]],1,'Six yards at the sideline.')],
+  C:[V('FLAT →',[[15,1],[21,2.5]],1,'Goes under Y’s curl for a high-low on the right.'),V('SEAM',[[11.5,9]],0,'Pulls the middle defender deep so Z has more room.')]}},
+{id:'s_sweep',cat:'RUN',name:'Sweep Left',runners:['Z'],pos:{X:[4,0],C:[12.5,0],Y:[16,0],Q:[12.5,-2.6],Z:[14.5,-5]},
+ paths:{Z:{pts:[[10,-4.8],[5.5,-2.5],[3,2]],stop:0},X:{pts:[[5,1.5],[10,5]],stop:0},C:{pts:[[12.5,8]],stop:0},Y:{pts:[[17.5,2],[23,3]],stop:0}},
+ qb:[[14,-3.6],[17.5,-3.8]],prog:['Y','X','C'],key:'HAND IT TO Z AS HE CROSSES',
+ why:'Z takes it behind you and gets to the left edge. X goes inside and takes the corner with him. Y runs the other way for an easy throw if they all chase Z.',
+ base:{X:'SLANT',Y:'FLAT →',Z:'SWEEP LEFT',C:'SEAM'},
+ vars:{Z:[HK([[10,-4.6],[7,-0.5],[7,3.2],[8,2.2]],'Same start, then he turns back to you at 2 on the left. Hit him when they run past to the sideline.'),
+   V('CUT UP',[[11.5,-4.6],[9,-2],[8.8,3]],0,'They race to the sideline. Z cuts it up inside them.'),
+   V('SWEEP RIGHT',[[16,-4.6],[20,-2],[22,2]],0,'Go the other way. Set the QB to BOOT or ROLL LEFT so you’re out of his way.')],
+  X:[V('GO',[[3,12]],0,'Runs the corner off deep against man.'),V('IN @ 5',[[4,5],[12,5]],1,'Takes his defender all the way to the middle.')],
+  Y:[V('OUT @ 6',[[16,6],[22,6]],1,'A mid-range throw on your keeper.'),V('DRAG ←',[[14,2],[5,3]],0,'Runs in front of Z and gets in the way of the chase.')],
+  C:[V('OUT @ 5 →',[[12.5,5],[19,5]],1,'Another throw on the right if you keep it.'),V('SIT @ 5',[[12.5,5]],1,'A safe dump-off.')]}},
+{id:'s_angle',cat:'PASS',name:'RB Angle',runners:['Z'],pos:BACK_POS,
+ paths:{Z:{pts:[[16,-3],[18,1],[12.5,5]],stop:0},Y:{pts:[[22,8.5],[21,7.5]],stop:1},X:{pts:[[3,8],[10,8]],stop:1},C:{pts:[[10.5,1.5],[4,2.5]],stop:1}},
+ qb:[],prog:['Z','X','Y','C'],key:'THE MIDDLE DEFENDER',
+ why:'Your short-to-mid play. Z fakes to the right flat, then cuts back across the middle. X’s in-route is 3 yards behind him, so the middle defender can’t cover both.',
+ base:{X:'IN @ 8',Y:'CURL @ 8',Z:'ANGLE',C:'FLAT ←'},
+ vars:{Z:[HK([[16,-3],[17.8,3.2],[16.6,2.2]],'He doesn’t cut across. He turns back to you at 2. Good when a zone defender is sitting in the middle.'),
+   V('FLAT →',[[16,-3],[22.5,1.5]],0,'They sit on the cut. Z keeps going to the sideline.'),
+   V('DIVE',[[14,-2.8],[14.6,3]],0,'Hand it off instead.')],
+  X:[V('SLANT',[[3.4,2],[8.5,5.5]],0,'Get it out faster.'),V('CURL @ 7',[[3,7.5],[3.9,6.5]],1,'Stays outside so the middle isn’t crowded.')],
+  Y:[V('GO',[[22,12]],0,'Clears the right side for Z.'),V('OUT @ 6',[[22,6],[24.3,6]],1,'Six yards at the sideline.')],
+  C:[V('SIT @ 3 LEFT',[[10,3]],1,'A quick dump-off just left of the ball.'),V('WHEEL ←',[[8,1.5],[5,3],[5,10]],0,'X’s in-route empties the left side for him.')]}},
+// ----- escort plays -----
+{id:'e_convoy',grp:'esc',esc:['X','Y'],cat:'RUN',name:'Convoy',runners:['Z'],pos:{X:[10.9,0],C:[12.5,0],Y:[14.1,0],Q:[12.5,-2.6],Z:[12.5,-5.4]},
+ paths:{X:{pts:[[11.2,12]],stop:0},Y:{pts:[[14.4,12]],stop:0},Z:{pts:[[13.8,-3],[12.9,0.5],[12.8,3]],stop:0},C:{pts:[[10,1.5],[4,3.5]],stop:0}},
+ qb:[[10.8,-3.6]],prog:['C'],key:'Z STAYS BEHIND THE ESCORTS',
+ why:'X and Y line up on both sides of C and go straight ahead. Z takes the handoff and follows them. Defenders have to go around both escorts to get to his flag.',
+ base:{X:'ESCORT ↑',Y:'ESCORT ↑',Z:'FOLLOW',C:'DRAG ←'},
+ vars:{Z:[HK([[13.8,-3],[13.2,3],[12.5,1.8]],'He turns back to you right behind the wall. Dump it to him and he already has two escorts.'),
+   V('BOUNCE RIGHT',[[14.5,-3.5],[17,-0.5],[17.5,3]],0,'They pack the middle. Z goes around Y’s outside.'),
+   V('BOUNCE LEFT',[[11,-4.2],[8,-0.8],[7.5,3]],0,'Z goes around X’s outside. Best against man, when everyone bunches in the middle.')],
+  X:[EV('ESCORT ANGLE LEFT',[[8,5],[7,12]],0,'Widens the lane, or leads a bounce to the left.'),V('RELEASE: FLAT ←',[[8,1],[3,2.5]],1,'He stops escorting and goes out for a pass.')],
+  Y:[EV('ESCORT ANGLE RIGHT',[[17,5],[18,12]],0,'Widens the lane, or leads a bounce to the right.'),V('RELEASE: FLAT →',[[17,1],[22,2.5]],1,'He stops escorting and goes out for a pass.')],
+  C:[V('SEAM',[[12.5,10]],0,'Runs the middle defender deep.'),V('DRAG →',[[15,1.5],[21,3.5]],0,'Pulls a defender right instead of left.')]}},
+{id:'e_sweep',grp:'esc',esc:['Y'],cat:'RUN',name:'Escort Sweep',runners:['Z'],pos:{X:[3,0],C:[12.5,0],Y:[14.3,0],Q:[12.5,-2.6],Z:[14,-4.6]},
+ paths:{Y:{pts:[[17,3],[19.5,8],[20,12]],stop:0},Z:{pts:[[16.5,-3.6],[19.5,-1],[21,2.5]],stop:0},C:{pts:[[12,8]],stop:0},X:{pts:[[3,6],[9,6]],stop:1}},
+ qb:[[10.5,-3.4],[7.5,-3.6]],prog:['X','C'],key:'FOLLOW Y TO THE RIGHT EDGE',
+ why:'One escort. Y goes forward and right, and Z sweeps in behind him. The right side starts empty, so only a defender or two can get there, and Y is in their way.',
+ base:{X:'IN @ 6',Y:'ESCORT →',Z:'SWEEP RIGHT',C:'SEAM'},
+ vars:{Z:[HK([[16.2,-3.2],[17.8,3],[16.8,2]],'He turns back to you at 2 behind Y. Throw it when they chase the sweep to the sideline.'),
+   V('CUT UP',[[15.3,-3],[15.8,3]],0,'They fly outside. Z cuts it up inside Y.'),
+   V('SWING',[[17,-5],[21,-3.4],[23,0.5]],0,'Get him wider and throw it to him instead of handing it off.')],
+  Y:[EV('ESCORT ↑',[[14.4,12]],0,'Goes straight ahead. Pair it with Z’s cut up.'),V('RELEASE: OUT @ 6',[[14.5,6],[21,6]],1,'They all chase the sweep. Y breaks out behind them.')],
+  X:[V('GO',[[3,12]],0,'Clears out the back side.'),V('SLANT',[[3.4,2],[8.5,5.5]],0,'A quick throw if you keep it.')],
+  C:[V('DRAG ←',[[10.5,2],[4,3]],0,'Pulls a defender the other way.'),V('SIT @ 5',[[11.5,5]],1,'A safe dump-off.')]}},
+{id:'e_wall',grp:'esc',esc:['X','Y'],cat:'PASS',name:'Wall Screen',runners:['Z'],pos:{X:[10.9,0],C:[12.5,0],Y:[14.1,0],Q:[12.5,-3],Z:[15.5,-4.6]},
+ paths:{X:{pts:[[14.5,3]],stop:1},Y:{pts:[[17.5,3]],stop:1},Z:{pts:[[18.5,-3],[20.3,0.3],[19.4,-0.4]],stop:1},C:{pts:[[10,1.5],[5,5.5]],stop:0}},
+ qb:[],prog:['Z','C','Y','X'],key:'DOES ANYONE GET AROUND THE WALL?',
+ why:'A screen to the right. X and Y go forward and right and stop at 3 yards. Z slides out behind them and turns back to you. Throw it short, then all three head upfield together. C slants the other way if they all chase Z.',
+ base:{X:'WALL →',Y:'WALL →',Z:'SCREEN: HOOK BACK',C:'SLANT ←'},
+ vars:{Z:[V('SWING RIGHT',[[18,-4.4],[21,-1.5],[22.5,2]],0,'He keeps running instead of turning back. Throw it out in front of him.'),
+   V('FOLLOW',[[14.5,-3.2],[14.2,0.5],[14.5,3]],0,'Hand it off and run right behind the wall instead.')],
+  X:[EV('ESCORT ↑',[[11.2,12]],0,'Goes straight ahead instead. Pair it with FOLLOW.'),V('RELEASE: CORNER ←',[[10.5,5],[5,9]],0,'A mid-range throw when they forget about him.')],
+  Y:[EV('ESCORT ↑',[[14.4,12]],0,'Goes straight ahead instead. Pair it with FOLLOW.'),V('RELEASE: OUT @ 6',[[14.5,6],[21,6]],1,'A mid-range throw on the right.')],
+  C:[V('SEAM',[[12.5,10]],0,'Runs the middle defender deep.'),V('SIT @ 5',[[11,5]],1,'A quick throw in the middle when they chase the screen.')]}},
+{id:'e_pop',grp:'esc',esc:['X'],cat:'PA',name:'Convoy Pop',runners:['Z'],pos:{X:[10.9,0],C:[12.5,0],Y:[14.1,0],Q:[12.5,-2.6],Z:[12.5,-5.4]},
+ paths:{X:{pts:[[11.2,12]],stop:0},Y:{pts:[[14.5,3.5],[20.5,7]],stop:0},Z:{pts:[[13.8,-3],[12.9,0.5],[12.8,3]],stop:0},C:{pts:[[10,1.5],[4,3.5]],stop:0}},
+ qb:[[10.8,-3.6]],prog:['Y','C','Z'],key:'DID THEY CRASH ON THE RUN?',
+ why:'It starts exactly like Convoy. Run that a couple of times first. When they crowd the middle, fake it to Z and throw Y breaking to the right at 5 to 7. If they stay back, just hand it off behind X.',
+ base:{X:'ESCORT ↑',Y:'POP →',Z:'FOLLOW',C:'DRAG ←'},
+ vars:{Z:[HK([[13.8,-3],[13.2,3],[12.5,1.8]],'After the fake he turns back to you at 2. The safest throw in the play.'),
+   V('LEAK RIGHT',[[14.5,-3],[18,0.5],[22.5,2]],1,'After the fake he slides to the flat under Y.')],
+  Y:[V('SIT @ 5',[[15.5,5]],1,'Stops in the hole instead of breaking out.'),EV('ESCORT ↑',[[14.4,12]],0,'Back to a second escort. Now it’s Convoy.')],
+  X:[V('RELEASE: FLAT ←',[[8,1],[3,2.5]],1,'Goes out for a pass on the left. Send C somewhere else.'),V('RELEASE: CORNER ←',[[10.5,5],[5,9]],0,'A mid-range throw on the left, over C.')],
+  C:[V('SIT @ 4',[[11.5,4]],1,'A quick throw in the middle.'),V('SEAM',[[12.5,10]],0,'A shot if everyone crashes.')]}}
+];
+GP3.forEach(p=>p.part=3);
+const hookIdx=p=>p.vars&&p.vars.Z?p.vars.Z.findIndex(v=>v.hook)+1:0;
+const ALLGP=GP.concat(GP2,GP3);
+ALLGP.forEach(p=>{p.plan=true;p.pos=JSON.parse(JSON.stringify(p.pos));
  if(!p.vars.Q){const[a,d]=p.pos.Q;const A=x=>clamp(x,1,24);p.base.Q=p.qb&&p.qb.length?'AS DRAWN':'DROP BACK';
   p.vars.Q=[V('ROLL RIGHT',[[A(a+2.5),d-1.5],[A(a+7),d-2]],1,'Get outside the rusher and throw on the move. The right side is a short throw. The left side gets far away.'),
    V('ROLL LEFT',[[A(a-2.5),d-1.5],[A(a-7),d-2]],1,'Get outside the rusher and throw on the move. The left side is a short throw. The right side gets far away.'),
    V('BOOT RIGHT',[[A(a-1.5),d-1.2],[A(a+1),d-3],[A(a+6),d-3]],1,'Fake a step left to pull the defense, then roll back right. Like Boomerang.')]}});
 let VSEL=load('fb_vsel',{});if(!VSEL||typeof VSEL!=='object'||Array.isArray(VSEL))VSEL={};
-const gpOf=id=>GP.find(p=>p.id===id)||GP2.find(p=>p.id===id);
+const gpOf=id=>ALLGP.find(p=>p.id===id);
 const hasV=(p,id)=>!!(p&&p.vars&&p.vars[id]&&p.vars[id].length);
 function vIdx(p,id){if(!hasV(p,id))return 0;const s=VSEL[p.id];const i=s&&s[id];return(i>=1&&i<=p.vars[id].length)?i:0}
 let FLIPON=false;
@@ -617,7 +728,7 @@ function flipPlay(p){const fa=q=>[FW-q[0],q[1]];const q=Object.assign({},p,{flip
  q.qb=(p.qb||[]).map(fa);if(!p.mine){q.name=flipText(p.name);q.key=flipText(p.key);q.why=flipText(p.why);q.run=flipText(p.run)}
  if(p.notes){q.notes={};Object.keys(p.notes).forEach(k=>q.notes[k]=flipText(p.notes[k]))}return q}
 function withVars(p,oid,oi){const q=withVars0(p,oid,oi);return FLIPON&&q?flipPlay(q):q}
-function withVars0(p,oid,oi){if(!p||!p.vars)return p;const q=Object.assign({},p,{paths:{},pos:JSON.parse(JSON.stringify(p.pos)),runners:p.runners.slice()});IDS.forEach(id=>{const i=id===oid?oi:vIdx(p,id);const v=i?p.vars[id][i-1]:null;q.paths[id]=v?{pts:v.pts.map(x=>x.slice()),stop:v.stop,wait:v.wait}:p.paths[id];if(v&&v.pos)q.pos[id]=v.pos.slice();if(v&&v.rb&&!q.runners.includes(id))q.runners.push(id)});
+function withVars0(p,oid,oi){if(!p||!p.vars)return p;const q=Object.assign({},p,{paths:{},pos:JSON.parse(JSON.stringify(p.pos)),runners:p.runners.slice()});IDS.forEach(id=>{const i=id===oid?oi:vIdx(p,id);const v=i?p.vars[id][i-1]:null;q.paths[id]=v?{pts:v.pts.map(x=>x.slice()),stop:v.stop,wait:v.wait}:p.paths[id];if(v&&v.pos)q.pos[id]=v.pos.slice();if(v&&q.esc)q.esc=q.esc.filter(k=>k!==id).concat(v.esc?[id]:[]);if(v&&v.rb&&!q.runners.includes(id))q.runners.push(id)});
  const qi='Q'===oid?oi:vIdx(p,'Q');if(qi)q.qb=p.vars.Q[qi-1].pts.map(x=>x.slice());return q}
 function vName(p,id){const i=vIdx(p,id);const n=i?p.vars[id][i-1].n:p.base[id];return relab(FLIPON?flipText(n):n)}
 const VIDS=['Q','X','Y','Z','C'];
@@ -635,10 +746,10 @@ const SEED={"mine":[{"id":"u_mw2zp89p66","name":"Rainbow","cat":"PASS","runners"
 if(load('fb_seed',0)<1){const have=new Set(MINE.map(p=>p.id));SEED.mine.forEach(p=>{if(!have.has(p.id)&&!DELETED.includes(p.id))MINE.push(JSON.parse(JSON.stringify(p)))});
  Object.keys(SEED.ideas).forEach(k=>{if(!(k in IDEA_ST))IDEA_ST[k]=SEED.ideas[k]});save('fb_mine',MINE);save('fb_ideas',IDEA_ST);save('fb_seed',1)}
 function setIdea(id,st){if(st)IDEA_ST[id]=st;else delete IDEA_ST[id];persist()}
-function book(){return GP.concat(GP2,PLAYS,IDEAS.filter(p=>IDEA_ST[p.id]==='acc'&&p.id!=='i_levels'&&p.id!=='i_mesh'),MINE)}
-function allPlays(){return GP.concat(GP2,PLAYS,IDEAS,MINE)}
+function book(){return ALLGP.concat(PLAYS,IDEAS.filter(p=>IDEA_ST[p.id]==='acc'&&p.id!=='i_levels'&&p.id!=='i_mesh'),MINE)}
+function allPlays(){return ALLGP.concat(PLAYS,IDEAS,MINE)}
 const GEN_NOTES={man:'Look for the receiver whose defender is trailing, or a crossing route that rubs a defender off.',c2:'Two deep safeties. Attack the sideline hole between the corner and the safety, or underneath in the middle.',c3:'Three deep, four under. Hit the flats, curls and seams in the gaps between the underneath defenders.',c4:'Four deep defenders. Take the short throw underneath right away.'};
-function playNote(p){return relab(p.notes?p.notes[COVK]:(p.run||(p.mine&&p.cat!=='RUN'?GEN_NOTES[COVK]:RUNTIP[COVK])))}
+function playNote(p){if(p.part===3&&STUDY[p.id]){const o=STUDY[p.id].cov[COVK][G.rushOn?0:1];let t=(G.rushOn?'Vs the blitz: ':'No blitz: ')+o.call;const n=o.z||p.base.Z;t+=' ('+'Z on '+n+')';return relab(p.flipped?flipText(t):t)}return relab(p.notes?p.notes[COVK]:(p.run||(p.mine&&p.cat!=='RUN'?GEN_NOTES[COVK]:RUNTIP[COVK])))}
 const catName=c=>c==='PA'?'PLAY ACTION':c;
 
 const SPEEDS=[1,0.75,0.5];
@@ -741,8 +852,10 @@ function pursueStep(d){
  let tg=[c.pos[0]+c.vel[0]*t,c.pos[1]+c.vel[1]*t],sp=d.speed;
  IDS.forEach(id=>{if(id===CARRIER)return;const o=OFF[id];if(dist(o.pos,d.pos)<1.1){sp*=0.5;tg=add(tg,mul(unit(sub(d.pos,o.pos)),1.6))}});
  if(d.flip>0){d.flip-=DT;sp*=0.4}
+ tg=aroundEsc(d,tg);const wall=escBlocks(d,c.pos);
  seek(d,tg,sp,d.acc*1.1,0);
  d.face=c.pos[1]>=d.pos[1]-0.3?1:-1;
+ if(wall)return;
  if(dd<d.lungeR&&d.lungeCD<=0&&G.phase==='run'&&lungeWorth(d,c))startLunge(d,c);
  else if(dd<0.85)touchPull(d,c);
 }
@@ -770,7 +883,7 @@ function touchPull(d,tgt){
 }
 function rushStep(R){
  const sp=Math.min(6.5,R.v0+R.k*T);const h=QBP;const dd=dist(R.pos,h.pos);
- seek(R,add(h.pos,mul(h.vel,0.25)),sp,R.acc,0);R.face=h.pos[1]>R.pos[1]?1:-1;
+ seek(R,aroundEsc(R,add(h.pos,mul(h.vel,0.25))),sp,R.acc,0);R.face=h.pos[1]>R.pos[1]?1:-1;if(escBlocks(R,h.pos))return;
  if(dd<1.7&&R.lungeCD<=0)startLunge(R,h);else if(dd<0.85)touchPull(R,h);
 }
 function stepDef(d,isR){
@@ -784,7 +897,7 @@ function stepDef(d,isR){
   if(d.breakAt!==null&&T>=d.breakAt){ // break toward the receiver's catch point, not a perfect read of where the ball lands
    const r=OFF[BALL.intended];const prog=clamp((T-BALL.t0)/BALL.T+0.2,0,1);const tg=[r.pos[0]+(BALL.to[0]-r.pos[0])*prog,r.pos[1]+(BALL.to[1]-r.pos[1])*prog];
    let bs=d.speed;if(d.flip>0){d.flip-=DT;bs*=0.45}
-   seek(d,tg,bs,d.acc*0.85,0.3);d.face=tg[1]>=d.pos[1]?1:-1;if(d.arr==null&&dist(d.pos,BALL.to)<0.7)d.arr=T;return}
+   seek(d,aroundEsc(d,tg),bs,d.acc*0.85,0.3);d.face=tg[1]>=d.pos[1]?1:-1;if(d.arr==null&&dist(d.pos,BALL.to)<0.7)d.arr=T;return}
   coverStep(d);return}
  if(isR){rushStep(d);return}
  coverStep(d);
@@ -806,11 +919,24 @@ function stepRoute(r){
 function assignScreens(){
  const c=carrierObj();const res={};const used=new Set();
  const defs=DEFS.concat(RUSH.active?[RUSH]:[]).filter(d=>d.state!=='down'&&d.pos[1]>c.pos[1]-2&&dist(d.pos,c.pos)<14);
- IDS.filter(id=>id!==CARRIER).forEach(id=>{const r=OFF[id];if(r.state==='down')return;let best=null,bd=1e9;
+ IDS.filter(id=>id!==CARRIER).forEach(id=>{const r=OFF[id];if(r.state==='down'||r.esc)return;let best=null,bd=1e9;
   defs.forEach(d=>{if(used.has(d))return;const dd=dist(d.pos,r.pos)+dist(d.pos,c.pos)*0.5;if(dd<bd){bd=dd;best=d}});
   if(best){used.add(best);res[id]=best}});
  return res;
 }
+// ===== escorts: they go forward next to the center and defenders have to go around them =====
+const escs=()=>IDS.map(i=>OFF[i]).filter(o=>o.esc&&o.id!==CARRIER&&!(BALL.st==='air'&&BALL.intended===o.id)&&o.state!=='down');
+const escBlocks=(d,tp)=>escs().some(o=>dist(o.pos,d.pos)<dist(tp,d.pos)&&segDist(o.pos,d.pos,tp)<0.9);
+function aroundEsc(d,tg){const v=sub(tg,d.pos),L=len(v);if(L<0.3)return tg;const u=[v[0]/L,v[1]/L];let hit=null,ha=2.8;
+ escs().forEach(o=>{const w=sub(o.pos,d.pos),ah=w[0]*u[0]+w[1]*u[1],sd=w[0]*u[1]-w[1]*u[0];if(ah>0&&ah<Math.min(L,ha)&&Math.abs(sd)<1){ha=ah;hit={o,sd}}});
+ if(!hit)return tg;const k=hit.sd>0?-1.35:1.35;return[hit.o.pos[0]+u[1]*k,hit.o.pos[1]-u[0]*k]}
+// after the handoff or catch they stay a couple of yards ahead of the ball, always moving forward
+function escStep(r,c){const mine=escs(),used=new Set();let tg=null;
+ mine.sort((a,b)=>dist(a.pos,c.pos)-dist(b.pos,c.pos));
+ for(const o of mine){let th=null,bd=9;DEFS.concat(RUSH.active?[RUSH]:[]).forEach(d=>{if(used.has(d)||d.state==='down'||d.pos[1]<o.pos[1]-0.4)return;const q=dist(d.pos,c.pos)+dist(d.pos,o.pos)*0.4;if(q<bd){bd=q;th=d}});
+  if(th)used.add(th);if(o===r){if(th){const f=add(c.pos,mul(c.vel,0.3)),v=sub(add(th.pos,mul(th.vel,0.15)),f);tg=add(f,mul(unit(v),Math.min(2.2,len(v)*0.6)))}break}}
+ if(!tg)tg=[c.pos[0]+c.vel[0]*0.3+(Math.sign(P.pos[r.id][0]-P.pos.C[0])||1)*0.9,c.pos[1]+2.2];
+ seek(r,[clamp(tg[0],0.5,FW-0.5),Math.max(r.pos[1]+0.25,tg[1])],7.6,28,0.5);if(r.vel[1]<0)r.vel[1]=0}
 // teammates get in the defender's path after the catch (a legal screen, no contact)
 function screenStep(r,d){const c=carrierObj();const u=unit(sub(c.pos,d.pos));seek(r,add(d.pos,mul(u,1.1)),6.4,16,0.3)}
 function stepCarrier(c){
@@ -823,10 +949,11 @@ function stepCarrier(c){
 
 // ===== play setup =====
 function pickCov(){const w=TUNE.cov;if(!w)return pick(COVIDS);let tot=0;COVIDS.forEach(k=>tot+=w[k]||0);let r=Math.random()*tot;for(const k of COVIDS){r-=w[k]||0;if(r<0)return k}return 'c3'}
+const isEsc=(p,id)=>!!(p.esc&&p.esc.includes(id)&&p.pos[id][1]>-1&&Math.abs(p.pos[id][0]-p.pos.C[0])<3);
 function setupPlay(p,keep){
  P=p;G.goalD=GOAL-G.los;if(!keep)COVK=pickCov();T=0;BALL={st:'qb'};CARRIER=null;aim=null;aimHold=0;steer=0;
  juke=0;jukeCD=0;stutter=0;burst=0;burstCD=0;pending=null;FX=[];POPS=[];BUMPS={};handBuf=0;brakeArm=false;
- OFF={};IDS.forEach((id,i)=>{OFF[id]=mkActor({id,pos:P.pos[id].slice(),pts:fullPath(P,id,45,G.goalD+10),seg:1,speed:(id==='C'?6.6:7)*rand(0.96,1.04),v:0,acc:20,delay:(id==='C'?0.35:rand(0.05,0.15))+((P.paths[id]&&P.paths[id].wait)||0),skin:SKINS[i],face:1});});
+ OFF={};IDS.forEach((id,i)=>{OFF[id]=mkActor({id,pos:P.pos[id].slice(),pts:fullPath(P,id,45,G.goalD+10),seg:1,esc:isEsc(P,id),speed:(isEsc(P,id)?4.4:id==='C'?6.6:7)*rand(0.96,1.04),v:0,acc:20,delay:(id==='C'?0.35:rand(0.05,0.15))+((P.paths[id]&&P.paths[id].wait)||0),skin:SKINS[i],face:1});});
  const qpts=(P.qb&&P.qb.length)?P.qb.map(x=>x.slice()):[[P.pos.Q[0],P.pos.Q[1]-1.2]];
  QBP=mkActor({id:'Q',pos:P.pos.Q.slice(),pts:[P.pos.Q.slice()].concat(qpts),seg:1,speed:6,v:0,acc:14,delay:P.qbDelay||0.3,skin:SKINS[4],face:1});
  if(!keep)G.rushOn=Math.random()<TUNE.rushP;DEFS=buildDefense(P.pos,COVK,G.rushOn?4:5,G.goalD);
@@ -853,17 +980,18 @@ function contacts(){
  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){
   const A=L[i],B=L[j];if(A.s===0&&B.s===0)continue;
   const a=A.o,b=B.o;if(a.state==='lunge'||b.state==='lunge')continue;
-  let dx=b.pos[0]-a.pos[0],dy=b.pos[1]-a.pos[1];const d=Math.hypot(dx,dy);const R=A.s===B.s?0.55:BODY;
+  let dx=b.pos[0]-a.pos[0],dy=b.pos[1]-a.pos[1];const d=Math.hypot(dx,dy);const R=A.s===B.s?0.55:(a.esc&&A.k!==CARRIER)||(b.esc&&B.k!==CARRIER)?0.95:BODY;
   if(d>=R)continue;
   if(d<1e-4){dx=rand(-1,1);dy=0.01}
   const n=unit([dx,dy]),over=R-d;
   // the ball carrier gives up less ground than the guy hitting him
-  let wa=0.5;const ca=CARRIER&&a===carrierObj(),cb=CARRIER&&b===carrierObj();if(ca)wa=0.3;else if(cb)wa=0.7;
+  const ea=A.s!==B.s&&a.esc&&A.k!==CARRIER,eb=A.s!==B.s&&b.esc&&B.k!==CARRIER;
+  let wa=0.5;const ca=CARRIER&&a===carrierObj(),cb=CARRIER&&b===carrierObj();if(ca)wa=0.3;else if(cb)wa=0.7;if(ea)wa=0;else if(eb)wa=1;
   a.pos=[a.pos[0]-n[0]*over*wa,a.pos[1]-n[1]*over*wa];b.pos=[b.pos[0]+n[0]*over*(1-wa),b.pos[1]+n[1]*over*(1-wa)];
   const rv=(b.vel[0]-a.vel[0])*n[0]+(b.vel[1]-a.vel[1])*n[1];
-  if(rv<0){a.vel=[a.vel[0]+n[0]*rv*0.5,a.vel[1]+n[1]*rv*0.5];b.vel=[b.vel[0]-n[0]*rv*0.5,b.vel[1]-n[1]*rv*0.5]}
+  if(rv<0){const ka=ea?0:eb?1:0.5;a.vel=[a.vel[0]+n[0]*rv*ka,a.vel[1]+n[1]*rv*ka];b.vel=[b.vel[0]-n[0]*rv*(1-ka),b.vel[1]-n[1]*rv*(1-ka)]}
   if(A.s!==B.s){const key=A.k+B.k;if(BUMPS[key]==null||T-BUMPS[key]>0.5){BUMPS[key]=T;
-   const hard=Math.abs(rv)>3.5;hitSlow(a,hard);hitSlow(b,hard);
+   const hard=Math.abs(rv)>3.5;if(!ea)hitSlow(a,hard);if(!eb)hitSlow(b,hard);if((ea||eb)&&hard)pop((ea?b:a).pos,'WALLED OFF','#9fe0ff');
    const mid=[(a.pos[0]+b.pos[0])/2,(a.pos[1]+b.pos[1])/2];dust(mid,hard?4:2);
    if(hard){SFX.bump();shake=Math.max(shake,2)}}}
  }
@@ -884,6 +1012,8 @@ function tick(){
  IDS.forEach(id=>{const r=OFF[id];if(id===CARRIER)return;
   if(r.state==='down'){r.vel=[0,0];r.moving=false}
   else if(BALL.st==='air'&&BALL.intended===id&&T>=BALL.rxAt){seek(r,BALL.to,Math.min(7.4,r.speed*1.05),15,0.45);if(r.arr==null&&dist(r.pos,BALL.to)<0.7)r.arr=T}
+  else if(CARRIER&&r.esc)escStep(r,carrierObj());
+  else if(r.esc&&BALL.st==='air'&&BALL.to[1]<r.pos[1]&&T>=BALL.t0+0.15)escStep(r,OFF[BALL.intended]);
   else if(scr&&scr[id])screenStep(r,scr[id]);
   else stepRoute(r);
   if(r.vel[1]<-1)r.face=-1;else if(r.vel[1]>0.5)r.face=1;
@@ -1058,7 +1188,7 @@ function diag(p,hl){
  const line=(pts,c,dash,id)=>{const w=hl?(id===hl?3.2:1.5):2,op=hl&&id!==hl?' opacity=".35"':'';s+=`<polyline points="${pts.map(q=>X(q[1])+','+Y(q[0])).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}"${op} ${dash?'stroke-dasharray="3 3"':''} stroke-linejoin="round"/>`;};
  line([p.pos.Q].concat(p.qb||[]),COLORS.Q,1,'Q');
  IDS.forEach(id=>{const pa=p.paths[id];const pts=[p.pos[id]].concat(pa.pts);if(hl&&!pa.stop)pts.push(extend(pts.map(x=>x.slice()),2.5,99).pop());line(pts,COLORS[id],p.runners.includes(id)&&p.cat!=='PASS',id)});
- IDS.concat(['Q']).forEach(id=>{const q=p.pos[id];s+=`<rect x="${X(q[1])-4}" y="${Y(q[0])-4}" width="8" height="8" fill="${COLORS[id]}" stroke="#000"/>`;});
+ IDS.concat(['Q']).forEach(id=>{const q=p.pos[id];s+=`<rect x="${X(q[1])-4}" y="${Y(q[0])-4}" width="8" height="8" fill="${COLORS[id]}" stroke="${p.esc&&p.esc.includes(id)?'#fff" stroke-width="2':'#000'}"/>`;});
  return s+'</svg>';
 }
 const flipN=p=>(FLIPON&&!p.mine?flipText(p.name):p.name).toUpperCase();
@@ -1069,7 +1199,7 @@ function ideaCard(p){
  return `<div class="card idea${st?' done':''}" data-p="${p.id}"><div>${diag(withVars(p))}<div class="tag">${catName(p.cat)}</div></div><div class="side"><div class="nm">${flipN(p)}</div><div class="why">${relab(FLIPON?flipText(p.why):p.why)}</div>${foot}</div></div>`;
 }
 function planCard(p){const q=withVars(p);const tw=tweaks(p);
- return `<div class="card idea plan" data-p="${p.id}"><div>${diag(q)}<div class="tag">${catName(p.cat)} · GAME PLAN${p.part===2?' · PART 2':''}</div></div><div class="side"><div class="nm">${q.name.toUpperCase()}</div><div class="why">${relab(q.why)}</div><div class="tw">${tw.length?'<span style="color:#ffd23f">TWEAKED:</span> '+tw.join(' · '):'BASE ROUTES'}</div><div class="acts"><button class="btn" data-a="run">▶ RUN</button>${tw.length?'<button class="btn alt" data-a="reset">↺ BASE ROUTES</button>':''}</div></div></div>`}
+ return `<div class="card idea plan${p.part===3?' short':''}" data-p="${p.id}"><div>${diag(q)}<div class="tag">${catName(p.cat)} · ${p.grp?'ESCORT':p.part===3?'SHORT + RUN':'GAME PLAN'+(p.part===2?' · PART 2':'')}</div></div><div class="side"><div class="nm">${q.name.toUpperCase()}</div><div class="why">${relab(q.why)}</div><div class="tw">${tw.length?'<span style="color:#ffd23f">TWEAKED:</span> '+tw.join(' · '):'BASE ROUTES'}</div><div class="acts"><button class="btn" data-a="run">▶ RUN</button>${p.part===3&&hookIdx(p)?`<button class="btn ${vIdx(p,'Z')===hookIdx(p)?'sel':'alt'}" data-a="hook">↩ RB HOOK: ${vIdx(p,'Z')===hookIdx(p)?'ON':'OFF'}</button>`:''}${tw.length?'<button class="btn alt" data-a="reset">↺ BASE ROUTES</button>':''}</div></div></div>`}
 function mineCard(p){return `<div class="card idea" data-p="${p.id}"><div>${diag(withVars(p))}<div class="tag">${catName(p.cat)}</div></div><div class="side"><div class="nm">${esc(p.name.toUpperCase())}</div><div class="why">${esc(p.key)}</div><div class="acts"><button class="btn" data-a="run">▶ RUN</button><button class="btn alt" data-a="edit">✎ EDIT</button></div></div></div>`}
 function toCall(){
  G.phase='call';$('#preBar').classList.remove('on');$('#maker').classList.remove('on');
@@ -1082,6 +1212,9 @@ function toCall(){
  if(G.tab==='PLAN'){
   cards.classList.add('ideas');
   cards.innerHTML=`<div class="intro"><b>Your game plan.</b> Pick a play, then before the snap use the player buttons at the bottom (QB, X, Y, Z, C) to swap routes. The QB has rollout options too. Turn on <b>⇄ FLIP</b> to run any play to the other side. Your tweaks stay on the play until you change them back.</div><div class="intro" style="font-size:calc(var(--u)*7)"><b>PART ONE</b></div>`+GP.map(planCard).join('')+`<div class="intro" style="margin-top:calc(var(--u)*6)"><b>PART TWO · YOUR PLAYS.</b> The plays you drew in the play maker, saved into the game plan for good. The QB rollouts work on these. Receivers run their routes as you drew them. Your originals are still in MY PLAYS if you want to edit them.</div>`+GP2.map(planCard).join('');
+ }else if(G.tab==='SHORT'){
+  cards.classList.add('ideas');
+  cards.innerHTML=`<div class="intro"><b>SHORT + RUN.</b> Quick throws, mid-range throws and runs with ${DL('Z')} as your running back. Tap <b>↩ RB HOOK</b> on a card and he runs the same path, then turns back to you for a short throw. You can swap everyone else’s route before the snap too.</div>`+GP3.filter(p=>!p.grp).map(planCard).join('')+`<div class="intro" style="margin-top:calc(var(--u)*6)"><b>ESCORT PLAYS.</b> The players with a white outline line up next to the center and go forward. Defenders can’t touch them, so they have to go around. Keep your runner behind them.</div>`+GP3.filter(p=>p.grp).map(planCard).join('');
  }else if(G.tab==='MINE'){
   cards.classList.add('ideas');
   cards.innerHTML=`<div class="intro">${MINE.length?'Plays you drew. <b>RUN</b> one against the defense or <b>EDIT</b> it in the play maker.':'No plays yet. Draw your first one in the play maker.'} <button class="btn" data-new="1" style="font-size:calc(var(--u)*5.5);padding:calc(var(--u)*3.5) calc(var(--u)*5);margin:calc(var(--u)*2) 0 0">✎ NEW PLAY</button></div>`+MINE.map(mineCard).join('');
@@ -1093,11 +1226,12 @@ function toCall(){
  }else{
   cards.classList.remove('ideas');
   const list=book().filter(p=>G.tab==='ALL'||p.cat===G.tab);
-  cards.innerHTML=list.map(p=>`<div class="card${p.plan?' plan':''}" data-p="${p.id}"><div class="nm">${esc(flipN(p))}</div>${diag(withVars(p))}<div class="tag">${catName(p.cat)}${p.plan?' <span style="color:#ffd23f">★ PLAN</span>':''}${p.idea?' <span class="newtag">NEW</span>':''}${p.mine?' <span class="newtag">MINE</span>':''}</div></div>`).join('');
+  cards.innerHTML=list.map(p=>`<div class="card${p.plan?' plan':''}" data-p="${p.id}"><div class="nm">${esc(flipN(p))}</div>${diag(withVars(p))}<div class="tag">${catName(p.cat)}${p.part===3?' <span style="color:#7cc8ff">⚡ SHORT</span>':p.plan?' <span style="color:#ffd23f">★ PLAN</span>':''}${p.idea?' <span class="newtag">NEW</span>':''}${p.mine?' <span class="newtag">MINE</span>':''}</div></div>`).join('');
  }
  cards.querySelectorAll('.card').forEach(c=>c.onclick=()=>{unlockAudio();startPlay(c.dataset.p)});
  cards.querySelectorAll('.acts .btn').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const id=b.closest('.card').dataset.p;const a=b.dataset.a;
   if(a==='run'){unlockAudio();startPlay(id);return}
+  if(a==='hook'){const p=gpOf(id),i=hookIdx(p),s=VSEL[id]||{};if(vIdx(p,'Z')===i)delete s.Z;else s.Z=i;if(Object.keys(s).length)VSEL[id]=s;else delete VSEL[id];save('fb_vsel',VSEL);beep(760,.06,'square');toCall();return}
   if(a==='reset'){delete VSEL[id];save('fb_vsel',VSEL);beep(500,.06,'square');toCall();return}
   if(a==='edit'){const p=MINE.find(m=>m.id===id);if(p){DRAFT=toDraft(p,true);MK.hist=[];openMaker()}return}
   setIdea(id,a==='undo'?null:a);beep(a==='acc'?880:a==='rej'?220:500,.06,'square');toCall()});
@@ -1664,7 +1798,7 @@ function draw(fdt){
   IDS.forEach(id=>{const r=OFF[id];const isC=CARRIER===id;const catching=BALL.st==='air'&&BALL.intended===id&&BALL.t0+BALL.T-T<0.35&&dist(r.pos,BALL.to)<2;
    ents.push({a:r.pos[0],f:()=>{
     if(isC&&juke>0){ctx.save();ctx.globalAlpha=0.35;drawGuy({pos:sub(r.pos,mul(r.vel,0.07)),vel:r.vel,face:1,skin:r.skin,hair:r.hair,state:'go'},'off');ctx.restore()}
-    drawGuy(r,'off',{label:id,num:G.phase==='pre'||kb?(P.prog.indexOf(id)+1||0):0,hand:kb&&canHand(id),ball:isC,mark:isC&&G.phase==='run'?'#ffd23f':null,pose:catching?'catch':null})}})});
+    drawGuy(r,'off',{label:id,num:G.phase==='pre'||kb?(P.prog.indexOf(id)+1||0):0,hand:kb&&canHand(id),ball:isC,mark:isC&&G.phase==='run'?'#ffd23f':r.esc?'#fff':null,pose:catching?'catch':null})}})});
   const qHas=BALL.st==='qb'||CARRIER==='Q';
   ents.push({a:QBP.pos[0],f:()=>{
    if(CARRIER==='Q'&&juke>0){ctx.save();ctx.globalAlpha=0.35;drawGuy({pos:sub(QBP.pos,mul(QBP.vel,0.07)),vel:QBP.vel,face:1,skin:QBP.skin,hair:QBP.hair,state:'go'},'off');ctx.restore()}
@@ -1709,12 +1843,13 @@ function blankDraft(){const f=FORMS.SPREAD;const d={id:null,name:'MY PLAY '+(MIN
 function toDraft(p,keep){const d=blankDraft();d.id=keep?p.id:null;d.name=keep?p.name:(p.name+' 2').slice(0,24);d.cat=p.cat;d.runners=(p.runners||[]).slice();d.created=keep?p.created:undefined;
  ['X','Y','Z','C','Q'].forEach(k=>d.pos[k]=p.pos[k].slice());
  IDS.forEach(k=>{const pa=p.paths[k]||{pts:[],stop:1};d.paths[k]={pts:pa.pts.map(x=>x.slice()),stop:pa.stop?1:0,wait:pa.wait||0}});
- d.qb=(p.qb||[]).map(x=>x.slice());d.qbDelay=p.qbDelay||0.3;d.prog=(p.prog||[]).slice();d.key=p.key||'';return d}
+ d.qb=(p.qb||[]).map(x=>x.slice());d.qbDelay=p.qbDelay||0.3;d.prog=(p.prog||[]).slice();d.key=p.key||'';if(p.esc)d.esc=p.esc.slice();return d}
 function draftToPlay(D){
  const prog=D.prog.filter(id=>IDS.includes(id));IDS.forEach(id=>{if(!prog.includes(id)&&!D.runners.includes(id))prog.push(id)});
  const p={id:D.id||'draft',mine:true,name:(String(D.name||'').trim()||'MY PLAY').slice(0,24),cat:D.cat,runners:D.runners.slice(),pos:{},paths:{},qb:D.qb.map(x=>x.slice()),qbDelay:D.qbDelay||0.3,prog,key:String(D.key||'').trim().toUpperCase().slice(0,60)||('READS: '+prog.join(', ')),created:D.created};
  ['X','Y','Z','C','Q'].forEach(k=>p.pos[k]=D.pos[k].slice());
  IDS.forEach(k=>{const pa=D.paths[k];p.paths[k]={pts:pa.pts.map(x=>x.slice()),stop:pa.stop?1:0,wait:pa.wait||0}});
+ if(Array.isArray(D.esc))p.esc=D.esc.slice();
  if(p.cat==='RUN')p.run=p.runners.length?'Hand off to '+p.runners.join(' or ')+' and find the crease. Juke the first defender who dives at you.':'';
  return p}
 function pushHist(){MK.hist.push(JSON.stringify(DRAFT));if(MK.hist.length>60)MK.hist.shift()}
@@ -1819,7 +1954,7 @@ function renderPanel(){
  const B=(act,v,label,cls)=>`<button class="btn ${cls||'alt'}" data-act="${act}"${v!=null?` data-v="${esc(v)}"`:''}>${label}</button>`;
  if(MK.open){
   const grp=(t,list)=>list.length?`<div class="mkh">${t}</div><div class="grid g2">${list.map(p=>B('load',p.id,esc(p.name.toUpperCase()))).join('')}</div>`:'';
-  el.innerHTML=`<div class="row">${B('closeOpen',null,'◀ CANCEL')}${B('new',null,'+ BLANK PLAY','sel')}</div><div class="tip">Opening one of your saved plays edits it. Opening any other play makes a copy you can change.</div>`+grp('MY PLAYS',MINE)+grp('GAME PLAN',GP)+grp('YOUR PLAYBOOK',PLAYS)+grp('NEW PLAY IDEAS',IDEAS);
+  el.innerHTML=`<div class="row">${B('closeOpen',null,'◀ CANCEL')}${B('new',null,'+ BLANK PLAY','sel')}</div><div class="tip">Opening one of your saved plays edits it. Opening any other play makes a copy you can change.</div>`+grp('MY PLAYS',MINE)+grp('GAME PLAN',GP)+grp('SHORT + RUN',GP3)+grp('YOUR PLAYBOOK',PLAYS)+grp('NEW PLAY IDEAS',IDEAS);
   $('#mkHint').textContent=hintText();return}
  h+=`<div class="seg">${['draw','move'].map(m=>`<button data-act="mode" data-v="${m}" class="${MK.mode===m?'on':''}">${m==='draw'?'✏ DRAW':'✋ MOVE'}</button>`).join('')}</div>`;
  if(MK.reads){h+=`<div class="tip">Tap your receivers in the order you read them. <b>${MK.reads.length}</b> of ${IDS.length} set.</div><div class="row">${B('readsDone',null,'DONE','sel')}${B('readsCancel',null,'CANCEL')}</div>`}
@@ -2082,6 +2217,103 @@ g_boomerang:{run:1,sum:'Everything flows right: your boot fake, C’s drag and Y
   nrSteps:[['Z','GIVE','Still good. Z gets outside the hook to the left.'],['C','KEEP · DRAG','If the hook flows left, C is wide open on your boot.']]}}}
 };
 const COVIDS=['man','c2','c3','c4'];
+// ===== STUDY: SHORT + RUN. Each look = [vs the blitz, no blitz]. z = what to set the running back to =====
+const O=(z,call,k,key,steps,hot,x)=>({z,call,k,key,steps,hot,x:x||[]});
+const HB='HOOK BACK ↩';
+const RULES={
+ man:['Don’t run it up the middle. The defenders on C and Z both start there. Throw to someone crossing or running to the sideline. The one run that works is Convoy with Z bouncing left.','Same as the blitz, plus a safety deep in the middle. Stay short and outside. He won’t get there.'],
+ c2:['The two short defenders are out wide and the blitzer is gone, so the middle is empty. Run it or hook it there.','A third short defender now sits in the middle. Plain runs get stuffed. Hook Z in front of him or throw a slant behind him.'],
+ c3:['One short defender in the middle and nobody in the flats. Read him. If he steps up, throw behind him. If he drops, take the short one.','Two short defenders, one on each side, and nobody in the middle. Run it or throw it there.'],
+ c4:['Nobody is short. Hand it off or throw the first short route. Everything works, so be quick.','One short defender in the middle and everyone else is deep. Go around him to either side.']};
+Object.assign(STUDY,{
+s_dive:{opt:1,sum:'A dive just right of the ball, or the same path with a hook at 3. C’s drag pulls the middle defender left.',cov:{
+ man:[O('','THROW IT. Fake the dive and hit C on the drag.','mC','C’s and Z’s defenders. They both start in the middle, right where the dive goes.',[['C','DRAG ←','His man has to chase him through traffic. Throw it early.'],['X','SLANT','If C is covered, X breaks inside next.']],'C’s drag. He’s open by the count of 1.',[['Z','GIVE','Two defenders are standing in the hole.']]),
+  O('','THROW IT. Fake the dive and hit C on the drag.','mC','C’s defender. The safety is too deep to help on a 3-yard throw.',[['C','DRAG ←','His man has to chase him through traffic.'],['X','SLANT','Breaks in under the safety.']],'',[['Z','GIVE','Two defenders are standing in the hole.']])],
+ c2:[O('','HAND IT OFF. The middle is empty.',['UL','UR'],'The two short defenders. They’re both out wide.',[['Z','GIVE','Straight up the middle, past the blitzer.'],['X','SLANT','If you keep it, X breaks into the same open space.'],['C','DRAG ←','Outlet.']],'The handoff. Z runs right past the blitzer.'),
+  O(HB,'HOOK IT. Switch Z to HOOK BACK and dump it to him.','H','The middle defender. He’s sitting right behind the dive.',[['Z','HOOK','Turns around in front of the middle defender.'],['X','SLANT','If he steps up on Z, X is open behind him.'],['C','DRAG ←','Outlet.']],'')],
+ c3:[O(HB,'HOOK IT, or throw behind the middle defender.','H','The middle defender, the only short one.',[['X','SLANT','If he steps up on Z, X is open behind him.'],['Z','HOOK','If he drops or chases C, dump it to Z.'],['C','DRAG ←','Nobody is in the left flat.']],'C’s drag. Nobody is in the flat, so get it out.'),
+  O('','HAND IT OFF. The middle is empty.',['UL','UR'],'The two short defenders. There’s a gap between them.',[['Z','GIVE','Right through the gap.'],['X','SLANT','Breaks into the same gap if you keep it.'],['C','DRAG ←','Outlet.']],'')],
+ c4:[O('','HAND IT OFF. Nobody is short.',null,'No short defenders. The nearest one is 7 yards away.',[['Z','GIVE','Free yards before they come down.'],['X','SLANT','Open too.'],['C','DRAG ←','Open right away.']],'The handoff. Z runs right past the blitzer.'),
+  O(HB,'HOOK IT, or throw X behind the middle defender.','H','The middle defender. He’s the only one close.',[['X','SLANT','If he steps up on Z.'],['Z','HOOK','If he stays back or drops.'],['C','DRAG ←','Runs away from him to the left.']],'')]}},
+s_swing:{opt:1,sum:'Z swings to the right flat while Y slants inside. Read the flat defender: he can take Z or Y, not both.',cov:{
+ man:[O('','THROW THE SWING. Lead Z to the sideline.','mZ','Z’s defender. He starts in the middle and Y’s slant is in his way.',[['Z','SWING','Lead him to the sideline. His man is trailing.'],['Y','SLANT','If Z’s man gets there, Y is breaking inside.']],'The swing. Z is already running away from the blitzer.',[['X','HITCH @ 5','His man is sitting on it.']]),
+  O('','THROW THE SWING. Lead Z to the sideline.','mZ','Z’s defender. The safety is too far away to help.',[['Z','SWING','Lead him to the sideline.'],['Y','SLANT','Under the safety.']],'',[['X','HITCH @ 5','His man is sitting on it.']])],
+ c2:[O(HB,'THROW Y’S SLANT. Set Z to HOOK BACK.','UR','The right short defender. He’s waiting for the swing.',[['Y','SLANT','He’s watching Z, so Y is open inside him.'],['Z','HOOK','If he jumps Y, Z has turned around short of him.'],['C','SIT @ 5','In the empty middle.']],'Y’s slant. It’s there right away.'),
+  O(HB,'HOOK IT. Z turns around short of the flat defender.',['UR','H'],'The right short defender and the middle one. Z stops between them.',[['Z','HOOK','Throw it as he turns.'],['Y','SLANT','If they both come up on Z, throw it early behind them.']],'')],
+ c3:[O('','THROW THE SWING. Nobody is in the flat.','H','The middle defender. He has to run a long way to get to Z.',[['Z','SWING','Get it out and let him run.'],['Y','SLANT','If the middle defender chases Z, Y is behind him.']],'The swing. It beats the blitz.'),
+  O('','THROW Y’S SLANT into the empty middle.','UR','The right short defender. He has Z and Y.',[['Y','SLANT','If he widens with Z.'],['Z','SWING','If he sinks under Y.'],['C','SIT @ 5','Nobody is in the middle.']],'')],
+ c4:[O('','THROW THE SWING. Everyone is deep.',null,'No short defenders.',[['Z','SWING','Free yards and room to run.'],['Y','SLANT','Open in front of the deep defenders.']],'The swing. It beats the blitz.'),
+  O('','THROW THE SWING, away from the middle defender.','H','The middle defender.',[['Z','SWING','He can’t get outside in time.'],['Y','SLANT','If he chases Z.']],'')]}},
+s_hook:{opt:1,sum:'Z runs past you like a dive and turns around at 3. The curls hold the outside defenders. You can still hand it to him as he goes by.',cov:{
+ man:[O('HOOK & GO','SKIP THE HOOK. Throw C’s flat, or X’s curl.','mZ','Z’s defender. He stops when Z stops, so the hook is covered.',[['C','FLAT ←','Runs away from his man. A few safe yards.'],['X','CURL @ 7','If his man plays off, throw it as he turns.'],['Z','HOOK & GO','Your shot. If his man jumps the hook, Z is past him.']],'C’s flat. He’s open by the count of 1.'),
+  O('HOOK & GO','SKIP THE HOOK. Throw C’s flat, or X’s curl.','mZ','Z’s defender. He stops when Z stops.',[['C','FLAT ←','A few safe yards.'],['X','CURL @ 7','Throw it as he turns.'],['Z','HOOK & GO','Only if he beats his man right away. The safety is over the top.']],'')],
+ c2:[O('','HOOK IT. The middle is empty.',['UL','UR'],'The two short defenders. Z turns around between them.',[['Z','HOOK','Right in the open space.'],['C','FLAT ←','If they squeeze in on Z.']],'Hand it to Z as he goes by. Nobody is in the middle.'),
+  O('','HOOK IT, but throw it as he turns.','H','The middle defender. Z turns around in front of him.',[['Z','HOOK','Don’t wait. Hit him as he turns.'],['C','FLAT ←','If the middle defender is on top of Z.']],'')],
+ c3:[O('','THROW A CURL behind the middle defender.','H','The middle defender. He can take Z or help on a curl.',[['X','CURL @ 7','If he stays on Z.'],['Y','CURL @ 7','Same thing on the right.'],['Z','HOOK','If he drops.']],'C’s flat. Nobody is over there.'),
+  O('','HOOK IT. The middle is empty.',['UL','UR'],'The two short defenders. There’s a gap between them.',[['Z','HOOK','Right in the gap.'],['C','FLAT ←','If they squeeze in on Z.'],['X','CURL @ 7','Behind the left one if he jumps C.']],'')],
+ c4:[O('','HOOK IT. Nobody is short.',null,'No short defenders.',[['Z','HOOK','Catch it, turn and go.'],['C','FLAT ←','Open right away.'],['Y','CURL @ 7','In front of the deep defenders.']],'Hand it to Z as he goes by.'),
+  O('','THROW C’S FLAT, away from the middle defender.','H','The middle defender. He’s near Z.',[['C','FLAT ←','He runs away from the middle defender.'],['X','CURL @ 7','In front of the deep defender.'],['Z','HOOK','If the middle defender chases C.']],'')]}},
+s_sweep:{opt:1,sum:'Z crosses behind you to the left edge. You can hand it off, toss it to him at the edge, or keep it and throw Y going the other way.',cov:{
+ man:[O('','TOSS IT. Let Z get past you, then throw it out in front of him.','mZ','Z’s defender. He runs down a handoff, but he can’t catch Z at the edge.',[['Z','TOSS','Throw it to the left edge, in front of him.'],['X','SLANT','If Z’s man gets outside, X is inside him.'],['Y','FLAT →','Runs away from everyone.']],'The toss. Throw it on the count of 1.'),
+  O('','TOSS IT. Let Z get past you, then throw it out in front of him.','mZ','Z’s defender. The safety is too deep to stop it early.',[['Z','TOSS','Throw it to the left edge, in front of him.'],['X','SLANT','Under the safety.']],'')],
+ c2:[O(HB,'THROW X OR Y. Set Z to HOOK BACK.','UL','The left short defender. He’s waiting at the edge for the sweep.',[['X','SLANT','Runs inside him into the empty middle.'],['Y','FLAT →','If they all flow left with Z.'],['Z','HOOK','If the edge defender runs past him.']],'X’s slant, or Y in front of your roll.'),
+  O(HB,'KEEP IT and throw Y. Set Z to HOOK BACK.','UL','The left short defender. The handoff goes nowhere against three short defenders.',[['Y','FLAT →','They flow left. He goes right.'],['Z','HOOK','Turns around before the edge defender.'],['X','SLANT','Quick, before the middle defender gets there.']],'')],
+ c3:[O('','HAND IT OFF. Nobody is on the left edge.','DL','The left corner. He backs up at the snap.',[['Z','GIVE','Get to the edge before he comes back down.'],['Y','FLAT →','If the middle defender runs left with Z.'],['X','SLANT','Behind the middle defender.']],'The handoff. Z takes it away from the blitzer.'),
+  O(HB,'THROW X’S SLANT. Set Z to HOOK BACK.','UL','The left short defender. Now somebody is waiting for the sweep.',[['X','SLANT','Into the empty middle.'],['Z','HOOK','If he runs past Z to the edge.'],['Y','FLAT →','If they flow left.']],'')],
+ c4:[O('','HAND IT OFF. Nobody is short.',null,'No short defenders.',[['Z','GIVE','Free yards on the edge.'],['X','SLANT','Open in front of the deep defenders.'],['Y','FLAT →','Open right away.']],'The handoff.'),
+  O('','TOSS IT. Z outruns the middle defender.','H','The middle defender. He can catch a handoff, but not a toss.',[['Z','TOSS','Lead him to the edge.'],['Y','FLAT →','If the middle defender goes left.'],['X','SLANT','Behind him.']],'')]}},
+s_angle:{opt:1,sum:'Z fakes to the flat and cuts back across the middle at 5. X’s in-route at 8 is right behind him, so the middle defender is wrong either way.',cov:{
+ man:[O('FLAT →','THROW C’S FLAT. Set Z to FLAT.','mC','C’s defender. He starts inside and has to chase.',[['C','FLAT ←','Open right away.'],['Z','FLAT →','Outruns his man to the sideline.'],['X','IN @ 8','Breaks away from his man if you have time.']],'C’s flat. He’s open by the count of 1.'),
+  O('FLAT →','THROW Z’S FLAT. Skip the cut inside.','mZ','Z’s defender. He starts in the middle, so the cut brings Z back to him.',[['Z','FLAT →','Lead him to the sideline.'],['X','IN @ 8','You have time for this one. It’s under the safety.'],['C','FLAT ←','Outlet.']],'')],
+ c2:[O('','THROW THE ANGLE. The middle is empty.',['UL','UR'],'The two short defenders. Z cuts in between them.',[['Z','ANGLE','Throw it as he cuts.'],['X','IN @ 8','If they squeeze in on Z.'],['C','FLAT ←','Outlet.']],'Z’s angle, as soon as he plants to cut.'),
+  O('','THROW THE ANGLE, or X behind it.','H','The middle defender. He can’t cover 5 and 8 yards.',[['Z','ANGLE','If he drops with X.'],['X','IN @ 8','If he comes up on Z.'],['C','FLAT ←','Outlet.']],'')],
+ c3:[O(HB,'READ THE MIDDLE DEFENDER. Set Z to HOOK BACK.','H','The middle defender. He’s sitting where Z would cut.',[['X','IN @ 8','If he comes up on Z.'],['Z','HOOK','If he drops under X.'],['C','FLAT ←','Nobody is in the flat.']],'C’s flat. Nobody is over there.'),
+  O('','THROW THE ANGLE. The middle is empty.',['UL','UR'],'The two short defenders. Z cuts right between them.',[['Z','ANGLE','Throw it as he cuts.'],['X','IN @ 8','If they squeeze in on Z.'],['C','FLAT ←','Outlet.']],'')],
+ c4:[O(HB,'HOOK IT. Nobody is short.',null,'No short defenders.',[['Z','HOOK','Quick and easy. Let him run.'],['C','FLAT ←','Just as open.'],['X','IN @ 8','In front of the deep defenders.']],'C’s flat or Z’s hook.'),
+  O('FLAT →','THROW Z’S FLAT, away from the middle defender.','H','The middle defender. Go around him.',[['Z','FLAT →','Outside him to the right.'],['C','FLAT ←','Outside him to the left.'],['X','IN @ 8','Behind him if he comes up.']],'')]}},
+e_convoy:{opt:1,sum:'X and Y go straight ahead as escorts and Z runs behind them. Everyone lines up tight, so the outside is often open.',cov:{
+ man:[O('BOUNCE LEFT','HAND IT OFF and bounce it left.',['mX','mY'],'X’s and Y’s defenders. All four start in the middle, so the outside is empty.',[['Z','GIVE','Around X’s outside. The escorts are between him and everyone else.'],['C','DRAG ←','If a defender gets outside, C is open behind him.']],'Hand it off fast. The escorts are in the blitzer’s way.'),
+  O('BOUNCE LEFT','HAND IT OFF and bounce it left.',['mX','mY'],'X’s and Y’s defenders. The safety is the last man to beat.',[['Z','GIVE','Around X’s outside, then beat the safety.'],['C','DRAG ←','If a defender gets outside.']],'')],
+ c2:[O('BOUNCE LEFT','HAND IT OFF and bounce it left.','UL','The left short defender. X gets in his way.',[['Z','GIVE','Follow X and cut off him.'],['C','DRAG ←','If the left defender comes up on Z.']],'Hand it off fast. The escorts are in the blitzer’s way.'),
+  O('BOUNCE LEFT','THROW C’S DRAG. Three short defenders is a lot for two escorts.',['H','UL'],'The middle and left defenders. If they step up for the run, C is open.',[['C','DRAG ←','Quick, before they turn around.'],['Z','GIVE','Still worth 3 to 6 yards behind the wall.']],'')],
+ c3:[O('BOUNCE LEFT','HAND IT OFF and bounce it left.','H','The middle defender. He’s alone against two escorts.',[['Z','GIVE','The wall takes the middle defender. Nobody is outside.'],['C','DRAG ←','Wide open if he comes up.']],'Hand it off fast. The escorts are in the blitzer’s way.'),
+  O('BOUNCE RIGHT','HAND IT OFF and bounce it right.',['UL','UR'],'The two short defenders. C pulls the left one away.',[['Z','GIVE','Only the right defender is left, and Y is in his way.'],['C','DRAG ←','If the left defender stays with the run.']],'')],
+ c4:[O('','HAND IT OFF and follow the wall.',null,'No short defenders.',[['Z','GIVE','Stay behind the escorts all the way to the deep defenders.'],['C','DRAG ←','Open too.']],'Hand it off.'),
+  O('BOUNCE LEFT','HAND IT OFF and bounce it left.','H','The middle defender.',[['Z','GIVE','Go around him to the left.'],['C','DRAG ←','If he goes left too.']],'')]}},
+e_sweep:{opt:1,sum:'Y escorts to the right and Z sweeps in behind him. Hand it off, cut it up inside Y, or toss it out in front of Z.',cov:{
+ man:[O('','TOSS IT. Throw it out in front of Z.','mZ','Z’s defender. He starts in the middle and has to get around Y.',[['Z','TOSS','Lead him to the sideline.'],['X','IN @ 6','His man is chasing him across. A few safe yards.']],'The toss, on the count of 1.'),
+  O('','TOSS IT. Throw it out in front of Z.','mZ','Z’s defender. The safety is too deep to stop it early.',[['Z','TOSS','Lead him to the sideline.'],['X','IN @ 6','Under the safety.']],'')],
+ c2:[O('CUT UP','HAND IT OFF and cut it up inside Y.','UR','The right short defender. He’s waiting outside.',[['Z','GIVE','Y takes the outside defender. Cut inside into the empty middle.'],['C','SEAM','Splits the two safeties.']],'The handoff. Z is past the blitzer right away.'),
+  O('','THROW C’S SEAM between the safeties.','H','The middle defender. When he steps up for the run, C is past him.',[['C','SEAM','Early, before the safeties close.'],['Z','TOSS','If the middle defender stays with C.'],['X','IN @ 6','If they flow right.']],'')],
+ c3:[O('CUT UP','HAND IT OFF and cut it up inside Y.','H','The middle defender. Y and the cut take him out of it.',[['Z','GIVE','Get up inside Y. Nobody else is short.'],['X','IN @ 6','Behind the middle defender if he chases Z.']],'The handoff.'),
+  O('','TOSS IT. Throw it out in front of Z.','UR','The right short defender. Y is in his way.',[['Z','TOSS','Throw it early.'],['X','IN @ 6','Into the empty middle.'],['C','SEAM','If the middle safety comes up on X.']],'')],
+ c4:[O('','HAND IT OFF. Nobody is short.',null,'No short defenders.',[['Z','GIVE','Follow Y.'],['X','IN @ 6','In front of the deep defenders.']],'The handoff.'),
+  O('','TOSS IT. Z outruns the middle defender.','H','The middle defender.',[['Z','TOSS','Get it outside him.'],['X','IN @ 6','If he chases Z.']],'')]}},
+e_wall:{opt:1,sum:'X and Y stop at 3 yards and make a wall on the right. Z catches it behind them. C slants the other way.',cov:{
+ man:[O('SWING RIGHT','THROW IT OUTSIDE. Set Z to SWING RIGHT.','mZ','Z’s defender. If Z stops, he gets there. If Z keeps running, the wall is in his way.',[['Z','SWING','Lead him outside the wall.'],['C','SLANT ←','His man starts inside him.']],'C’s slant. It’s there right away.',[]),
+  O('SWING RIGHT','THROW IT OUTSIDE. Set Z to SWING RIGHT.','mZ','Z’s defender. The safety is too deep to help.',[['Z','SWING','Lead him outside the wall.'],['C','SLANT ←','Under the safety.']],'')],
+ c2:[O('SWING RIGHT','THROW C’S SLANT. Everyone is watching the screen.','UR','The right short defender. He’s standing where the screen goes.',[['C','SLANT ←','Into the open space on the left.'],['Z','SWING','If the right defender gets stuck on the wall.']],'C’s slant. It’s there right away.'),
+  O('SWING RIGHT','THROW THE SWING around the wall.','UR','The right short defender. Y is in his way.',[['Z','SWING','Lead him outside.'],['C','SLANT ←','If they flow right.']],'')],
+ c3:[O('SWING RIGHT','THROW THE SWING. Nobody is in the flat.','H','The middle defender. He’s stuck behind the wall.',[['Z','SWING','Get it out fast.'],['C','SLANT ←','If the middle defender beats the wall.']],'The swing. Throw it right away.'),
+  O('','THROW THE SCREEN. Z hooks back behind the wall.','UR','The right short defender. He’s the only one over there, against two escorts.',[['Z','HOOK','Let him set up, then follow the escorts.'],['C','SLANT ←','If they flow right.']],'')],
+ c4:[O('','THROW THE SCREEN. Nobody is short.',null,'No short defenders.',[['Z','HOOK','Z and two escorts against deep defenders.'],['C','SLANT ←','Open too.']],'The screen. It’s built to beat the blitz.'),
+  O('','THROW THE SCREEN, away from the middle defender.','H','The middle defender. The wall is between him and Z.',[['Z','HOOK','Follow the escorts.'],['C','SLANT ←','If he runs right.']],'')]}},
+e_pop:{opt:1,sum:'Looks like Convoy, but Y breaks out for a pass. The handoff is still there behind X if they stay back.',cov:{
+ man:[O('','THROW IT. C’s drag, then Y’s pop.','mC','C’s defender. He starts inside and has to chase.',[['C','DRAG ←','Open right away.'],['Y','POP →','His man expects him to go straight.']],'C’s drag. He’s open by the count of 1.',[['Z','GIVE','One escort isn’t enough against this many defenders.']]),
+  O('','THROW IT. C’s drag, then Y’s pop.','mC','C’s defender. The safety is too deep to help.',[['C','DRAG ←','Open right away.'],['Y','POP →','Under the safety.']],'',[['Z','GIVE','One escort isn’t enough against this many defenders.']])],
+ c2:[O(HB,'THROW THE POP. Set Z to HOOK BACK.','UR','The right short defender. The fake pulls him in.',[['Y','POP →','Over the short defenders, under the safety.'],['C','DRAG ←','If they flow right.'],['Z','HOOK','In the empty middle.']],'Z’s hook. He’s right in front of you.'),
+  O(HB,'THROW THE POP. Set Z to HOOK BACK.','H','The middle defender. He steps up for the fake.',[['Y','POP →','Behind him.'],['Z','HOOK','If he runs with Y.'],['C','DRAG ←','Outlet.']],'')],
+ c3:[O('LEAK RIGHT','THROW THE POP. Set Z to LEAK RIGHT.','H','The middle defender. He’s all alone against the fake.',[['Y','POP →','Behind him as he steps up.'],['Z','LEAK','If he drops with Y, Z is in the flat.'],['C','DRAG ←','Nobody is on the left either.']],'Y’s pop. It’s there right after the fake.'),
+  O('','THROW THE POP right after the fake.','UR','The right short defender.',[['Y','POP →','If he steps up for the run.'],['C','DRAG ←','If they flow right.'],['Z','GIVE','If they both stay wide, hand it off.']],'')],
+ c4:[O('','HAND IT OFF. Nobody is short.',null,'No short defenders.',[['Z','GIVE','Follow X.'],['Y','POP →','Open too, if they come up early.']],'The handoff.'),
+  O('','THROW THE POP, away from the middle defender.','H','The middle defender. He steps up for the fake.',[['Y','POP →','Outside him to the right.'],['C','DRAG ←','Outside him to the left.'],['Z','GIVE','If he drops.']],'')]}}
+});
+const zIdx=(p,n)=>n&&p.vars&&p.vars.Z?p.vars.Z.findIndex(v=>v.n===n)+1:0;
+// a play with the running back set to one option and everything else as drawn
+function withZ(p,i){if(!i)return p;const v=p.vars.Z[i-1];return Object.assign({},p,{paths:Object.assign({},p.paths,{Z:{pts:v.pts.map(x=>x.slice()),stop:v.stop,wait:v.wait}})})}
+const stPlay=(pid,cov,rush)=>{const p=gpOf(pid),S=STUDY[pid];return S.opt?withZ(p,zIdx(p,S.cov[cov][rush?0:1].z)):p};
+const zName=(p,L)=>L.z||p.base.Z;
+
 // the look for one play + coverage + rusher on/off
 function stLook(pid,cov,rush){const S=STUDY[pid],c=S.cov[cov];
  return{steps:rush?c.steps:(c.nrSteps||c.steps),x:(rush?c.x:(c.nrX||c.x))||S.x||[],keys:[].concat(rush?c.k:(c.nk!==undefined?c.nk:c.k)).filter(Boolean),key:rush?c.key:(c.nkey||c.key),nr:c.nr}}
