@@ -6,9 +6,15 @@ A retro flag football game where you play quarterback. Run your own playbook aga
 
 It's built for phones first and also works on a computer. The game checks what device you're on and sets up the controls to match.
 
+## Flag Bowl Overhead
+
+Tap **PLAY OVERHEAD** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/overhead/. It's the quick version: the camera looks almost straight down, the screen shows only the score, the clock and the down, and each play runs straight into the next one.
+
+The plays, rules, controls and difficulty are the same as in the other versions, and your saved plays and route tweaks show up here too. Season mode, study mode and the play maker are only in the other versions.
+
 ## Flag Bowl 3D
 
-Tap **PLAY FLAG BOWL 3D** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/3d/. It's the same game in a 3D stadium, with redesigned menus. The plays, rules, controls and difficulty are the same, and both versions share your saved plays, settings and seasons, so you can switch at any time.
+Tap **PLAY 3D** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/3d/. It's the same game in a 3D stadium, with redesigned menus. The plays, rules, controls and difficulty are the same, and both versions share your saved plays, settings and seasons, so you can switch at any time.
 
 ## On your phone
 
@@ -116,4 +122,16 @@ node tests/parity.mjs           # check that both versions play the same (--quic
 
 The parity test runs the same snaps, games and seasons through both versions and fails if any result differs. It needs Node and Playwright.
 
-Licenses for three.js and the fonts are in `3d/vendor/LICENSES.txt`.
+### The overhead version
+
+The overhead version is in [`overhead/`](overhead/). It loads the same rules and sounds from `3d/engine.js` and `3d/audio.js`, so a rule change in `index.html` reaches it through `tools/sync-3d.mjs` too.
+
+The players are sculpted in code. `overhead/players.js` is generated, so change the shapes in `tools/build-players.mjs` and run:
+
+```
+node tools/build-players.mjs    # rebuild overhead/players.js
+```
+
+How they move (running, planting their feet, throwing, catching, diving) is worked out live in `overhead/motion.js`.
+
+Licenses for three.js and the fonts are in `3d/vendor/LICENSES.txt` and `overhead/vendor/LICENSES.txt`.
