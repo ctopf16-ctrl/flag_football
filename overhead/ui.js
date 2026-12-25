@@ -49,7 +49,11 @@ window.banner=(t,s,btns)=>{if(G.phase!=='dead'&&G.phase!=='final')return;
  else wait=.4;
  btns.forEach(([l,f],i)=>{const b=document.createElement('button');b.className='go btn';b.textContent=labels[i];b.onclick=e=>{e.stopPropagation();unlockAudio();autoT=0;hush();f()};box.appendChild(b)});
  B.className='on'+(wait?' quiet':'');autoT=wait};
-$('#banner').addEventListener('pointerdown',()=>{if(autoT>0){unlockAudio();next()}}); // a tap skips ahead
+$('#banner').addEventListener('click',()=>{if(autoT>0){unlockAudio();next()}}); // a tap skips ahead
+// a press only counts on the panel it started on, not on one that opened under the finger. Clicks from the keyboard have detail 0
+const panel=e=>e.target.closest&&e.target.closest('#call,#banner');let pressed=null;
+document.addEventListener('pointerdown',e=>pressed=panel(e),true);
+document.addEventListener('click',e=>{if(!e.detail)return;const p=panel(e),a=document.activeElement;if(p&&p!==pressed){e.stopPropagation();e.preventDefault()}if(a&&a.matches('button'))a.blur()},true); // so Space goes back to the game after a mouse click
 
 // ---- picking a play
 const TABS=[['PLAN','Plan'],['SHORT','Short'],['PASS','Pass'],['RUN','Run'],['MINE','Mine']];let tab='PLAN',sel=null,shown='',spot={};
@@ -72,11 +76,13 @@ $('#cards').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;unlockAudio();beep(520,.03);if(b.dataset.f)FLIPON=!FLIPON;else tab=b.dataset.t;toCall()});
 window.startPlay=id=>{const p=allPlays().find(q=>q.id===id);if(!p)return;sel=last=id;nextBullet=false;setupPlay(withVars(p));on('#call',0);hush();G.phase='pre';on('#preBar',1)};
 window.snap=()=>{if(G.phase!=='pre'||UI.paused)return;on('#preBar',0);G.phase='live';T=0;SFX.hut()};
-$('#chg').onclick=()=>toCall();$('#flip').onclick=()=>{FLIPON=!FLIPON;beep(520,.03);startPlay(last)};
+$('#chg').onclick=()=>toCall();$('#flip').onclick=()=>{const p=allPlays().find(q=>q.id===last);if(!p)return;FLIPON=!FLIPON;beep(520,.03);setupPlay(withVars(p),true)}; // same coverage and rush, only the play turns around
+const onBtn=e=>(e.key==='Enter'||e.key===' ')&&document.activeElement&&document.activeElement.matches('button:focus-visible,a:focus-visible');
+window.addEventListener('keyup',e=>{if(e.key===' '&&(UI.paused||onBtn(e)))e.stopImmediatePropagation()},true); // the rules cancel Space on release, which would cancel the button too
 window.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const go=e.key==='Enter'||e.key===' ';
  if(UI.paused){e.stopImmediatePropagation();if(e.key==='Escape')sheet(false);return}
  if(e.key==='Escape'&&G.phase!=='pre'&&!e.repeat){e.stopImmediatePropagation();return sheet(true)}
- if(document.activeElement&&document.activeElement.matches('button:focus-visible,a:focus-visible')&&go)return;
+ if(onBtn(e))return e.stopImmediatePropagation();
  if(G.phase==='title'&&go&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();return $('#start').click()}
  if(G.phase!=='call'||ovOn('#banner'))return;const L=list(),i=L.findIndex(p=>p.id===sel),d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
  if(go){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&sel){unlockAudio();startPlay(sel)}}
@@ -87,7 +93,8 @@ window.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;c
 UI.showTitle=()=>{hideBanner();hush();on('#call',0);on('#preBar',0);G.phase='title';on('#title',1)};
 $('#start').onclick=()=>{unlockAudio();mobileFS();on('#title',0);sh=sa=0;newGame()};
 const seg=(k,opts,cur)=>`<div class="seg">${opts.map((o,i)=>`<button data-k="${k}" data-i="${i}" class="${i===cur?'on':''}">${o}</button>`).join('')}</div>`;
-function sheet(open){UI.paused=open;on('#sheet',open);if(!open)return;const M=INPUT==='mouse',game=G.phase!=='title';
+function sheet(open){UI.paused=open;on('#sheet',open);if(!open)return;PTRS.clear();aim=null;aimHold=0;steer=0; // letting go behind the menu must not throw
+ const M=INPUT==='mouse',game=G.phase!=='title';
  const keys=M?[['Hike','Space'],['Throw','X Y Z C, or drag'],['Bullet','B'],['Hand off','H'],['Move, steer','Arrows'],['Juke','Space'],['Burst','→'],['Fullscreen','F']]:[['Hike','Tap'],['Throw','Pull back, let go'],['Bullet','Bolt button'],['Hand off','Tap the runner'],['QB run','Push forward'],['Steer','Drag'],['Juke','Flick up or down'],['Burst','Flick forward']];
  $('#sheet').innerHTML=`<div class="sh"><div class="row">Level${seg('d',['Rookie','Pro','All-Pro'],DIFFI)}</div><div class="row">Speed${seg('s',['Full','¾','½'],SPI)}</div><div class="row">Sound${seg('n',['All','Effects','Off'],SND.m&&SND.s?0:SND.s?1:2)}</div><div class="keys">${keys.map(([a,b])=>`<div>${a}<span>${b}</span></div>`).join('')}</div><div class="act">${game?'<button class="go alt" data-k="q">Quit</button>':''}<button class="go" data-k="x">${game?'Resume':'Done'}</button></div></div>`}
 $('#gear').onclick=()=>{unlockAudio();sheet(true)};
