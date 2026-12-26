@@ -57,7 +57,7 @@ diffuseColor.rgb=gr*(1.-pt.a)+pt.rgb*(.7+bl*.4);
 float key=0.,sod=0.;for(int i=0;i<4;i++)key+=pool(vec2(-4.+float(i)*27.5,0.),vec2(.075,.078));for(int i=0;i<3;i++)sod+=pool(vec2(10.+float(i)*28.,-16.5),vec2(.1,.12));
 float teal=pool(vec2(51.,-17.),vec2(.085,.09))*uNeon+.7*pool(vec2(-4.,-17.),vec2(.1,.1)),rose=pool(vec2(24.,-17.),vec2(.1,.1))*uNeon;
 // party lights: five soft washes over the field, each drifting slowly between amber, teal and pink, never two neighbours alike
-vec3 wash=vec3(0.);for(int i=0;i<5;i++){float n=float(i),a=uTime*.35+n*2.1;vec3 w=max(vec3(0.),vec3(cos(a),cos(a-2.0944),cos(a+2.0944))+.35);w/=w.x+w.y+w.z;
+vec3 wash=vec3(0.);for(int i=0;i<5;i++){float n=float(i),a=uTime*.35+n*2.6;vec3 w=max(vec3(0.),vec3(cos(a),cos(a-2.0944),cos(a+2.0944))+.35);w/=w.x+w.y+w.z;
 wash+=(vec3(1.,.50,.12)*w.x+vec3(.05,.80,.78)*w.y+vec3(.95,.14,.52)*w.z)*pool(vec2(-5.+n*20.+3.*sin(uTime*.17+n*1.7),(mod(n,2.)<.5?-6.:5.)+2.*cos(uTime*.13+n)),vec2(.085,.11));}
 diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),diffuseColor.rgb,1.1);
 diffuseColor.rgb*=(vec3(.22,.24,.28)+vec3(.62,.60,.54)*min(1.1,key)+vec3(.80,.42,.13)*sod+vec3(.04,.60,.60)*teal+vec3(.50,.07,.26)*rose+wash*.85)*(1.-.6*smoothstep(14.5,27.,abs(vGr.z)));
@@ -190,5 +190,5 @@ window.WORLD={FX0,FX1,FZ,TOWERS,SUN,cvs,scuff,stampWear,wetAt,get sun(){return s
  init(r,s){ren=r;scn=s;lights();ground();blades();street();skyline();props();glows()},
  paint(){paintField();paintWalls()},
  // i: {phase, ballPos, td (someone just scored), cam}
- update(dt,time,i){fill.intensity=i.phase==='title'?2:1.5;buzz-=dt;if(buzz<-3-Math.random()*5)buzz=.22;const n=buzz>0?(Math.sin(buzz*110)>0?.35:1):i.td?.75+.35*Math.sin(time*16):1;GU.uNeon.value=n;GU.uTime.value=time;neonM.material.opacity=Math.min(1,n);steam(dt,i.cam)}};
+ update(dt,time,i){fill.intensity=i.phase==='title'?2:1.5;buzz-=dt;if(buzz<-3-Math.random()*5)buzz=.22;const n=buzz>0?(Math.sin(buzz*110)>0?.35:1):i.td?.75+.35*Math.sin(time*16):1;GU.uNeon.value=1-(1-n)*.33;GU.uTime.value=time;neonM.material.opacity=Math.min(1,n);steam(dt,i.cam)}};
 })();

@@ -31,14 +31,14 @@ function paintField(){const c=fieldTex.image,g=c.getContext('2d'),k=c.width/(FX1
  // end zones: one flat colour, a darker edge, big letters
  const ez=(x,col,dark,word,rot)=>{R(x,-12.5,10,25,col);
   R(x,-12.5,10,.5,dark);R(x,12,10,.5,dark);g.save();g.translate(X(x+5),Z(0));g.rotate(rot);const p=.92*k;block(g,word,-textW(word,p)/2,-3.5*p,p,'#d5d8e6',null,dark);g.restore();};
- ez(-10,'#2f3c6c','#263056','HOME',-PI/2);ez(70,'#6e3842','#562c38','AWAY',PI/2);
+ ez(-10,'#2f3c6c','#263056','HOME',-PI/2);ez(70,'#74505f','#5c4054','AWAY',PI/2);
  // midfield badge: a plain disc and the year
  const oct=(r,col)=>{g.fillStyle=col;for(let z=-r;z<r;z+=.25){const w=Math.round(Math.sqrt(Math.max(0,r*r-(z+.125)**2))*4)/4;g.fillRect(X(35-w),Z(z),w*2*k,.25*k+1)}};
  oct(4.25,'#8d92b4');oct(3.95,'#383c5c');
  {const p=.52*k;block(g,"94",X(35)-textW("94",p)/2,Z(0)-3.5*p,p,'#d9b95a',null,'#262a46')}
  // lines: bold, and never fainter than the asphalt
  const W='#dcdfec';R(-10.6,-13.1,91.2,.6,W);R(-10.6,12.5,91.2,.6,W);R(-10.6,-13.1,.6,26.2,W);R(80,-13.1,.6,26.2,W);
- for(let x=0;x<=70;x+=5){const gl=x===0||x===70,w=gl?.5:x%10?.18:.25;if(x===35){R(x-w/2,-12.5,w,7.9,W);R(x-w/2,4.6,w,7.9,W)}else R(x-w/2,-12.5,w,25,W)}
+ for(let x=0;x<=70;x+=5){const gl=x===0||x===70,w=gl?.5:x%10?.18:.25;if(x===35){R(x-w/2,-12.5,w,8.25,W);R(x-w/2,4.25,w,8.25,W)}else R(x-w/2,-12.5,w,25,W)}
  for(let x=1;x<70;x++)if(x%5)for(const z of[-12.4,-4.4,3.7,11.7])if(!(Math.abs(x-35)<4.5&&Math.abs(z)<5))R(x-.07,z,.14,.7,'rgba(220,223,236,.6)');
  const p=.44*k;for(let x=10;x<70;x+=10){const n=String(x<=35?x:70-x);for(const z of[-8.7,8.7])for(let i=0;i<2;i++){const px=X(x)+(i?.42*k:-.42*k-5*p);block(g,n[i],px,Z(z)-3.5*p,p,W,null,'rgba(26,28,50,.55)')}
   // the little arrow that points at the nearer goal line
