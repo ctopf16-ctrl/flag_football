@@ -57,7 +57,7 @@ class Body{
   const freq=lerp(1.1,2.45,ss(.4,6.2,sp)),reach=lerp(.34,1.04,ss(.3,5,sp)),duty=cl(reach*freq/Math.max(sp,.3),.25,.66),Tst=duty/freq,Tsw=(1-duty)/freq,go=sp>.42&&up>.5;
   const wid=lerp(po.w,.075,run)*(1+Math.abs(lat)*.35*mv);
   if(go){if(!this.going){this.going=1;const b=this.feet.map(o=>(o.p.x-x)*this.vx+(o.p.z-z)*this.vz);this.ph=b[0]<b[1]?duty*.92:(.5+duty*.92)%1}this.ph=(this.ph+freq*dt)%1}else this.going=0;
-  const cutting=go&&cut&&FEET.run(this,c.ft,x,z,h,ANK,1);if(!cutting)this.feet.forEach((o,i)=>{const s=o.s,p=(this.ph+(i?.5:0))%1,hx=x-this.lx*.2+ch*s*wid,hz=z-this.lz*.2-sh*s*wid;
+  if(go&&cut&&!this.wasCut)for(const o of this.feet)if(o.ez)o.p.add(o.ez);const cutting=!!(go&&cut)&&FEET.run(this,c.ft,x,z,h,ANK,1);if(!cutting)this.feet.forEach((o,i)=>{const s=o.s,p=(this.ph+(i?.5:0))%1,hx=x-this.lx*.2+ch*s*wid,hz=z-this.lz*.2-sh*s*wid;
    if(go){
     if(p<duty){if(!o.plant){o.plant=1;if(Body.onStep&&up>.6)Body.onStep(this,o.p.x*SCALE,o.p.z*SCALE,sp,Math.hypot(this.ax,this.az));o.p.y=ANK;o.yaw=h}const k=p/duty;const off=ss(.5,1,k);o.pitch=ease(o.pitch,off*(.35+.65*run)*Math.max(.35,fwd),30,dt);o.p.y=ANK+Math.sin(Math.max(0,o.pitch))*.115;
      const dx=x-o.p.x,dz=z-o.p.z,d=Math.hypot(dx,dz);if(d>.9){o.p.x+=dx/d*(d-.9);o.p.z+=dz/d*(d-.9)}}
@@ -69,7 +69,7 @@ class Body{
     const st=po.st*(s>0?1:-1),gx=hx+sh*st,gz=hz+ch*st,other=this.feet[1-i];
     if(o.plant||o.u===undefined){const d=Math.hypot(o.p.x-gx,o.p.z-gz);if((d>.11||Math.abs(wrap(h-o.yaw))>.5)&&(other.plant||other.u>.6)){o.plant=0;o.u=0;o.dur=d>.4?.16:.2;o.from.copy(o.p);o.fp=o.pitch}else{o.p.y=ease(o.p.y,ANK,20,dt);o.pitch=ease(o.pitch,0,16,dt)}}
     else{if(!(o.u<1))o.u=0;if(o.u===0&&o.from.distanceTo(o.p)>.3){o.from.copy(o.p);o.fp=o.pitch}o.u=Math.min(1,o.u+dt/(o.dur||.2));const e=ss(0,1,o.u);o.p.x=lerp(o.from.x,gx,e);o.p.z=lerp(o.from.z,gz,e);o.p.y=lerp(o.from.y,ANK,e)+Math.sin(PI*o.u)*.07;o.pitch=lerp(o.fp||0,0,e);o.yaw=h;if(o.u>=1){o.plant=1;o.p.y=ANK}}}});
-  if(go)this.feet.forEach(o=>o.u=0);
+  if(go)this.feet.forEach(o=>o.u=0);FEET.out(this,cutting,dt);
 
   // ---- body
   const a=2*PI*this.ph,mid=a-PI*duty,br=Math.sin((this.bt=(this.bt||0)+dt*(2+this.gas*5.2))+this.seed)*(1+this.gas*3.4),bn=c.pose==='dready'&&!go?Math.sin(this.time*8+this.seed)*.012:0;
@@ -124,7 +124,7 @@ class Body{
 
   // ---- legs
   for(const o of this.feet){const s=o.s,i=s>0?10:13;f.p[i].copy(s>0?O.hipL:O.hipR).applyQuaternion(pq).add(pel);
-   t1.copy(o.p);if(pr>.01){t2.set(s*.13,-.74-(s>0?.05:-.02)+rk*(s>0?.2:.34),-.03-(c.down?(s>0?.0:.16):.05)*(1-rk)+rk*(s>0?.2:.34)).applyQuaternion(pq).add(pel);t2.y=Math.max(.08,t2.y);t1.lerp(t2,ss(0,1,pr))}
+   t1.copy(o.p).add(o.ez);if(pr>.01){t2.set(s*.13,-.74-(s>0?.05:-.02)+rk*(s>0?.2:.34),-.03-(c.down?(s>0?.0:.16):.05)*(1-rk)+rk*(s>0?.2:.34)).applyQuaternion(pq).add(pel);t2.y=Math.max(.08,t2.y);t1.lerp(t2,ss(0,1,pr))}
    t3.set(sh+ch*s*.16,.12,ch-sh*s*.16);if(pr>.01){t4.set(s*.3,0,1).applyQuaternion(pq);t3.lerp(t4,pr)}f.reach(i,t1,t3,LEN.TH,LEN.SH,1,1);
    qy(o.yaw+s*.12,qa);qb.setFromAxisAngle(X,o.pitch);qa.multiply(qb);if(cutting&&o.edge){qb.setFromAxisAngle(Z,o.edge);qa.multiply(qb)}if(pr>.01){qb.copy(f.q[i+1]);qc.setFromAxisAngle(X,.9);qb.multiply(qc);qa.slerp(qb,pr)}f.q[i+2].copy(qa)}
   this.cloth(dt)}

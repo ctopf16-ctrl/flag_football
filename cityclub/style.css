@@ -95,3 +95,5 @@ html.desktop .play:not(.sel):hover{--c:var(--mute)}
 :is(#qbSeg,#defSeg) button{font:800 1.35rem/1 var(--head);letter-spacing:.02em;padding:.5rem 1rem;border-radius:var(--rad);color:#cfcabb}:is(#qbSeg,#defSeg) button.on{background:var(--chalk);color:var(--ink)}html.desktop :is(#qbSeg,#defSeg) button:not(.on):hover{color:#fff}
 /* on its side a phone has width to spare but no height: both switches share a row */
 @media (orientation:landscape){.tt{width:max-content}#title :is(#qbSeg,#defSeg){display:inline-flex;vertical-align:top}#title :is(#qbSeg,#defSeg){margin-left:.8rem;padding:.2rem;border-radius:var(--rad);background:rgba(9,11,15,.72)}}
+/* the menu's last row stays on the screen of a short phone */
+.sh .act{position:sticky;bottom:-1.3rem;margin-bottom:-1.3rem;padding:.7rem 0 1.3rem;background:var(--ink)}

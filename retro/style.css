@@ -124,3 +124,5 @@ html.qbview body #tip{top:auto;bottom:calc(var(--b) + var(--p)*38)}
 }
 /* on its side a phone has no height to spare, and there are four rows under the logo */
 @media (orientation:landscape){#lvl{margin-top:calc(var(--p)*8)}#title #start{margin-top:calc(var(--p)*3);padding-top:calc(var(--p)*4);padding-bottom:calc(var(--p)*3)}:is(#qbSeg,#defSeg){margin-top:calc(var(--p)*3)}:is(#qbSeg,#defSeg) button{padding-top:calc(var(--p)*3);padding-bottom:calc(var(--p)*3)}}
+/* the menu's last row stays on the screen of a short phone */
+@media (orientation:landscape){.sh{padding-top:calc(var(--p)*5);padding-bottom:calc(var(--p)*5);gap:calc(var(--p)*3)}.sh .seg button{padding-top:calc(var(--p)*4);padding-bottom:calc(var(--p)*4)}.sh .go{padding-top:calc(var(--p)*5);padding-bottom:calc(var(--p)*4)}}

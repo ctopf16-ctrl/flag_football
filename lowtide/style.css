@@ -81,3 +81,5 @@ html.desktop .go:hover{background:#ffc25c}html.desktop .ib:not(.on):hover{backgr
 @media (orientation:portrait){html #big{font-size:3.8rem}html #big.w{font-size:2.8rem}html #big.w.flag{font-size:3.1rem}} /* Unbounded is a wide face */
 /* on its side a phone has width to spare but no height: both switches share a row */
 @media (orientation:landscape){.tt{width:max-content}#title :is(#qbSeg,#defSeg){display:inline-flex;vertical-align:top}#title :is(#qbSeg,#defSeg){margin-left:.8rem}}
+/* the menu's last row stays on the screen of a short phone */
+@media (orientation:landscape) and (max-height:380px){.sh{gap:.5rem;padding:.8rem 1.7rem}.seg button{padding:.35rem 1rem}.keys{gap:.25rem 1.8rem;padding-top:.6rem}.sh .go{padding:.65rem 1.7rem .7rem}}

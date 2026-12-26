@@ -76,3 +76,5 @@ html.desktop .go:hover{background:#ffd437}html.desktop .ib:not(.on):hover{backgr
 @media (orientation:portrait){html.touch:not(.qbview):not(.titled) #rotate{display:grid}}
 #loader{position:fixed;inset:0;background:#0b0f10;z-index:15;transition:opacity .35s;display:grid;place-items:center;align-content:center;gap:1.2rem;text-align:center;padding:2rem}#loader.off{opacity:0;pointer-events:none}#loader a{color:var(--flag)}
 @media (prefers-reduced-motion:reduce){#big.on>*,#score b.up{animation:none}}
+/* the menu's last row stays on the screen of a short phone */
+@media (max-height:365px){.sh{padding:.8rem 1.6rem;gap:.55rem}.seg button{padding:.42rem .95rem}.keys{padding-top:.6rem;gap:.3rem 1.8rem}.sh .go{padding:.55rem 1.7rem .6rem}}
