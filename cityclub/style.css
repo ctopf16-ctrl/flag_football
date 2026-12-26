@@ -41,7 +41,7 @@ html.desktop .go:hover{background:#ff8a73}html.desktop .go.alt:hover{background:
 #preBar.on{position:absolute;right:var(--r);bottom:var(--b);display:flex;gap:.75rem}
 
 /* pick a play: a row of cards, one tap */
-#call.on{position:absolute;left:0;right:0;bottom:0;display:block;padding:2.6rem 0 var(--b);background:linear-gradient(transparent,rgba(14,32,42,.88) 3.6rem)}
+#call.on{position:absolute;left:0;right:0;bottom:0;display:block;padding:2.6rem 0 var(--b);background:linear-gradient(transparent,rgba(8,14,30,.9) 3.6rem)}
 #tabs{display:flex;gap:.6rem;padding:0 var(--r) .3rem var(--l);align-items:center;font-size:1.4rem}#tabs>div{display:flex;gap:.25rem}
 #tabs div button{padding:.42rem 1rem .5rem;border-radius:.6rem;color:#e3dfd0}#tabs div button.on{background:var(--gold);color:var(--ink);font-weight:800}
 html.desktop #tabs div button:not(.on):hover{color:#fff}
@@ -64,7 +64,7 @@ html.desktop .play:hover{transform:translateY(-.2rem)}
 #bBtns{position:absolute;left:0;right:0;bottom:calc(var(--b) + 9%);display:flex;justify-content:center;gap:1.3rem}#bBtns .go{font-size:2.4rem;animation:pop .2s both}@keyframes pop{from{opacity:0}}
 #bBtns .go+.go{background:var(--gold)}
 
-#title{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(14,34,44,.8) 8%,rgba(14,34,44,.4) 40%,transparent 62%)}#title .go,#title a,#lvl{pointer-events:auto}
+#title{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(8,14,30,.82) 8%,rgba(8,14,30,.42) 40%,transparent 62%)}#title .go,#title a,#lvl{pointer-events:auto}
 .tt{position:absolute;left:calc(var(--l) + 1.9rem);top:50%;transform:translateY(-50%)}
 #title h1{font:800 8.6rem/.86 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:-.015em;color:var(--cream);white-space:nowrap}
 #title p{position:relative;font-size:1.65rem;color:var(--cream);margin:1.1rem 0 1.1rem .3rem}

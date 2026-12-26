@@ -9,7 +9,10 @@ const RAMPS=[
  '#0a1240 #14247a #1c3cb4 #2a62e6 #4f94ff #8cc4ff #c8e8ff',                        // royal blue
  '#3a0610 #6e0c18 #a81420 #dc2a2a #ff5a44 #ff9478',                                // red
  '#04200f #0a3a1a #125526 #1d7434 #2d9440 #3ca846 #4cb84c #66ca56 #84dc62 #b2ecaa #c6f58c',                // turf
- '#26483a #4a7a5a #7ba884 #a9cda6 #d2ead0',                                        // chalk on turf
+ '#1a1c3a #26284a #32355a #3f436c #4d527e #5c6292 #7076a6 #9298c4',                 // asphalt at night
+ '#4a3a56 #6a5064 #8a6a70 #b08c7c',                                                // asphalt under a streetlamp
+ '#4a3470 #663f86 #86509c',                                                        // under pink neon
+ '#2e4e7c #3a6a94 #5490b0',                                                        // under blue neon
  '#3e1c04 #7a4204 #b87808 #f0ae10 #ffd634 #fff08a',                                // gold
  '#1c0c08 #351a10 #56301c #7c4826 #a5673a #c98a56 #e8b080 #fbd3a8',                // skin and leather
  '#4a1a04 #8c3408 #d05a10 #ff8a24 #ffb45c',                                        // orange
@@ -66,7 +69,7 @@ function resize(w,h,ratio){if(!ok||busy)return;const ren=window.SCENE&&SCENE.dbg
 function render(ren,scn,cam){
  if(!ok)return ren.render(scn,cam);
  try{
-  // keep the turf locked to the pixel grid while the camera moves, and slide the finished picture by what's left over
+  // keep the ground locked to the pixel grid while the camera moves, and slide the finished picture by what's left over
   const e=cam.projectionMatrix.elements,e8=e[8],e9=e[9];cam.getWorldDirection(dir);const t=dir.y<-.05?-cam.position.y/dir.y:20;
   v3.copy(cam.position).addScaledVector(dir,t);v3.set(Math.round(v3.x/5)*5,0,Math.round(v3.z/5)*5).project(cam);
   const X=(v3.x+1)/2*cw,Y=(v3.y+1)/2*ch,fx=Math.round(X)-X,fy=Math.round(Y)-Y;

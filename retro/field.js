@@ -1,4 +1,4 @@
-// League Night from above: a worn city turf field under the lights, camera, ball, flags and who does what. It only reads the game state from the shared rules
+// League Night from above: a painted city lot under the streetlamps, camera, ball, flags and who does what. It only reads the game state from the shared rules
 // in ../3d/engine.js and never changes one. World units are yards: x = downfield, z = across, y = up.
 (function(){
 const T3=THREE,{Vector3:V3}=T3,PI=Math.PI,{SCALE}=FIGURE,PH=SCALE;
@@ -41,11 +41,11 @@ function marks(){
 const MAXP=420;
 function strip(mesh,r,pts,w){const pa=mesh.geometry.attributes.position,k=pts.length;for(let i=0;i<k;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(k-1,i+1)],p=pts[i];tv.subVectors(b,a);tw.subVectors(cam.position,p).cross(tv);const l=tw.length();if(l>1e-5)tw.multiplyScalar(w/l);else tw.set(w,0,0);const j=(r*k+i)*2;pa.setXYZ(j,p.x+tw.x,p.y+tw.y,p.z+tw.z);pa.setXYZ(j+1,p.x-tw.x,p.y-tw.y,p.z-tw.z)}pa.needsUpdate=true}
 
-// ===== blocky effects: turf chunks, dust, stars, streaks, sweat, confetti =====
+// ===== blocky effects: grit, dust, stars, streaks, sweat, confetti =====
 const PT=[],PF=[],ST=[],rn=k=>(Math.random()-.5)*k,pick=a=>a[Math.random()*a.length|0];let stop=0,conf=0,wasJ=0,wasB=0,wasS=0,sweatT=0;
 const spawn=p=>{if(PT.length>=MAXP)PT.shift();PT.push(Object.assign({y:.1,vx:0,vy:0,vz:0,g:19,s:.14,rx:Math.random()*6,ry:Math.random()*6,vr:rn(16),max:p.life},p))};
-const TURF=['#1c7a34','#2fae48','#0f5426','#7a4a22','#a86c34'];
-const crumb=(x,z,vx,vz,n,up)=>{for(let i=0;i<n;i++)spawn({x:x+rn(.4),z:z+rn(.4),vx:vx*(.3+Math.random()*.7)+rn(2.4),vz:vz*(.3+Math.random()*.7)+rn(2.4),vy:up*(.6+Math.random()*.9),life:.3+Math.random()*.3,s:.1+Math.random()*.11,c:pick(TURF)})};
+const GRIT=['#8c92bd','#b4b9de','#5c6290','#2a2c4e','#6a6f9e'];
+const crumb=(x,z,vx,vz,n,up)=>{for(let i=0;i<n;i++)spawn({x:x+rn(.4),z:z+rn(.4),vx:vx*(.3+Math.random()*.7)+rn(2.4),vz:vz*(.3+Math.random()*.7)+rn(2.4),vy:up*(.6+Math.random()*.9),life:.3+Math.random()*.3,s:.1+Math.random()*.11,c:pick(GRIT)})};
 const puff=(x,z,vx,vz,s,n)=>{for(let i=0;i<(n||1);i++){if(PF.length>=60)PF.shift();const q=n>2?1.5:.5;PF.push({x:x+rn(q),y:.2+Math.random()*(n>2?.6:.2),z:z+rn(q),vx:vx+rn(1.6),vz:vz+rn(1.6),t:0,d:.26+Math.random()*.16,s:s*(.24+Math.random()*.26)})}};
 const star=(x,y,z,s,c)=>{if(ST.length<12)ST.push({x,y,z,s,c:c||'#ffffff',t:0,d:.2,a:Math.random()*2})};
 const burstFx=(x,y,z,n,sp,cols)=>{for(let i=0;i<n;i++){const a=i/n*2*PI+rn(.3),e=rn(1.3);spawn({x,y,z,vx:Math.cos(a)*sp,vy:sp*.35+e*3,vz:Math.sin(a)*sp,g:7,life:.22+Math.random()*.16,s:.2,c:pick(cols),k:1})}};
@@ -95,9 +95,9 @@ const keepIn=(a,lo,hi)=>lo>hi?(lo+hi)/2:clamp(a,lo,hi);
 const HF=FOV*PI/360,WK=Math.sin(PIT),SD=Math.sin(PIT)**2/(2*Math.tan(HF)),SR=Math.sin(PIT)*Math.cos(PIT)/(2*Math.tan(HF)),NB=SR-SD/Math.tan(PIT+HF),FT=SD/Math.tan(PIT-HF)-SR;
 const NEAR=13.6,WIDE=28,LOSAT=.35; // NEAR: the near sideline (12.5) and a strip past it stay in view. WIDE: the h that shows the field from sideline to sideline. LOSAT: how far across the screen the line of scrimmage sits
 const nearZ=(z,h)=>Math.max(z,NEAR-NB*h);
-// pull back for a deep ball and the camera backs off with you: it always shows the spot you're aiming at and some grass past it
+// pull back for a deep ball and the camera backs off with you: it always shows the spot you're aiming at and some ground past it
 const aimView=L=>{if(!aim||G.phase!=='live')return null;const y=aimTarget(aim)[1];return{hi:L+Math.min(66,y+4+Math.max(0,y)*.16),out:clamp((y-14)*.14,0,4.5)}};
-const lineup=(asp,min)=>{const h=Math.max(min,WIDE,36/asp),w=h*asp*WK;return{x:line.L+w*(.5-LOSAT),h}}; // room behind the quarterback, open grass on the right
+const lineup=(asp,min)=>{const h=Math.max(min,WIDE,36/asp),w=h*asp*WK;return{x:line.L+w*(.5-LOSAT),h}}; // room behind the quarterback, open ground on the right
 const RUNH=25,runZ=(z,at,h)=>Math.min(nearZ(z,h),Math.max(z,at-3.6+FT*h)); // near sideline in view, unless that would cut off whoever has the ball on the far side
 function goal(){const ph=G.phase,asp=W2/H2,L=G.los,fit=(h,w)=>Math.max(h,w/asp/WK); // h, w: yards that must be visible down and across the screen. .72: a low camera sees less of the width
  if(ph==='title'){const off=asp>1.4?2.9:0;return{x:TT.x-Math.cos(TT.w)*off,z:TT.z+Math.sin(TT.w)*off,h:asp>1.4?25:32,p:.3,w:TT.w,y:1.75,r:9}}
@@ -153,7 +153,7 @@ function landed(){ // the ball just got there
  if(grab.dive&&G.phase==='run'){grab.dive=false;A.b.lay=0} // got there on his feet after all
  if(who&&!grab.dive&&G.phase==='run'){A.soft=.4;OFF[who]._p=OFF[who].pos.slice();A.jump=1} // the rules put him right on the ball; let him drift there
  grab.ex=grab.x-grab.ux*LEN_-A.x;grab.ez=grab.z-grab.uz*LEN_-A.z;const e=Math.hypot(grab.ex,grab.ez);if(e>1.5){grab.ex*=1.5/e;grab.ez*=1.5/e}grab.v=clamp(Math.hypot(A.vx,A.vz),3,8)*.6}
-function layout(A,c,dt){ // laid out: in the air, hands first, then sliding, then onto his side with the ball held up off the grass
+function layout(A,c,dt){ // laid out: in the air, hands first, then sliding, then onto his side with the ball held up off the ground
  const g=grab,w=g.t;let nx=A.x,nz=A.z;
  if(g.s<0){const go=Math.max(0,Math.min(4,Math.hypot(g.x-g.ox,g.z-g.oz)-LEN_)),u=clamp(g.t/Math.max(.05,g.left),0,1);nx=g.ox+g.ux*go*u;nz=g.oz+g.uz*go*u}
  else if(dt>0){const k=1-Math.exp(-13*dt),e=g.v*Math.exp(-5.5*g.s)*dt;nx+=g.ex*k+g.ux*e;nz+=g.ez*k+g.uz*e;g.ex*=1-k;g.ez*=1-k}

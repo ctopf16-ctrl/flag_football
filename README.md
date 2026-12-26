@@ -6,17 +6,19 @@ A retro flag football game where you play quarterback. Run your own playbook aga
 
 It's built for phones first and also works on a computer. The game checks what device you're on and sets up the controls to match.
 
+The title screen starts with three versions: **League Night**, **Flag Bowl '94** and **City Club**. Tap **OTHER VERSIONS** for the classic game (season mode, play maker and study mode), **Overhead** and **3D**.
+
 ## Flag Bowl '94
 
 Tap **FLAG BOWL '94** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/retro/. It looks like a lost 16-bit cartridge game, but it moves like a modern one:
 
 - **Small, quick players** drawn in hard pixels, with squash and stretch, big arm pumps and coloured trails on a burst. The game runs about 20% faster than the classic version. Slow it down with **Speed** in the menu.
 - **New moves.** A juke can be a cut, a spin or a hurdle, depending on where the defender is. Touchdowns get a spike and a team celebration.
-- **A night stadium** with a full crowd, a pixel scoreboard and a 16-bit band.
+- **A downtown lot at night.** Asphalt, neon signs, lit windows, a street crowd along the fence and a 16-bit band.
 
 ## City Club
 
-Tap **CITY CLUB** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/cityclub/. It's a casual club team playing on a real grass field in a city park, late in the afternoon:
+Tap **CITY CLUB** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/cityclub/. It's a casual club team playing on a real grass field on a city block at night, with floodlights, brick walls, murals and neon:
 
 - **Players in their own clothes.** Sweatpants, regular shorts, T-shirts and sneakers, the way people turn up to play after work.
 - **Loose, smooth moves.** Long strides, low crossovers, spins and hurdles.
@@ -28,7 +30,7 @@ Flag Bowl '94 and City Club have the same plays, rules, controls and difficulty 
 
 ## League Night
 
-Tap **PLAY LEAGUE NIGHT** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/league/. It's a grown-up rec league game on a worn turf field under the lights, seen from above:
+Tap **LEAGUE NIGHT** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/league/. It's a grown-up rec league game on a worn turf field under the lights, seen from above:
 
 - **Smaller, faster players.** They're close to real size on the field, so a sprint looks like a sprint. The game also runs about 12% faster than the classic version. Slow it down with **Speed** in the menu.
 - **It gets rough.** Cuts tear up the turf and the marks stay all game. Shirts pick up sweat and dirt, and tired players put their hands on their knees.
@@ -42,13 +44,13 @@ In League Night, Flag Bowl '94 and City Club, the whole width of the field stays
 
 ## Flag Bowl Overhead
 
-Tap **OVERHEAD** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/overhead/. It's the quick version: the camera looks almost straight down, the screen shows only the score, the clock and the down, and each play runs straight into the next one.
+Tap **OTHER VERSIONS**, then **OVERHEAD** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/overhead/. It's the quick version: the camera looks almost straight down, the screen shows only the score, the clock and the down, and each play runs straight into the next one.
 
 The plays, rules, controls and difficulty are the same as in the other versions, and your saved plays and route tweaks show up here too. Season mode, study mode and the play maker are only in the other versions.
 
 ## Flag Bowl 3D
 
-Tap **3D** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/3d/. It's the same game in a 3D stadium, with redesigned menus. The plays, rules, controls and difficulty are the same, and both versions share your saved plays, settings and seasons, so you can switch at any time.
+Tap **OTHER VERSIONS**, then **3D** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/3d/. It's the same game in a 3D stadium, with redesigned menus. The plays, rules, controls and difficulty are the same, and both versions share your saved plays, settings and seasons, so you can switch at any time.
 
 ## On your phone
 

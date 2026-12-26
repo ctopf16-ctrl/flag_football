@@ -13,5 +13,5 @@ window.addEventListener('resize',()=>{fit();if(G.phase==='maker')requestAnimatio
 UI.showTitle();setSpeed(SPI);G.los=5;
 try{SCENE.init();fit();requestAnimationFrame(frame);
  const ready=()=>$('#loader').classList.add('off');Promise.race([document.fonts?document.fonts.ready:0,new Promise(r=>setTimeout(r,2500))]).then(()=>{SCENE.fontsReady();requestAnimationFrame(()=>requestAnimationFrame(ready))})}
-catch(err){console.error(err);$('#loader').innerHTML='<b>Flag Bowl</b><p>This version needs 3D graphics (WebGL), and this browser has it turned off or doesn’t support it.</p><a href="../">Play the classic version</a>'}
+catch(err){console.error(err);$('#loader').innerHTML='<b>Flag Bowl</b><p>This version needs 3D graphics (WebGL), and this browser has it turned off or doesn’t support it.</p><a href="../#classic">Play the classic version</a>'}
 })();

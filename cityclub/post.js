@@ -22,14 +22,14 @@ void main(){
  vec4 s=smoothstep(vec4(.13),vec4(.4),e);n=s.x+s.y+s.z+s.w;
  float far=1.-smoothstep(mid*1.35,mid*2.3,z);
  float ink=smoothstep(.05,1.7,n)*mix(.3,1.,far);
- vec3 c=lin+gl*.14;
+ vec3 c=lin+gl*.36;
  c=mix(12.92*c,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(vec3(.0031308),c));
  float l=dot(c,vec3(.3,.59,.11));
- // colour: close to what was drawn, a touch warmer in the light and a soft curve
- c=mix(vec3(l),c,1.06);c*=mix(vec3(1.),vec3(1.03,1.005,.96),smoothstep(.35,.95,l));
- c=clamp(c,0.,1.);c=mix(c,c*c*(3.-2.*c),.16);
+ // colour: blue in the dark, a touch warmer in the light and a soft curve
+ c=mix(vec3(l),c,1.12);c+=vec3(-.012,.0,.026)*(1.-smoothstep(.0,.4,l));c*=mix(vec3(1.),vec3(1.03,1.005,.96),smoothstep(.35,.95,l));
+ c=clamp(c,0.,1.);c=mix(c,c*c*(3.-2.*c),.24);
  c=mix(c,c*.45,ink*.42);
- vec2 u=(v-.5)*vec2(1.,.86);c*=1.-smoothstep(.2,.7,dot(u,u)*1.25)*.16;
+ vec2 u=(v-.5)*vec2(1.,.86);c*=1.-smoothstep(.2,.7,dot(u,u)*1.25)*.34;
  c+=(hash(floor(gl_FragCoord.xy/max(1.,css*.75)))-.5)*.012;
  gl_FragColor=vec4(c,1.);
 }`.replace(/^float dz.*\n/m,'');

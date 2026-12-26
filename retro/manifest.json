@@ -1,7 +1,7 @@
 {
   "name": "Flag Bowl '94",
   "short_name": "Flag Bowl '94",
-  "description": "16-bit flag football under the stadium lights.",
+  "description": "16-bit flag football in a downtown lot at night.",
   "start_url": "./",
   "scope": "../",
   "display": "fullscreen",

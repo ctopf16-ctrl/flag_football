@@ -171,17 +171,19 @@ html.in-mouse .tHint,html.in-touch .dHint{display:none}
 /* season mode */
 #goRow{white-space:nowrap}#goRow .btn{padding:calc(var(--u)*6) calc(var(--u)*7)}
 #title .btn.season{background:#3fe08c;box-shadow:inset calc(var(--u)*-2) calc(var(--u)*-2) 0 #1d9a5a,0 0 0 calc(var(--u)*2) #000}
-/* links to the overhead and 3D versions */
+/* the versions: three big ones first, the rest behind a button */
 #title{box-sizing:border-box;padding-bottom:calc(var(--u)*20)}#title .panel{padding-top:calc(var(--u)*7);padding-bottom:calc(var(--u)*7)}
-.goNew{display:flex;gap:calc(var(--u)*7);margin:0 calc(var(--u)*3) calc(var(--u)*5)}#goTop,#goRetro,#goCity{flex:1}
+.goNew{display:flex;gap:calc(var(--u)*7);margin:0 calc(var(--u)*3) calc(var(--u)*5)}.goNew[hidden]{display:none}
 .goNew a{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*7);padding:calc(var(--u)*3) calc(var(--u)*8);font-size:calc(var(--u)*9);color:#fff;text-decoration:none;text-shadow:calc(var(--u)*1) calc(var(--u)*1) 0 #06110b;background:#24563a;box-shadow:inset calc(var(--u)*-2) calc(var(--u)*-2) 0 #133321,inset calc(var(--u)*2) calc(var(--u)*2) 0 #4c8a66,0 0 0 calc(var(--u)*2) #000}
 .goNew #goOver{text-shadow:calc(var(--u)*1) calc(var(--u)*1) 0 #7c1f10;background:#ff5638;box-shadow:inset calc(var(--u)*-2) calc(var(--u)*-2) 0 #b8321a,inset calc(var(--u)*2) calc(var(--u)*2) 0 #ff8a70,0 0 0 calc(var(--u)*2) #000}
 .goNew #go3d{background:#3a6ea5;text-shadow:calc(var(--u)*1) calc(var(--u)*1) 0 #10294a;box-shadow:inset calc(var(--u)*-2) calc(var(--u)*-2) 0 #234a78,inset calc(var(--u)*2) calc(var(--u)*2) 0 #6f9fd2,0 0 0 calc(var(--u)*2) #000}
-.goNew i{font-style:normal;font-size:calc(var(--u)*6);color:#111;text-shadow:none;background:#ffd23f;padding:calc(var(--u)*2) calc(var(--u)*3);animation:go3d 1.2s steps(1) infinite}
 #goRetro{background:#2b3fd0!important;box-shadow:inset calc(var(--u)*-2) calc(var(--u)*-2) 0 #18237c,inset calc(var(--u)*2) calc(var(--u)*2) 0 #6c7df5,0 0 0 calc(var(--u)*2) #000!important}#goCity{background:#2f8f4e!important;box-shadow:inset calc(var(--u)*-2) calc(var(--u)*-2) 0 #175c31,inset calc(var(--u)*2) calc(var(--u)*2) 0 #8fdc7c,0 0 0 calc(var(--u)*2) #000!important}
 .goNew b{border-left:calc(var(--u)*7) solid #fff;border-top:calc(var(--u)*4.5) solid transparent;border-bottom:calc(var(--u)*4.5) solid transparent}
 .goNew a:focus-visible{outline:calc(var(--u)*2) solid #fff;outline-offset:calc(var(--u)*2)}html.desktop .goNew a:hover{filter:brightness(1.1)}
-@keyframes go3d{50%{background:#fff}}@media(prefers-reduced-motion:reduce){.goNew i{animation:none}}
+.goNew.main{gap:calc(var(--u)*7);margin:calc(var(--u)*2) calc(var(--u)*3) calc(var(--u)*7)}.goNew.main a{flex:1 1 0;flex-direction:column;gap:0;padding:0;font-size:calc(var(--u)*8);white-space:nowrap}.goNew.main img{display:block;width:calc(var(--u)*118);height:calc(var(--u)*72);object-fit:cover}.goNew.main span{padding:calc(var(--u)*7) 0 calc(var(--u)*6)}
+#title .small{font-size:calc(var(--u)*6.5);padding:calc(var(--u)*4.5) calc(var(--u)*7);margin:0}
+#title .others{display:flex;justify-content:center;align-items:center;gap:calc(var(--u)*7);margin:calc(var(--u)*2) 0 calc(var(--u)*5)}#title .others .goNew{margin:0}
+#title #classic,#title.more #picks{display:none}#title.more #classic{display:block}
 #season{background:#05070d;justify-content:flex-start;align-items:stretch;padding:calc(var(--u)*5) calc(var(--u)*6);gap:calc(var(--u)*4)}
 #snTop{display:flex;align-items:center;gap:calc(var(--u)*3);flex-wrap:wrap}
 #snTop .btn,#season .snCol .btn{font-size:calc(var(--u)*5.5);padding:calc(var(--u)*3.5) calc(var(--u)*5);margin:0}
@@ -233,15 +235,21 @@ td:last-child{text-align:right;color:#ffd23f}
 
  <div class="ov on" id="title"><button class="btn alt sndB" id="sndBtnT" style="position:absolute;bottom:calc(var(--u)*5);right:calc(var(--u)*5);font-size:calc(var(--u)*6);padding:calc(var(--u)*4) calc(var(--u)*6)">♪ SOUND: ON</button><div class="panel">
   <h1>FLAG BOWL</h1><div class="sm" style="margin-bottom:calc(var(--u)*4)">QB EDITION · YOUR PLAYBOOK</div>
-  <div class="goNew"><a id="goRetro" href="retro/"><i>NEW!</i>FLAG BOWL '94<b></b></a><a id="goCity" href="cityclub/"><i>NEW!</i>CITY CLUB<b></b></a></div>
-  <div class="goNew"><a id="goTop" href="league/">LEAGUE NIGHT<b></b></a><a id="goOver" href="overhead/">OVERHEAD<b></b></a><a id="go3d" href="3d/">3D<b></b></a></div>
-  <div class="sm mut">DIFFICULTY</div>
+  <div id="picks">
+   <div class="goNew main"><a id="goTop" href="league/"><img src="icons/pick-league.jpg" alt=""><span>LEAGUE NIGHT</span></a><a id="goRetro" href="retro/"><img src="icons/pick-retro.jpg" alt=""><span>FLAG BOWL '94</span></a><a id="goCity" href="cityclub/"><img src="icons/pick-city.jpg" alt=""><span>CITY CLUB</span></a></div>
+   <div class="others"><button class="btn alt small" id="moreV">OTHER VERSIONS ▶</button></div>
+   <div class="sm mut">CLASSIC WITH SEASON MODE + PLAY MAKER · OVERHEAD · 3D</div>
+  </div>
+  <div id="classic">
+  <div class="others"><button class="btn alt small" id="lessV">◀ BACK</button><span class="goNew"><a id="goOver" href="overhead/">OVERHEAD<b></b></a><a id="go3d" href="3d/">3D<b></b></a></span></div>
+  <div class="sm mut">CLASSIC</div>
   <div id="diffs"><button class="btn alt" data-d="0">ROOKIE</button><button class="btn sel" data-d="1">PRO</button><button class="btn alt" data-d="2">ALL-PRO</button></div>
   <div class="sm mut" style="margin-top:calc(var(--u)*4)">GAME SPEED</div>
   <div id="speeds"><button class="btn sel" data-s="0">NORMAL</button><button class="btn alt" data-s="1">SLOW</button><button class="btn alt" data-s="2">SLOWER</button></div>
   <div id="goRow" style="margin-top:calc(var(--u)*3)"><button class="btn season" id="startSeason">🏆 SEASON</button><button class="btn" id="start">KICK OFF ▶</button><button class="btn alt" id="startMk">✎ PLAY MAKER</button><button class="btn alt" id="startStudy">📖 STUDY</button></div>
   <div class="sm mut tHint" style="margin-top:calc(var(--u)*8)">THROW: PULL BACK, AIM, RELEASE · 2ND FINGER TAP = BULLET<br>HAND OFF: TAP THE RUNNER · QB RUN: PUSH FORWARD OR AIM BACKWARD<br>RUN: HOLD + DRAG TO STEER · FLICK UP/DOWN TO JUKE</div>
   <div class="sm mut dHint" style="margin-top:calc(var(--u)*8)">ARROWS: MOVE THE QB OR RUNNER · H: HAND OFF · SPACE: SNAP<br>THROW: 1–4 OR X/Y/Z/C · OR DRAG BACK + RELEASE TO AIM<br>B OR RIGHT-CLICK: BULLET · RUNNING: SPACE JUKE · ← SLOW · → BURST</div>
+  </div>
  </div></div>
 
  <div class="ov" id="call">
@@ -1299,6 +1307,7 @@ document.querySelectorAll('#diffs .btn').forEach(b=>{b.className='btn '+(+b.data
 $('#startMk').onclick=()=>{unlockAudio();$('#title').classList.remove('on');newGame();openMaker()};
 // phones go fullscreen + lock to landscape on start; computers stay in the window (press F for fullscreen)
 function mobileFS(){if(!IS_TOUCH)return;try{const el=document.documentElement;(el.requestFullscreen?el.requestFullscreen():Promise.reject()).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}}
+$('#moreV').onclick=$('#lessV').onclick=()=>{const on=$('#title').classList.toggle('more');$(on?'#lessV':'#goTop').focus({preventScroll:true})};if(location.hash==='#classic')$('#title').classList.add('more');
 $('#start').onclick=()=>{unlockAudio();mobileFS();$('#title').classList.remove('on');newGame()};
 function showMsg(t){msg=t;msgT=1.1}
 

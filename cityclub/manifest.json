@@ -1,7 +1,7 @@
 {
   "name": "Flag Bowl City Club",
   "short_name": "City Club",
-  "description": "A casual club team playing flag football on a city park field.",
+  "description": "A casual club team playing flag football under the lights on a city block.",
   "start_url": "./",
   "scope": "../",
   "display": "fullscreen",

@@ -10,5 +10,5 @@ const frame=ts=>{const dt=last?Math.min(.1,(ts-last)/1000):0;last=ts;requestAnim
 window.addEventListener('resize',fit);UI.showTitle();G.los=5;
 try{SCENE.init();fit();
  Promise.race([document.fonts?Promise.all([document.fonts.load('900 20px Unbounded'),document.fonts.ready]):0,new Promise(r=>setTimeout(r,2500))]).catch(()=>{}).then(()=>{SCENE.fontsReady();requestAnimationFrame(frame);requestAnimationFrame(()=>requestAnimationFrame(()=>$('#loader').classList.add('off')))})}
-catch(err){console.error(err);$('#loader').innerHTML='This version needs 3D graphics (WebGL), which is turned off here.<a href="../">Play the classic version</a>'}
+catch(err){console.error(err);$('#loader').innerHTML='This version needs 3D graphics (WebGL), which is turned off here.<a href="../#classic">Play the classic version</a>'}
 })();

@@ -1,4 +1,4 @@
-// City Club: a grass field in a city park, camera, ball, flags and who does what. It only reads the game state from the shared rules
+// City Club: a grass field on a city block at night, camera, ball, flags and who does what. It only reads the game state from the shared rules
 // in ../3d/engine.js and never changes one. World units are yards: x = downfield, z = across, y = up.
 (function(){
 const T3=THREE,{Vector3:V3}=T3,PI=Math.PI,{SCALE}=FIGURE,PH=SCALE;
@@ -46,7 +46,7 @@ function strip(mesh,r,pts,w){const pa=mesh.geometry.attributes.position,k=pts.le
 // ===== what feet do to grass: blades and bits of dirt that kick up, and scuffs that stay all game =====
 const PT=[];
 const spawn=p=>{if(PT.length>=240)PT.shift();PT.push(Object.assign({y:.05,vx:0,vy:0,vz:0,g:15,s:.05,rx:Math.random()*6,ry:Math.random()*6,vr:(Math.random()-.5)*20,max:p.life},p))};
-const TURF=['#4f7d2c','#6f9a3a','#3b6124','#86704a'];
+const TURF=['#3f6a34','#56833f','#2c4f2a','#6d5c44'];
 // n bits thrown up from one spot. party: confetti colours instead of grass
 const crumb=(x,z,vx,vz,n,up,party)=>{for(let i=0;i<n;i++)spawn({x:x+(Math.random()-.5)*.3,z:z+(Math.random()-.5)*.3,vx:vx*(.3+Math.random()*.7)+(Math.random()-.5)*2.2,vz:vz*(.3+Math.random()*.7)+(Math.random()-.5)*2.2,vy:up*(.5+Math.random()*.9),life:.25+Math.random()*.35,s:.035+Math.random()*(party?.1:.05),c:party?[SUNNY,'#ff7a5c','#5fa8e8','#fff8ea'][i%4]:TURF[Math.random()*4|0]})};
 Body.onStep=(b,x,z,sp,acc)=>{if(!b.live||sp<2.2)return;const hard=clamp((acc-9)/16,0,1),l=Math.hypot(b.vx,b.vz)||1;
