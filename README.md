@@ -18,8 +18,10 @@ Tap **FLAG BOWL '94** on the title screen, or go straight to https://ctopf16-ctr
 
 ## City Club
 
-Tap **CITY CLUB** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/cityclub/. It's a casual club team playing on a real grass field on a city block at night, with floodlights, brick walls, murals and neon:
+Tap **CITY CLUB** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/cityclub/. It's a casual club team playing on a field of black grass on a city block at night, with floodlights, brick walls, murals and neon:
 
+- **Everything is painted.** The end zones, numbers and midfield tag are sprayed on the grass. Routes go down like brush strokes, plays are sprayed on squares of black grass, and results land as a tag.
+- **Inked players.** Bold outlines, two-tone shading and comic dots, in cream and orange against teal.
 - **Players in their own clothes.** Sweatpants, regular shorts, T-shirts and sneakers, the way people turn up to play after work.
 - **Loose, smooth moves.** Long strides, low crossovers, spins and hurdles.
 - **A moving camera** that leans into the run and swings round on a touchdown.
@@ -195,9 +197,9 @@ They're in [`retro/`](retro/) and [`cityclub/`](cityclub/). Both started from Le
 - `motion.js`: how they run, cut, spin, hurdle and celebrate
 - `field.js`: who does what, camera, ball and effects
 - `world.js`: the field and everything around it
-- `post.js`: the finish on the picture: pixels in '94, light and colour in City Club
+- `post.js`: the finish on the picture: pixels in '94, ink, dots and colour in City Club
 - `ui.js`, `style.css`, `sound.js`, `main.js`: menus, sound and the main loop
 
 `players.js` is generated in both. Change the shapes in `tools/build-retro-players.mjs` or `tools/build-cityclub-players.mjs` and run that file with `node`.
 
-Licenses for three.js and the fonts are in `3d/vendor/LICENSES.txt` and `overhead/vendor/LICENSES.txt`, and Barlow Condensed's license is in `league/LICENSE-barlow.txt` and `cityclub/LICENSE-barlow.txt`.
+Licenses for three.js and the fonts are in `3d/vendor/LICENSES.txt` and `overhead/vendor/LICENSES.txt`, and Barlow Condensed's license is in `league/LICENSE-barlow.txt` and `cityclub/LICENSE-barlow.txt`. City Club's lettering is Knewave and Sedgwick Ave Display; their licenses are in `cityclub/LICENSE-knewave.txt` and `cityclub/LICENSE-sedgwick.txt`.

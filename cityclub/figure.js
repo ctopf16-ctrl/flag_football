@@ -1,4 +1,4 @@
-// The City Club players' bodies: the mesh from players.js, a 16-bone skeleton and the cloth-and-skin shader that draws everyone in a few draw calls. motion.js decides the poses; this file only turns a pose into
+// The City Club players' bodies: the mesh from players.js, a 16-bone skeleton and the comic shader (two tones, dots, inked seams) that draws everyone in a few draw calls. motion.js decides the poses; this file only turns a pose into
 // something on screen. The body is modelled in metres and drawn SCALE times bigger.
 (function(){
 const T=THREE,{Vector3:V3,Quaternion:Q4}=T,SCALE=1.88,MAX=40,BW=72;
@@ -45,7 +45,7 @@ const HEADV=`uniform sampler2D uB;attribute float aId;attribute vec4 aSi;attribu
 mat4 bone(float b){int x=int(b+.5)*3,y=int(aId+.5);vec4 a=texelFetch(uB,ivec2(x,y),0),c=texelFetch(uB,ivec2(x+1,y),0),d=texelFetch(uB,ivec2(x+2,y),0);return mat4(a.x,c.x,d.x,0.,a.y,c.y,d.y,0.,a.z,c.z,d.z,0.,a.w,c.w,d.w,1.);}
 bool wears(){if(aAL.y<1.5||aAL.y>6.5||abs(aAL.y-3.5)<1.)return true;vec4 k=texelFetch(uB,ivec2(aAL.y<5.5?63:64,int(aId+.5)),0);return aAL.y<2.5?k.a<.5:aAL.y<5.5?k.a>.5:k.a>1.5;} // shorts or joggers, and a hood on some
 mat4 skinM(){if(!wears())return mat4(0.);vec4 w=aSw/dot(aSw,vec4(1.));return bone(aSi.x)*w.x+bone(aSi.y)*w.y+bone(aSi.z)*w.z+bone(aSi.w)*w.w;}`;
-const uni={uB:{value:tex},uN:{value:null},uRim:{value:new T.Color('#ffd9a0')},uRimK:{value:1},uDot:{value:4},uKey:{value:new T.Color(1.12,1.06,.96)},uSh:{value:new T.Color(.5,.55,.62)}};
+const uni={uB:{value:tex},uN:{value:null},uRim:{value:new T.Color('#ff9a3d')},uRimK:{value:1},uDot:{value:4},uKey:{value:new T.Color(1.12,1.06,.96)},uSh:{value:new T.Color(.52,.62,.8)}};
 const HS=D.headS,HP=D.headP;
 function bodyMat(){const m=new T.MeshLambertMaterial();m.onBeforeCompile=s=>{Object.assign(s.uniforms,uni);
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HEADV+'\nvarying vec3 vB;varying vec3 vBN;varying float vAo;flat varying float vL;flat varying int vId;')
@@ -90,7 +90,7 @@ float skinK=0.,shine=0.;`)
   line=max(line,ln(abs(vB.y-.888)-.0012)*.6);
   if(kit.a>1.5){line=max(line,ln(abs(max(abs(vB.x)-.085-(1.09-vB.y)*.25,abs(vB.y-1.03)-.06))-.0016)*step(.03,vB.z)*.8);col=mix(col,col*.86,ln(vB.y-.9));} // hoodie pocket and rib
   vec2 n=vec2(bk?-vB.x:vB.x,vB.y);vec2 uv=(n-vec2(0.,bk?1.235:1.255))/(bk?vec2(.36,.34):vec2(.27,.25))+.5;
-  if(abs(vBN.z)>.2&&all(greaterThan(uv,vec2(0.)))&&all(lessThan(uv,vec2(1.)))){float id=pal(6).a;vec2 c=vec2(mod(id,8.),2.-floor(id/8.));vec4 nt=texture2D(uN,(c+uv)/vec2(8.,3.));float na=smoothstep(.4,.6,nt.a);col=mix(col,pal(6).rgb,smoothstep(.4,.6,nt.r));line*=1.-na;}
+  if(abs(vBN.z)>.2&&all(greaterThan(uv,vec2(0.)))&&all(lessThan(uv,vec2(1.)))){float id=pal(6).a;vec2 c=vec2(mod(id,8.),2.-floor(id/8.));vec4 nt=texture2D(uN,(c+uv)/vec2(8.,3.));float na=smoothstep(.4,.6,nt.a);col=mix(col,mix(INK,pal(6).rgb,smoothstep(.4,.6,nt.r)),na);line*=1.-na;}
   if(pal(2).a>.5)col=mix(col,vec3(.02),ln(.012-abs(mod(ax+.021,.042)-.021)-.0015)*step(s,.1));
  }else if(vL<2.5){vec4 sh=pal(3);col=sh.rgb;float sd=abs(vB.z-.004)-.008;col=mix(col,mix(tr,vec3(.9),.35),ln(sd)*step(.13,ax)*step(.5,sh.a));
   float hy=vB.y+vB.z*.06;line=ln(abs(hy-.566)-.0012)*.6;}
@@ -105,18 +105,21 @@ float skinK=0.,shine=0.;`)
  else if(vL<9.5){col=pal(8).rgb;}
  else if(vL<10.5){col=vec3(.025,.026,.035);shine=1.;}
  else col=vec3(.93,.9,.82);
- col=mix(col,mix(INK,col*.3,vL<.5&&vB.y>1.5?.25:.8),clamp(line,0.,1.)*(vL<.5&&vB.y>1.5?.85:.55));diffuseColor.rgb=vec3(1.);`.replace(/SHX/g,F5(D.sh[0])).replace(/SHY/g,F5(D.sh[1])).replace(/\bCA\b/g,F5(Math.cos(D.armAngle))).replace(/\bSA\b/g,F5(Math.sin(D.armAngle))).replace(/\bU1\b/g,F5(UA)).replace(/\bU2\b/g,F5(FA)).replace(/\bHS\b/g,F5(HS)).replace(/\bHP\b/g,F5(HP)))
+ col=mix(col,INK,clamp(line,0.,1.)*.92);diffuseColor.rgb=vec3(1.);`.replace(/SHX/g,F5(D.sh[0])).replace(/SHY/g,F5(D.sh[1])).replace(/\bCA\b/g,F5(Math.cos(D.armAngle))).replace(/\bSA\b/g,F5(Math.sin(D.armAngle))).replace(/\bU1\b/g,F5(UA)).replace(/\bU2\b/g,F5(FA)).replace(/\bHS\b/g,F5(HS)).replace(/\bHP\b/g,F5(HP)))
  .replace('#include <opaque_fragment>',`vec3 nn=normalize(vNormal),vv=normalize(vViewPosition);float ndv=clamp(dot(nn,vv),0.,1.);
  float ref=1.;vec3 ld=vec3(-.4,.7,.5);
  #if NUM_DIR_LIGHTS > 0
  ref=max(.001,dot(directionalLights[0].color,vec3(.3333))*RECIPROCAL_PI);ld=directionalLights[0].direction;
  #endif
- float lit=dot(reflectedLight.directDiffuse,vec3(.3333))/ref-(1.-vAo)*.45;
- float key=smoothstep(-.05,.85,lit);
- vec3 sc=mix(uSh,uSh*vec3(1.2,.98,.88),skinK);
- outgoingLight=mix(col*sc,col*uKey,key)*mix(.72,1.,smoothstep(.3,.75,vAo));
- float sp=max(0.,dot(nn,normalize(ld+vv)));outgoingLight+=(skinK*.07*pow(sp,18.)+shine*.4*pow(sp,40.))*step(.05,lit);
- float rim=(1.-ndv)*(.45+.55*dot(nn,normalize(vec3(.8,.55,-.2))));outgoingLight+=uRim*(.06+.3*col)*smoothstep(.3,.75,rim)*uRimK;
+ float lit=dot(reflectedLight.directDiffuse,vec3(.3333))/ref-(1.-vAo)*.45,w=fwidth(lit)*.6+.004;
+ float key=smoothstep(.3-w,.3+w,lit);
+ vec2 hg=mat2(.7071,-.7071,.7071,.7071)*gl_FragCoord.xy/uDot;float hr=.66*smoothstep(-.05,.3,lit),hd=length(fract(hg)-.5);key=max(key,smoothstep(hr+.12,hr-.12,hd)*step(.02,lit)*.8);
+ vec3 sc=mix(uSh,uSh*vec3(1.25,.98,.84),skinK);
+ outgoingLight=mix(col*sc,col*uKey,key);
+ outgoingLight=mix(outgoingLight,INK,smoothstep(.36,.3,vAo)*.55);
+ float sp=dot(nn,normalize(ld+vv));outgoingLight+=(skinK*.10*step(.93,sp)+shine*.35*step(.9,sp))*step(.1,lit);
+ float rim=(1.-ndv)*(.45+.55*dot(nn,normalize(vec3(.8,.55,-.2))));outgoingLight=mix(outgoingLight,uRim*(.55+.6*col)+.08*uRim,smoothstep(.47,.52,rim)*.85*uRimK*(1.-line));
+ float rim2=(1.-ndv)*(.45+.55*dot(nn,normalize(vec3(-.9,.1,-.2))));outgoingLight+=vec3(.02,.20,.22)*smoothstep(.46,.5,rim2)*uRimK*(.4+col);
  #include <opaque_fragment>`)};return m}
 function depthMat(){const m=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});m.onBeforeCompile=s=>{s.uniforms.uB=uni.uB;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HEADV).replace('#include <begin_vertex>','vec3 transformed=(skinM()*vec4(position,1.)).xyz;')};return m}
 // afterimages: a flat silhouette in fine dots, so it needs no blending
@@ -135,7 +138,7 @@ function build(scn){const mat=bodyMat(),dep=depthMat(),gm=ghostMat();
  meshes.body=add(D.body);for(const k in D.heads)meshes[k]=add(D.heads[k],1);
  const c=document.createElement('canvas');c.width=1024;c.height=384;uni.uN.value=new T.CanvasTexture(c);uni.uN.value.anisotropy=8;numbers()}
 const NUMS=['12','81','84','28','55','19','4','88','24','50','8','33','2','42','15','99','21','7','60','31','',''];
-function numbers(){const t=uni.uN.value,g=t.image.getContext('2d');g.clearRect(0,0,1024,384);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';NUMS.forEach((n,i)=>{g.save();g.translate(64+i%8*128,64+(i>>3)*128+6);g.scale(n.length>1?1.06:1.3,1);g.font='800 108px "Barlow Condensed","Arial Narrow",Impact,sans-serif';g.fillStyle='#fff';g.fillText(n,0,0);g.restore()});t.needsUpdate=true}
+function numbers(){const t=uni.uN.value,g=t.image.getContext('2d');g.clearRect(0,0,1024,384);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';NUMS.forEach((n,i)=>{g.save();g.translate(64+i%8*128,64+(i>>3)*128+6);g.scale(n.length>1?1.06:1.3,1);g.font='800 112px "Barlow Condensed","Arial Narrow",Impact,sans-serif';g.strokeStyle='#000';g.lineWidth=15;g.strokeText(n,0,0);g.fillStyle='#fff';g.fillText(n,0,0);g.restore()});t.needsUpdate=true}
 window.FIGURE={SCALE,MAX,Figure,build,numbers,O,LEN:{UA,FA,TH,SH},REST,uni,X,Y,Z,HEADS:Object.keys(D.heads),
  begin(){rows.length=gRows.length=0;const c=document.getElementById('cv');uni.uDot.value=Math.max(2.6,(c&&c.height||700)/200)},add(f){if(rows.length<MAX){f.write(rows.length);rows.push(f)}},
  // snap freezes a pose; addGhost prints it again as a flat dotted silhouette (alpha = how full the dots are)

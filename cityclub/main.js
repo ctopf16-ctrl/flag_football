@@ -16,6 +16,6 @@ UI.step=dt=>{const tn=turned(dt),go=UI.paused||tn?0:dt,k=SPEEDS[SPI]*PACE;acc+=g
 const frame=ts=>{const dt=last?Math.min(.1,(ts-last)/1000):0;last=ts;requestAnimationFrame(frame);UI.step(dt)};
 ['resize','orientationchange','pageshow'].forEach(e=>window.addEventListener(e,fit));UI.showTitle();G.los=5;
 try{SCENE.init();fit();
- Promise.race([document.fonts?Promise.all([...['800 20px "Barlow Condensed"','600 20px "Barlow Condensed"'].map(f=>document.fonts.load(f)),document.fonts.ready]):0,new Promise(r=>setTimeout(r,2500))]).catch(()=>{}).then(()=>{SCENE.fontsReady();requestAnimationFrame(frame);requestAnimationFrame(()=>requestAnimationFrame(()=>$('#loader').classList.add('off')))})}
+ Promise.race([document.fonts?Promise.all([...['italic 800 20px "Barlow Condensed"','italic 600 20px "Barlow Condensed"','800 20px "Barlow Condensed"','20px Knewave','20px "Sedgwick Ave Display"'].map(f=>document.fonts.load(f)),document.fonts.ready]):0,new Promise(r=>setTimeout(r,2500))]).catch(()=>{}).then(()=>{SCENE.fontsReady();requestAnimationFrame(frame);requestAnimationFrame(()=>requestAnimationFrame(()=>$('#loader').classList.add('off')))})}
 catch(err){console.error(err);$('#loader').innerHTML='This version needs 3D graphics (WebGL), which is turned off here.<a href="../#classic">Play the classic version</a>'}
 })();

@@ -1,13 +1,13 @@
 {
   "name": "Flag Bowl City Club",
   "short_name": "City Club",
-  "description": "A casual club team playing flag football under the lights on a city block.",
+  "description": "A casual club team playing flag football on black grass, downtown at night.",
   "start_url": "./",
   "scope": "../",
   "display": "fullscreen",
   "orientation": "landscape",
-  "background_color": "#14263a",
-  "theme_color": "#14263a",
+  "background_color": "#0b0c10",
+  "theme_color": "#0b0c10",
   "icons": [
     {
       "src": "icons/icon-192.png",

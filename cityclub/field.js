@@ -8,27 +8,28 @@ const {HOME,AWAY,REF,FLAG,INK,BONE,CAST,MUTE}=CREW;
 
 const {FX0,FX1,FZ,SUN,cvs,scuff,stampWear}=WORLD;
 // ===== marks on the ground: line of scrimmage, line to gain, routes, rings, aim =====
-let losM,ltgM,routeG,ringM,dotM,retM,landM,trailM,ribM,ballM,fxM,ctM;const SUNNY='#ffd23e';const RT=[],m4=new T3.Matrix4(),tc=new T3.Color(),tv=new V3(),tw=new V3(),tq=new T3.Quaternion(),UP=new V3(0,1,0);
+let losM,ltgM,routeG,ringM,dotM,retM,landM,trailM,ribM,ballM,fxM,ctM;const LIME='#c8ff2e',SUNNY=LIME;const RT=[],m4=new T3.Matrix4(),tc=new T3.Color(),tv=new V3(),tw=new V3(),tq=new T3.Quaternion(),UP=new V3(0,1,0);
 const basic=(c,o,x)=>new T3.MeshBasicMaterial(Object.assign({color:c,transparent:true,opacity:o,depthWrite:false},x));
 const flat=(c,o,w,h,y)=>{const m=new T3.Mesh(new T3.PlaneGeometry(w,h),basic(c,o));m.rotation.x=-PI/2;m.position.y=y;m.renderOrder=1;scn.add(m);return m};
 function ribbon(pts,w){const P2=[];for(let i=0;i<pts.length;i++){const a=pts[i-1],b=pts[i],c=pts[i+1];if(a&&c){const r=Math.min(1,dist(a,b)/2,dist(b,c)/2),p=add(b,mul(unit(sub(a,b)),r)),q=add(b,mul(unit(sub(c,b)),r));for(let j=0;j<=8;j++){const t=j/8;P2.push(add(mul(p,(1-t)*(1-t)),add(mul(b,2*t*(1-t)),mul(q,t*t))))}}else P2.push(b)}
  const pos=[],s=[],u=[],idx=[];let L=0;P2.forEach((p,i)=>{const d=unit(sub(P2[Math.min(P2.length-1,i+1)],P2[Math.max(0,i-1)]));if(i)L+=dist(P2[i-1],p);pos.push(p[1]+d[0]*w,0,p[0]-d[1]*w,p[1]-d[0]*w,0,p[0]+d[1]*w);s.push(L,L);u.push(-1,1);if(i){const k=i*2;idx.push(k-2,k-1,k,k-1,k+1,k)}});
  return{pos,s,u,idx,L,end:P2[P2.length-1],dir:unit(sub(P2[P2.length-1],P2[P2.length-2]))}}
-// route lines: solid colour with soft edges and a thin dark rim, so they read on the grass
+// route lines: one pull of a loaded brush. Streaks along the stroke, ragged edges, and it runs a little dry towards the end
 const rMat=c=>new T3.ShaderMaterial({transparent:true,depthWrite:false,side:T3.DoubleSide,uniforms:{c:{value:new T3.Color(c)},r:{value:0},d:{value:0},o:{value:1}},vertexShader:'attribute float s,u;varying vec3 v;varying vec2 g;void main(){v=vec3(s,u,0.);g=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:'uniform vec3 c;uniform float r,d,o;varying vec3 v;varying vec2 g;void main(){if(v.x>r)discard;float e=abs(v.y),a=smoothstep(1.,.84,e);if(d>.5)a*=smoothstep(.66,.6,fract(v.x*.62));vec3 k=mix(c,vec3(.04,.09,.05),smoothstep(.6,.76,e)*.6);float tip=smoothstep(.9,0.,abs(v.x-r));gl_FragColor=vec4(mix(k,vec3(1.),tip*.6),a*o*smoothstep(.3,1.1,v.x));\n#include <colorspace_fragment>\n}'});
+ fragmentShader:'uniform vec3 c;uniform float r,d,o;varying vec3 v;varying vec2 g;float hh(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*91.7);}float n1(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1.,0.)),f.x),mix(hh(i+vec2(0.,1.)),hh(i+1.),f.x),f.y);}void main(){if(v.x>r)discard;float hs=n1(vec2(v.y*7.,v.x*.8)),e=abs(v.y)+(n1(vec2(v.x*5.,v.y*2.))-.5)*.42,a=smoothstep(1.,.86,e)*mix(1.,smoothstep(.16,.4,hs),.25+.55*smoothstep(2.,14.,v.x));if(d>.5)a*=smoothstep(.66,.6,fract(v.x*.62));vec3 k=c*(.8+.4*hs);float tip=smoothstep(.9,0.,abs(v.x-r));gl_FragColor=vec4(mix(k,vec3(1.),tip*.6),a*o*smoothstep(.3,1.1,v.x));\n#include <colorspace_fragment>\n}'});
 let routeP=null,routeAt=0;
 function buildRoutes(){routeP=P;routeAt=time;RT.forEach(m=>{routeG.remove(m);m.geometry.dispose();m.material.dispose()});RT.length=0;if(!P)return;
- const mk=(pts,c,dash,stop)=>{if(pts.length<2||dist(pts[0],pts[1])<.05)return;const R=ribbon(pts.map(q=>[q[0]-12.5,q[1]]),.24),{pos,s,u,idx:ix,end:e,dir:d}=R,n=[d[1],-d[0]],b=pos.length/3,V=p=>{pos.push(p[1],0,p[0]);s.push(R.L);u.push(0)};
-  if(stop){const a=add(e,mul(n,.8)),z=sub(e,mul(n,.8)),f=mul(d,.14);V(add(a,f));V(sub(a,f));V(add(z,f));V(sub(z,f));ix.push(b,b+1,b+2,b+1,b+3,b+2)}else{V(add(e,mul(d,1)));V(add(e,mul(n,.62)));V(sub(e,mul(n,.62)));ix.push(b,b+1,b+2)}
+ const mk=(pts,c,dash,stop)=>{if(pts.length<2||dist(pts[0],pts[1])<.05)return;const R=ribbon(pts.map(q=>[q[0]-12.5,q[1]]),.3),{pos,s,u,idx:ix,end:e,dir:d}=R,n=[d[1],-d[0]],b=pos.length/3,V=p=>{pos.push(p[1],0,p[0]);s.push(R.L);u.push(0)};
+  if(stop){const a=add(e,mul(n,.8)),z=sub(e,mul(n,.8)),f=mul(d,.2);V(add(a,f));V(sub(a,f));V(add(z,f));V(sub(z,f));ix.push(b,b+1,b+2,b+1,b+3,b+2)}else{V(add(e,mul(d,1.2)));V(add(e,mul(n,.8)));V(sub(e,mul(n,.8)));ix.push(b,b+1,b+2)}
   const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(pos,3));g.setAttribute('s',new T3.Float32BufferAttribute(s,1));g.setAttribute('u',new T3.Float32BufferAttribute(u,1));g.setIndex(ix);const m=new T3.Mesh(g,rMat(c));m.material.uniforms.d.value=dash?1:0;m.frustumCulled=false;m.renderOrder=2;routeG.add(m);RT.push(m)};
  IDS.forEach(id=>mk(fullPath(P,id,3,99),COLORS[id],P.runners.includes(id)&&P.cat!=='PASS',P.paths[id].stop))}
 const RIB=12;
 function marks(){
- losM=flat('#8fd0ff',.85,.26,25,.02);ltgM=flat(SUNNY,.95,.3,25,.022);routeG=new T3.Group();routeG.position.y=.04;scn.add(routeG);
+  const stroke=cvs(64,1024,(g,w,h)=>{let r=11;const rn=()=>(r=r*16807%2147483647)/2147483647;g.fillStyle='#fff';for(let y=0;y<h;y+=2){const e=6+Math.sin(y*.05)*3+rn()*6,f=6+Math.sin(y*.037+2)*3+rn()*6;g.globalAlpha=.72+rn()*.28;g.fillRect(e+6,y,w-e-f-12,2.4)}g.globalAlpha=1;for(let i=0;i<260;i++)g.fillRect(rn()*w,rn()*h,1+rn()*2,1+rn()*3);g.globalCompositeOperation='destination-out';for(let i=0;i<240;i++){g.globalAlpha=rn()*.7;g.fillRect(12+rn()*40,rn()*h,1+rn()*2,6+rn()*40)}});
+ losM=flat('#f3efe4',.9,.4,25,.02);losM.material.map=stroke;ltgM=flat(LIME,1,.55,25,.022);ltgM.material.map=stroke;routeG=new T3.Group();routeG.position.y=.04;scn.add(routeG);
  
- // a plain ring
- const ring=cvs(256,256,(g,w)=>{g.strokeStyle='rgba(12,30,14,.45)';g.lineWidth=25;g.beginPath();g.arc(w/2,w/2,106,0,7);g.stroke();g.strokeStyle='#fff';g.lineWidth=17;g.beginPath();g.arc(w/2,w/2,106,0,7);g.stroke()});
+ // a ring in one turn of the brush
+ const ring=cvs(256,256,(g,w)=>{let r=5;const rn=()=>(r=r*16807%2147483647)/2147483647;g.lineCap='butt';for(let k=0;k<26;k++){const R0=94+k*.95,dry=rn(),a0=.5+rn()*.12,len=5.35+rn()*.5+(dry<.4?.35:0);for(let i=0;i<120;i++){const u=i/120,a=a0+u*len,edge=Math.abs(k-13)/13,wd=1-.55*u*u;if(edge>wd||u>.55&&rn()<(u-.5)*1.15*dry)continue;g.strokeStyle='#fff';g.globalAlpha=.95;g.lineWidth=1.5;g.beginPath();g.arc(w/2,w/2,R0+Math.sin(a*2+1)*1.6,a,a+len/120*1.15);g.stroke()}}for(let i=0;i<34;i++){const a=.4+rn()*6,q=94+rn()*30;g.globalAlpha=.9;g.beginPath();g.arc(w/2+Math.cos(a)*q,w/2+Math.sin(a)*q,.6+rn()*1.7,0,7);g.fillStyle='#fff';g.fill()}});
  const bg=()=>{const g=new T3.PlaneGeometry(2.3,2.3);g.rotateX(-PI/2);return g},bm=(c,o,x)=>basic(c,o,Object.assign({map:ring},x));
  ringM=new T3.InstancedMesh(bg(),bm('#fff',1),16);ringM.frustumCulled=false;ringM.setColorAt(0,tc.set('#fff'));ringM.renderOrder=3;scn.add(ringM);
  dotM=new T3.InstancedMesh(new T3.SphereGeometry(.11,10,8),new T3.MeshBasicMaterial({color:'#fff',depthTest:false,transparent:true}),16);dotM.frustumCulled=false;dotM.renderOrder=8;scn.add(dotM);
@@ -38,17 +39,17 @@ function marks(){
  ballM=new T3.Mesh(new T3.LatheGeometry(pr,18),new T3.MeshLambertMaterial({map:cvs(128,64,(g,w,h)=>{g.fillStyle='#8a4320';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.fillRect(0,9,w,5);g.fillRect(0,h-14,w,5);for(const x of[20,84]){g.fillRect(x,19,5,26);for(let i=0;i<5;i++)g.fillRect(x-7,20+i*5.4,19,3)}})}));ballM.castShadow=true;ballM.scale.setScalar(1.05);scn.add(ballM);
  // ball trail and the players' flags are ribbons rebuilt every frame
  const rib=(n,k,mat)=>{const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(new Float32Array(n*k*6),3).setUsage(T3.DynamicDrawUsage));const nn=new Float32Array(n*k*6);for(let i=1;i<nn.length;i+=3)nn[i]=1;g.setAttribute('normal',new T3.BufferAttribute(nn,3));const a=new Float32Array(n*k*2),ix=[];for(let r=0;r<n;r++)for(let i=0;i<k;i++){const b=(r*k+i)*2;a[b]=a[b+1]=i/(k-1);if(i)ix.push(b-2,b-1,b,b-1,b+1,b)}g.setAttribute('a',new T3.BufferAttribute(a,1));g.setIndex(ix);const m=new T3.Mesh(g,mat);m.frustumCulled=false;scn.add(m);return m};
- ribM=rib(RIB,6,new T3.MeshLambertMaterial({color:FLAG,side:T3.DoubleSide,emissive:'#5a4300'}));ribM.castShadow=true;
- trailM=rib(1,22,new T3.ShaderMaterial({transparent:true,depthWrite:false,side:T3.DoubleSide,uniforms:{o:{value:0}},vertexShader:'attribute float a;varying float v;void main(){v=a;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float o;varying float v;void main(){gl_FragColor=vec4(mix(vec3(1.,.86,.4),vec3(1.),v),step(.12,v)*(.25+.6*v)*o);}'}));trailM.userData.p=[];trailM.renderOrder=4;
+ ribM=rib(RIB,6,new T3.MeshLambertMaterial({color:FLAG,side:T3.DoubleSide,emissive:'#3f5a00'}));ribM.castShadow=true;
+ trailM=rib(1,22,new T3.ShaderMaterial({transparent:true,depthWrite:false,side:T3.DoubleSide,uniforms:{o:{value:0}},vertexShader:'attribute float a;varying float v;void main(){v=a;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float o;varying float v;void main(){gl_FragColor=vec4(mix(vec3(1.,.45,.1),vec3(.85,1.,.3),v),step(.12,v)*(.25+.6*v)*o);}'}));trailM.userData.p=[];trailM.renderOrder=4;
  fxM=new T3.InstancedMesh(new T3.SphereGeometry(.5,6,4),new T3.MeshLambertMaterial(),240);fxM.frustumCulled=false;fxM.setColorAt(0,tc.set('#fff'));scn.add(fxM)}
 function strip(mesh,r,pts,w){const pa=mesh.geometry.attributes.position,k=pts.length;for(let i=0;i<k;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(k-1,i+1)],p=pts[i];tv.subVectors(b,a);tw.subVectors(cam.position,p).cross(tv);const l=tw.length();if(l>1e-5)tw.multiplyScalar(w/l);else tw.set(w,0,0);const j=(r*k+i)*2;pa.setXYZ(j,p.x+tw.x,p.y+tw.y,p.z+tw.z);pa.setXYZ(j+1,p.x-tw.x,p.y-tw.y,p.z-tw.z)}pa.needsUpdate=true}
 
 // ===== what feet do to grass: blades and bits of dirt that kick up, and scuffs that stay all game =====
 const PT=[];
 const spawn=p=>{if(PT.length>=240)PT.shift();PT.push(Object.assign({y:.05,vx:0,vy:0,vz:0,g:15,s:.05,rx:Math.random()*6,ry:Math.random()*6,vr:(Math.random()-.5)*20,max:p.life},p))};
-const TURF=['#3f6a34','#56833f','#2c4f2a','#6d5c44'];
+const TURF=['#4b5158','#2a2d33','#6a7078','#7a6a54'];
 // n bits thrown up from one spot. party: confetti colours instead of grass
-const crumb=(x,z,vx,vz,n,up,party)=>{for(let i=0;i<n;i++)spawn({x:x+(Math.random()-.5)*.3,z:z+(Math.random()-.5)*.3,vx:vx*(.3+Math.random()*.7)+(Math.random()-.5)*2.2,vz:vz*(.3+Math.random()*.7)+(Math.random()-.5)*2.2,vy:up*(.5+Math.random()*.9),life:.25+Math.random()*.35,s:.035+Math.random()*(party?.1:.05),c:party?[SUNNY,'#ff7a5c','#5fa8e8','#fff8ea'][i%4]:TURF[Math.random()*4|0]})};
+const crumb=(x,z,vx,vz,n,up,party)=>{for(let i=0;i<n;i++)spawn({x:x+(Math.random()-.5)*.3,z:z+(Math.random()-.5)*.3,vx:vx*(.3+Math.random()*.7)+(Math.random()-.5)*2.2,vz:vz*(.3+Math.random()*.7)+(Math.random()-.5)*2.2,vy:up*(.5+Math.random()*.9),life:.25+Math.random()*.35,s:.035+Math.random()*(party?.1:.05),c:party?[LIME,'#ff7a1f','#22c3b0','#f3ead6'][i%4]:TURF[Math.random()*4|0]})};
 Body.onStep=(b,x,z,sp,acc)=>{if(!b.live||sp<2.2)return;const hard=clamp((acc-9)/16,0,1),l=Math.hypot(b.vx,b.vz)||1;
  crumb(x,z,-b.vx/l*(1+hard*3)-b.ax*.05*hard,-b.vz/l*(1+hard*3)-b.az*.05*hard,(hard>.12?2:Math.random()<.5?1:0)+Math.round(hard*9),1.3+hard*2.7);
  if(hard>.22||Math.random()<.14)scuff(x,z,Math.atan2(b.vz-b.az*.1*hard,b.vx-b.ax*.1*hard),.3+hard*.95,.07+hard*.1,.14+hard*.34);
@@ -63,7 +64,7 @@ function particles(dt){FX.forEach(f=>{if(f.flag||Math.random()<.3)return;crumb(G
 
 // ===== sprites and shadows =====
 function sprites(){
- const cg=new T3.RingGeometry(.001,1,20,1);cg.rotateX(-PI/2);ctM=new T3.InstancedMesh(cg,new T3.MeshBasicMaterial({color:'#0c1a0a',transparent:true,opacity:.34,depthWrite:false}),24);ctM.frustumCulled=false;ctM.renderOrder=1;ctM.count=0;scn.add(ctM)}
+ const cg=new T3.RingGeometry(.001,1,20,1);cg.rotateX(-PI/2);ctM=new T3.InstancedMesh(cg,new T3.MeshBasicMaterial({color:'#000',transparent:true,opacity:.5,depthWrite:false}),24);ctM.frustumCulled=false;ctM.renderOrder=1;ctM.count=0;scn.add(ctM)}
 let nsh=0;const sq=new T3.Quaternion(),sp0=new V3(),ss0=new V3();
 function floodShadow(A){const b=A.b,hop=(b.hop||0)*PH;if(!nsh++)ctM.count=0;if(ctM.count<24){const q=.62*(1-clamp(hop*.35,0,.55)),l=1+b.prone*.9;sq.setFromAxisAngle(UP,b.h-PI/2);m4.compose(sp0.set(A.x+(A.px||0),.024,A.z+(A.pz||0)),sq,ss0.set(q*l,1,q*.8));ctM.setMatrixAt(ctM.count++,m4);ctM.instanceMatrix.needsUpdate=true}}
 
@@ -112,7 +113,7 @@ function moveCam(dt){const ph0=G.phase,spy=SCENE.dbg.spy,g=spy?spy(time):goal();
 const act=new Map();let scorer=null;const carr=()=>CARRIER||scorer; // a catch in the end zone ends the play before the game names a ball carrier
 let hitT=0,ballPos=new V3(5,.3,0),ballV=new V3(),prevB=new V3(),blendFrom=new V3(),blendT=9,holdKey='',loose=null,spin=0,deadAt=0,snapAt=-9,tdOn=false,how='',thrT=9,thrTo=[0,0],pulled=null,frame=0,used=0;
 function slot(k){let A=act.get(k);if(!A){const X_=k==='ref'||k[0]==='s'||k[0]==='b',D=!X_&&(k[0]==='D'||k==='R')||k[0]==='b',c=CAST[k],b=new Body(),f=b.f;f.style=c[2];f.num=c[3];f.stubble=c[4];f.stripe=k==='ref';A={k,D,b,x:G.los+(D?8:-7),z:D?(+k[1]||0)*4-8:0,vx:0,vz:0,sp:0,h:D?-PI/2:PI/2,ox:0,oz:0,o:null,gx:0,gz:0,side:1};
-  const K=k==='ref'?REF:D?AWAY:HOME;f.col=Object.assign({},K,{skin:c[0],hair:c[1],beard:c[1],gear:k==='ref'?INK:D?BONE:HOME.trim,grime:'#2a2f22'},c[5]);act.set(k,A)}
+  const K=k==='ref'?REF:D?AWAY:HOME;f.col=Object.assign({},K,{skin:c[0],hair:c[1],beard:c[1],gear:k==='ref'?INK:D?BONE:HOME.trim,grime:'#1c1b1e'},c[5]);act.set(k,A)}
  if(COLORS[k]&&k!=='Q'&&A.g!==COLORS[k]){A.g=COLORS[k];A.b.f.col=Object.assign({},A.b.f.col,{gear:MUTE[COLORS[k]]||COLORS[k]})}return A} // cap, headband or wrist tape in his letter's colour
 const fresh=()=>{act.forEach(A=>{A.b.f.sweat=A.b.f.dirt=A.b.gas=0});stampWear(true)}; // clean shirts at kickoff
 function relay(A,k){const B=k==='R'?act.get('D4'):k==='D4'?act.get('R'):null;if(B&&A.fr!==frame-1&&B.fr===frame-1){Object.assign(A,{x:B.x,z:B.z,h:B.h,vx:B.vx,vz:B.vz,o:null})}} // the fifth defender and the rusher are one spot on the roster
@@ -181,7 +182,7 @@ function sideline(dt){ // the ref follows the ball. The crew along the fence fol
   put(S,Math.atan2(ballPos.x-S.x,ballPos.z-S.z),{pose:up?'cele'+(1+i%4):pose,ct:time-(S.upT||0)+i*.13,look:M(ballPos.x,1,ballPos.z,V)},dt,1)})}
 
 // ----- moves. The rules only know a juke, a stutter and a burst; how each one looks is picked here, by who is in the way
-let jk0=0,st0=0,bu0=0,lastMv='',hypeT=-9,catchOf=null,catchMode='two',ghosts=[],gT=0;const DUR={juke:.46,spin:.5,hurdle:.56,stutter:.5,burst:.6,leap:.62},TINT={spin:'#fff4d6',burst:'#fff4d6',hurdle:'#fff4d6'};
+let jk0=0,st0=0,bu0=0,lastMv='',hypeT=-9,catchOf=null,catchMode='two',ghosts=[],gT=0;const DUR={juke:.46,spin:.5,hurdle:.56,stutter:.5,burst:.6,leap:.62},TINT={spin:LIME,burst:LIME,hurdle:LIME,juke:'#ff7a1f',leap:'#ff7a1f'};
 function move(A,n,md){A.mv={n,t:0,dur:DUR[n]||.5,md:md<0?-1:1};if((n==='spin'||n==='hurdle')&&G.phase==='run'){hypeT=time;if(window.ooh)ooh(1)}}
 function moving(A,c,dt){const m=A.mv;if(!m)return;m.t+=dt;if(m.t>=m.dur){A.mv=null;return}c.move=m.n;c.mt=m.t/m.dur;c.md=m.md}
 const foes=A=>DEFS.map((o,i)=>[o,'D'+i]).concat(RUSH&&RUSH.active?[[RUSH,'R']]:[]).map(([o,k])=>{const B=slot(k),dx=B.x-A.x,dz=B.z-A.z;return{B,dx,dz,d:Math.hypot(dx,dz),low:o.state==='lunge'||o.state==='down'}}).sort((a,b)=>a.d-b.d);
@@ -292,9 +293,9 @@ function aiming(){const on=!!(aim&&G.phase==='live'&&BALL.st==='qb');dotM.visibl
 // ===== the letters over the receivers =====
 const proj=(x,y,z)=>{tv.set(x,y,z).project(cam);return[(tv.x+1)/2*W2,(1-tv.y)/2*H2]};let tagA=0;
 function overlay(dt){lx.setTransform(DPR,0,0,DPR,0,0);lx.clearRect(0,0,W2,H2);const ph=G.phase,on=P&&QBP&&(ph==='pre'||ph==='live'&&BALL.st==='qb');tagA=damp(tagA,on?1:0,on?9:14,dt);if(!P||!QBP||tagA<.02||!['pre','live','air','run'].includes(ph))return;
- // small rounded tags in each receiver's colour
- const r=clamp(H2/38,10,17);lx.font=`800 ${r*1.75}px "Barlow Condensed","Arial Narrow",sans-serif`;lx.textAlign='center';lx.textBaseline='middle';IDS.forEach(id=>{const A=slot(id),[x0,y0]=proj(A.x-1.05,1.7,A.z),x=clamp(x0-r*.7,r*1.3,W2-r*1.3),y=clamp(y0,r*1.3,H2-r*1.3),box=(e,c)=>{lx.fillStyle=c;lx.beginPath();if(lx.roundRect)lx.roundRect(x-r*.84-e,y-r-e,r*1.68+e*2,r*2+e*2,r*.4+e);else lx.rect(x-r*.84-e,y-r-e,r*1.68+e*2,r*2+e*2);lx.fill()};
-  lx.globalAlpha=tagA;box(1.5,'#fffaf0');box(0,COLORS[id]);lx.fillStyle='#14202e';lx.fillText(DL(id),x,y+r*.1)});lx.globalAlpha=1}
+ // stickers slapped on over each receiver
+ const r=clamp(H2/37,10.5,18);IDS.forEach((id,i)=>{const A=slot(id),[x0,y0]=proj(A.x-1.05,1.7,A.z),x=clamp(x0-r*.7,r*1.3,W2-r*1.3),y=clamp(y0,r*1.3,H2-r*1.3),k=.7+.3*tagA;lx.save();lx.globalAlpha=tagA;lx.translate(x,y);lx.rotate([-.1,.07,-.05,.09][i%4]);lx.transform(k,0,-.2*k,k,0,0);const box=(e,c,ox)=>{lx.fillStyle=c;lx.fillRect(-r*.86-e+(ox||0),-r-e+(ox||0),r*1.72+e*2,r*2+e*2)};
+  box(r*.2,'rgba(4,6,9,.75)',r*.2);box(r*.2,'#f6f2e6');box(0,COLORS[id]);lx.fillStyle='#0a0c10';lx.font=`400 ${r*1.7}px Knewave,"Barlow Condensed",sans-serif`;lx.textAlign='center';lx.textBaseline='middle';lx.fillText(DL(id),0,r*.08);lx.restore()});lx.globalAlpha=1}
 
 // ===== frame =====
 let perfN=0,perfT=0,q=0,qPrev=0,qHold=false;const QS=[1,.75,.58];

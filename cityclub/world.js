@@ -1,11 +1,11 @@
-// The place: a grass field on a fenced city block, at night. Grass, painted lines, brick walls with murals and lit windows, parked cars,
+// The place: a field of black grass on a fenced city block, at night. Grass, spray-painted lines, brick walls with murals and lit windows, parked cars,
 // neon, string lights, floodlights and the skyline. field.js calls WORLD.init once, WORLD.paint when the fonts are in, and WORLD.update
 // every frame. World units are yards: x = downfield, z = across, y = up. The near side (z > 0) stays open grass: the camera looks in over it.
 (function(){
 const T3=THREE,{Vector3:V3}=T3,PI=Math.PI;let ren,scn;const tc=new T3.Color(),m4=new T3.Matrix4();
 const FX0=-13,FX1=83,FZ=15.5,ZW=-21.5,XL=-17.5,XR=87.5,ZF=-16.6; // the painted area, the walls and the fence
 const LAMPS=[10,38,66],FLOODS=[-4,24,52,78],TOWERS=[[4,30],[10,-19],[38,-19],[66,-19]];
-const FONT='"Barlow Condensed","Arial Narrow",Arial,sans-serif',LINE='#f6f5ec',NAVY='#2c5688',CORAL='#d9563c',SOD='#ffa347',TEAL='#2fe0cf',LIME='#c6f135';
+const FONT='Knewave,"Barlow Condensed","Arial Narrow",sans-serif',LINE='#f3ead6',SOD='#ffa347',TEAL='#2fe0cf',LIME='#c8ff2e';
 let fieldTex,wearTex,seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,pick=a=>a[Math.floor(rnd()*a.length)];
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 function cvs(w,h,f,rep){const c=mk(w,h);f(c.getContext('2d'),w,h);const t=new T3.CanvasTexture(c);t.colorSpace=T3.SRGBColorSpace;t.anisotropy=Math.min(8,ren.capabilities.getMaxAnisotropy());if(rep)t.wrapS=t.wrapT=T3.RepeatWrapping;return t}
@@ -13,8 +13,8 @@ const wetAt=()=>false; // dry all day
 
 // ===== spray paint =====
 // a word the way it goes up on a wall: fat letters that lean on each other, two outlines, a fade, a shine and a few drips
-function graf(g,word,cx,cy,h,o){g.save();g.translate(cx,cy);g.rotate(o.tilt||0);g.font=`800 ${h}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
- const sx=o.sx||1.12,W=[...word].map(c=>g.measureText(c).width*sx*.93),tot=W.reduce((a,b)=>a+b,0);let x=-tot/2;const L=[...word].map((c,i)=>{const l={c,x:x+W[i]/2,y:(i%2?-.035:.035)*h,r:(rnd()-.5)*.17,s:.95+rnd()*.14};x+=W[i];return l});
+function graf(g,word,cx,cy,h,o){g.save();g.translate(cx,cy);g.rotate(o.tilt||0);g.font=`400 ${h}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+ const sx=o.sx||1,W=[...word].map(c=>g.measureText(c).width*sx*.97),tot=W.reduce((a,b)=>a+b,0);let x=-tot/2;const L=[...word].map((c,i)=>{const l={c,x:x+W[i]/2,y:(i%2?-.035:.035)*h,r:(rnd()-.5)*.17,s:.95+rnd()*.14};x+=W[i];return l});
  const each=f=>L.forEach(l=>{g.save();g.translate(l.x,l.y);g.rotate(l.r);g.scale(sx*l.s,l.s);f(l);g.restore()});
  g.lineWidth=h*.3;g.strokeStyle=o.out2;each(l=>g.strokeText(l.c,h*.035,h*.05));g.lineWidth=h*.15;g.strokeStyle=o.out;each(l=>{g.strokeText(l.c,h*.02,h*.03);g.strokeText(l.c,0,0)});
  const q=g.createLinearGradient(0,-h*.42,0,h*.4);o.fill.forEach((c,i)=>q.addColorStop(i/(o.fill.length-1),c));g.fillStyle=q;each(l=>g.fillText(l.c,0,0));
@@ -23,18 +23,31 @@ function graf(g,word,cx,cy,h,o){g.save();g.translate(cx,cy);g.rotate(o.tilt||0);
 
 // ===== paint on the grass: clear where there is none, so the shader can let blades poke through it =====
 function paintField(){const c=fieldTex.image,g=c.getContext('2d'),k=c.width/(FX1-FX0),X=x=>(x-FX0)*k,Z=z=>(z+FZ)*k;seed=7;g.globalAlpha=1;g.clearRect(0,0,c.width,c.height);
- const line=(x,z,w,h,a)=>{g.globalAlpha=a;g.fillStyle=LINE;g.fillRect(X(x),Z(z),w*k,h*k)};
- // end zones: one coat of paint, a plain word
- const ez=(x,col,word,rot)=>{g.globalAlpha=.84;g.fillStyle=col;g.fillRect(X(x),Z(-12.5),10*k,25*k);g.save();g.translate(X(x+5),Z(0));g.rotate(rot);g.globalAlpha=.92;g.fillStyle=LINE;g.font=`800 ${6.2*k}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';const m=g.measureText(word).width,sx=Math.min(1.5,19*k/m);g.scale(sx,1);g.fillText(word,0,.35*k);g.restore()};
- ez(-10,CORAL,'HOME',-PI/2);ez(70,NAVY,'AWAY',PI/2);
+ // a sprayed line: solid in the middle, uneven at the edges, with a dusting of overspray either side
+ const line=(x,z,w,h,a,col)=>{const c0=col||LINE,v=h>w,L=(v?h:w)*k,B=(v?w:h)*k,x0=X(x),z0=Z(z),R=(l,b,ll,bb)=>v?g.fillRect(x0+b,z0+l,bb,ll):g.fillRect(x0+l,z0+b,ll,bb);g.fillStyle=c0;
+  let e=0,f=0;for(let i=0;i<L;i+=5){e+=(rnd()-.5)*B*.12;f+=(rnd()-.5)*B*.12;e*=.9;f*=.9;g.globalAlpha=a*(.86+rnd()*.14);R(i,e,5.4,B+f-e)}
+  g.globalAlpha=a*.4;for(let i=0;i<L*.16;i++){const s=.8+rnd()*1.9;R(rnd()*L,B/2+(rnd()+rnd()-1)*B*1.7,s,s)}};
+ const splat=(x,z,r,c,a)=>{g.fillStyle=c;for(let i=0;i<26;i++){const q=Math.pow(rnd(),.6)*r*k,t=rnd()*7;g.globalAlpha=a*(.4+rnd()*.6);g.beginPath();g.arc(X(x)+Math.cos(t)*q,Z(z)+Math.sin(t)*q,(1-q/(r*k)*.8)*r*k*.16*rnd()+1,0,7);g.fill()}};
+ // end zones: rolled on in passes that leave black grass showing, then the word on top
+ const ez=(x,c1,c2,word,rot,o)=>{g.globalAlpha=.8;g.fillStyle=c1;g.fillRect(X(x),Z(-12.6),10*k,25.2*k);for(let i=0;i<420;i++){const a=x+rnd()*10,z=(rnd()-.5)*25.2,s=(.5+rnd()*1.5)*k,q=g.createRadialGradient(X(a),Z(z),0,X(a),Z(z),s);q.addColorStop(0,rnd()<.6?c2:c1);q.addColorStop(1,(c2)+'00');g.globalAlpha=.3;g.fillStyle=q;g.save();g.beginPath();g.rect(X(x),Z(-12.6),10*k,25.2*k);g.clip();g.fillRect(X(a)-s,Z(z)-s,s*2,s*2);g.restore()}
+  for(let i=0;i<14;i++)splat(x+rnd()*10,(rnd()-.5)*24,.5+rnd()*1.1,i%2?o.out2:'#0c0d11',.55);
+  g.save();g.translate(X(x+4.9),Z(0));g.rotate(rot);g.globalAlpha=1;graf(g,word,0,0,6.6*k,o);g.restore();g.globalAlpha=1};
+ ez(-10,'#b8480f','#d2600f','HOME',-PI/2,{fill:['#fff6da','#ffd27a','#ff9b3a'],out:'#0d0c10',out2:LIME,sx:1.22,drip:0});ez(70,'#0b5f63','#0c7a78','AWAY',PI/2,{fill:['#eafff4','#7fe6d3','#1fa89d'],out:'#0a0d11',out2:'#ff7a1f',sx:1.3,drip:0});
  line(-10.25,-12.85,90.5,.35,.95);line(-10.25,12.5,90.5,.35,.95);line(-10.25,-12.85,.32,25.7,.95);line(80,-12.85,.32,25.7,.95);
- for(let x=0;x<=70;x+=5){const gl=x===0||x===70;line(x-(gl?.18:.075),-12.5,gl?.36:.15,25,gl?.98:x%10?.72:.9)}
- for(let x=1;x<70;x++)if(x%5)for(const z of[-12.3,-4.5,3.9,11.7])line(x-.055,z,.11,.6,.75);
- g.fillStyle=LINE;g.textAlign='center';g.textBaseline='middle';
- for(let x=10;x<70;x+=10){const n=String(x<=35?x:70-x);for(const z of[-8.6,8.6]){g.globalAlpha=.9;g.font=`800 ${3.3*k}px ${FONT}`;g.fillText(n[0],X(x-.98),Z(z+.18));g.fillText(n[1],X(x+.98),Z(z+.18));
-  if(x!==30&&x!==40){const s=x<35?-1:1,ax=x+s*2.5;g.beginPath();g.moveTo(X(ax+s*.5),Z(z));g.lineTo(X(ax),Z(z-.36));g.lineTo(X(ax),Z(z+.36));g.fill()}}}
+ for(let x=0;x<=70;x+=5){const gl=x===0||x===70;line(x-(gl?.22:.08),-12.5,gl?.44:.16,25,gl?1:x%10?.7:.92,gl?LIME:0)}
+ for(let x=1;x<70;x++)if(x%5)for(const z of[-12.3,-4.5,3.9,11.7])line(x-.06,z,.12,.6,.75);
+ // midfield: the club's own tag
+ for(let i=0;i<9;i++)splat(29.5+rnd()*11,(rnd()-.5)*4,.6+rnd()*.9,pick([LIME,'#ff7a1f',TEAL]),.4);
+ g.globalAlpha=1;graf(g,'CITY',X(34.2),Z(-1.35),3*k,{fill:['#f4ead2','#efc98a'],out:'#0c0d11',out2:'#ff6a1e',drip:0,tilt:-.07});graf(g,'CLUB',X(36),Z(1.6),3*k,{fill:['#e9ffd0',LIME],out:'#0c0d11',out2:'#0f8f8a',drip:0,tilt:-.07});
+ // numbers in two pulls of a wide brush
+ g.textAlign='center';g.textBaseline='middle';
+ for(let x=10;x<70;x+=10){const n=String(x<=35?x:70-x);for(const z of[-8.6,8.6]){g.font=`400 ${3.1*k}px ${FONT}`;const w=g.measureText(n[0]).width,w2=g.measureText(n[1]).width;
+  for(const[c,o,a]of[['#ff7a1f',.13,.85],[LINE,0,.95]]){g.fillStyle=c;g.globalAlpha=a;g.fillText(n[0],X(x-.2)-w/2+o*k,Z(z+.1+o));g.fillText(n[1],X(x+.2)+w2/2+o*k,Z(z+.1+o))}
+  if(x!==30&&x!==40){const s=x<35?-1:1,ax=x+s*2.9;g.fillStyle=LINE;g.beginPath();g.moveTo(X(ax+s*.55),Z(z));g.lineTo(X(ax),Z(z-.4));g.lineTo(X(ax+s*.12),Z(z));g.lineTo(X(ax),Z(z+.4));g.fill()}}}
+ // small tags people left
+ [['no refs',24.6,11.3,LIME,-.08],['5v5',45,-11.3,TEAL,.1],['stay low',55.4,11.2,'#ff8a3c',.05],['run it back',15,-11.4,'#ff8a3c',.04]].forEach(([s,x,z,c,q])=>{g.save();g.translate(X(x),Z(z));g.rotate(q);g.globalAlpha=.75;g.fillStyle=c;g.font=`400 ${1.35*k}px "Sedgwick Ave Display",${FONT}`;g.fillText(s,0,0);g.restore()});
  // where feet and rain have thinned it out
- g.globalCompositeOperation='destination-out';for(let i=0;i<230;i++){const r=(.3+rnd()*1.3)*k,x=X(-10+rnd()*90),z=Z((rnd()-.5)*26),q=g.createRadialGradient(x,z,0,x,z,r);q.addColorStop(0,'#000');q.addColorStop(1,'#0000');g.globalAlpha=.1+rnd()*.28;g.fillStyle=q;g.fillRect(x-r,z-r,r*2,r*2)}
+ g.globalCompositeOperation='destination-out';for(let i=0;i<230;i++){const r=(.3+rnd()*1.3)*k,x=X(-10+rnd()*90),z=Z((rnd()-.5)*26),q=g.createRadialGradient(x,z,0,x,z,r);q.addColorStop(0,'#000');q.addColorStop(1,'#0000');g.globalAlpha=.08+rnd()*.24;g.fillStyle=q;g.fillRect(x-r,z-r,r*2,r*2)}
  g.globalCompositeOperation='source-over';g.globalAlpha=1;fieldTex.needsUpdate=true}
 // how worn the grass is, 0-1: the middle of the field, the snap lanes, the goal mouths and the bench side
 function paintWorn(g,w,h){const k=w/(FX1-FX0);seed=23;g.fillStyle='#000';g.fillRect(0,0,w,h);g.globalCompositeOperation='lighter';
@@ -54,20 +67,26 @@ function ground(){
 vec2 gp=vGr.xz;float bl=texture2D(uDet,gp*.31).r*.6+texture2D(uDet,gp.yx*.83+.37).r*.4,c1=texture2D(uCl,gp*.043).r,c2=texture2D(uCl,gp.yx*.115+.2).r;
 vec2 fu=vec2((gp.x-(${FX0.toFixed(1)}))/${fw.toFixed(1)},.5-gp.y/${(FZ*2).toFixed(1)});float inF=step(abs(fu.x-.5),.5)*step(abs(fu.y-.5),.5);
 float st=smoothstep(-.12,.12,sin((gp.x+(c1-.5)*.7)*${(PI/5).toFixed(5)}))*2.-1.;float mown=smoothstep(20.5,19.5,abs(gp.y))*step(${ZF.toFixed(1)},gp.y);
-vec3 gr=mix(vec3(.066,.150,.030),vec3(.215,.325,.085),clamp((bl-.5)*4.2+.5,0.,1.));
-gr=mix(gr,gr*vec3(1.35,1.12,.8),smoothstep(.5,.68,c1));gr*=.82+c2*.4;gr*=1.+st*.17*mown;gr*=mix(.86,1.,mown);
+float b2=texture2D(uDet,gp*.17+.11).r,b3=texture2D(uDet,gp*.095+.53).r;
+vec3 gr=mix(vec3(.004,.005,.008),vec3(.084,.092,.084),pow(clamp((bl*.3+b2*.35+b3*.35-.5)*6.+.42,0.,1.),1.9)); // black blades, with a cold sheen where the light catches one
+gr=mix(gr,gr*vec3(1.2,1.06,.92),smoothstep(.5,.68,c1));gr*=.82+c2*.4;gr*=1.+st*.3*mown;gr*=mix(.86,1.,mown);
 float wo=(texture2D(uWorn,fu).r*inF+smoothstep(.55,.72,c2)*.1)*1.15+(bl-.5)*.75+(c2-.5)*.9;
-gr=mix(gr,vec3(.270,.285,.105)*(.45+bl*1.1),smoothstep(.12,.42,wo)*.6);
-gr=mix(gr,vec3(.300,.235,.125)*(.45+bl*1.1),smoothstep(.40,.72,wo)*.8);
-vec4 pt=texture2D(uLine,fu)*inF;pt*=mix(.8,1.,smoothstep(.3,.5,bl));
+gr=mix(gr,vec3(.052,.052,.055)*(.3+bl*1.3),smoothstep(.12,.42,wo)*.5);
+gr=mix(gr,vec3(.062,.050,.040)*(.3+bl*1.3),smoothstep(.40,.72,wo)*.7);
+vec4 pt=texture2D(uLine,fu)*inF;pt*=mix(.62,1.,smoothstep(.34,.52,bl));
 diffuseColor.rgb=gr*(1.-pt.a)+pt.rgb*(.55+bl*.7);
 // night: white floodlight in four overlapping pools, amber under the street lamps, a spill of neon, dark past the lines
 float key=0.,sod=0.;for(int i=0;i<4;i++)key+=pool(vec2(-4.+float(i)*27.5,0.),vec2(.075,.078));for(int i=0;i<3;i++)sod+=pool(vec2(10.+float(i)*28.,-16.5),vec2(.1,.12));
 float teal=pool(vec2(51.,-17.),vec2(.085,.09))*uNeon+.7*pool(vec2(-4.,-17.),vec2(.1,.1)),rose=pool(vec2(24.,-17.),vec2(.1,.1))*uNeon;
-diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),diffuseColor.rgb,.85)*vec3(.82,1.,1.12);
-diffuseColor.rgb*=(vec3(.17,.25,.42)+vec3(.60,.60,.55)*min(1.1,key)+vec3(1.15,.55,.12)*sod+vec3(.04,.85,.85)*teal+vec3(1.05,.10,.48)*rose)*(1.-.6*smoothstep(14.5,27.,abs(vGr.z)));`)};
- const f=new T3.Mesh(new T3.PlaneGeometry(260,130),m);f.rotation.x=-PI/2;f.position.set(35,0,18);f.receiveShadow=true;scn.add(f);
+diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),diffuseColor.rgb,1.1);
+diffuseColor.rgb*=(vec3(.22,.24,.28)+vec3(.62,.60,.54)*min(1.1,key)+vec3(1.15,.55,.12)*sod+vec3(.04,.85,.85)*teal+vec3(.62,.07,.30)*rose)*(1.-.6*smoothstep(14.5,27.,abs(vGr.z)));`)};
+ const f=new T3.Mesh(new T3.PlaneGeometry(260,130),m);f.rotation.x=-PI/2;f.position.set(35,0,18);f.receiveShadow=true;f.renderOrder=-2;scn.add(f);
  const dc=mk(2048,Math.round(2048*FZ*2/fw));wearTex=new T3.CanvasTexture(dc);wearTex.colorSpace=T3.SRGBColorSpace;const w=new T3.Mesh(new T3.PlaneGeometry(fw,FZ*2),new T3.MeshLambertMaterial({map:wearTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));w.rotation.x=-PI/2;w.position.set((FX0+FX1)/2,.008,0);w.receiveShadow=true;scn.add(w)}
+
+// blades standing up out of the turf: they lean every way and catch a little light at the tip
+function blades(){const P=[],C=[],lean=[[-.05,.02,-.1,.05],[.03,-.03,.02,-.09],[.05,.03,.12,.03],[0,0,-.02,.1]];lean.forEach(([x,z,a,b],i)=>{const h=.14+i*.03;P.push(x-.018,0,z, x+.018,0,z, x+a,h,z+b);C.push(.002,.003,.004,.002,.003,.004,.11,.125,.112)});
+ const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(P,3));g.setAttribute('color',new T3.Float32BufferAttribute(C,3));const N=11000,m=new T3.InstancedMesh(g,new T3.MeshBasicMaterial({vertexColors:true,side:T3.DoubleSide,depthWrite:false}),N),o=new T3.Object3D();seed=77;
+ for(let i=0;i<N;i++){o.position.set(FX0-3+rnd()*(FX1-FX0+6),0,ZF+.3+rnd()*37);o.rotation.y=rnd()*6.3;o.scale.set(.8+rnd()*.9,.6+rnd()*.9,.8+rnd()*.9);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,tc.setScalar(.5+rnd()*1.3))}m.frustumCulled=false;m.renderOrder=-1;scn.add(m)} // after the ground, before anyone standing on it
 
 // ===== walls: brick, murals, windows, with the light already painted in =====
 const WH=9;
@@ -164,7 +183,7 @@ function glows(){const soft=cvs(64,64,(g,w)=>{const q=g.createRadialGradient(w/2
  const bm=new T3.InstancedMesh(new T3.SphereGeometry(1,8,6),new T3.MeshBasicMaterial(),B.length),gm=new T3.InstancedMesh(new T3.PlaneGeometry(1,1),add({map:soft,opacity:.55}),B.length);
  B.forEach((b,i)=>{o.position.set(b[0],b[1],b[2]);o.rotation.set(0,0,0);o.scale.setScalar(b[3]);o.updateMatrix();bm.setMatrixAt(i,o.matrix);bm.setColorAt(i,tc.set(b[4]));o.rotation.set(-.55,0,0);o.scale.setScalar(b[5]*1.05);o.updateMatrix();gm.setMatrixAt(i,o.matrix);gm.setColorAt(i,tc.set(b[5]===5.5?SOD:b[5]>2?'#9db9e8':b[4]))});for(const m of[bm,gm]){m.frustumCulled=false;scn.add(m)}gm.renderOrder=6;
  // neon over the corner store and an arrow pointing at the lot
- const nt=cvs(512,192,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';const st=(c,f)=>{for(const[lw,a]of[[26,.12],[15,.25],[7,.9]]){g.lineWidth=lw;g.globalAlpha=a;g.strokeStyle=c;f()}g.lineWidth=2.5;g.globalAlpha=1;g.strokeStyle='#fff';f()};g.font='italic 800 108px '+FONT;st(TEAL,()=>g.strokeText('OPEN LATE',w/2,h*.42));st('#ff5a3c',()=>{g.beginPath();g.moveTo(90,h*.84);g.lineTo(410,h*.84);g.moveTo(380,h*.76);g.lineTo(412,h*.84);g.lineTo(380,h*.92);g.stroke()})});
+ const nt=cvs(512,192,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';const st=(c,f)=>{for(const[lw,a]of[[26,.12],[15,.25],[7,.9]]){g.lineWidth=lw;g.globalAlpha=a;g.strokeStyle=c;f()}g.lineWidth=2.5;g.globalAlpha=1;g.strokeStyle='#fff';f()};g.font='400 96px '+FONT;st(TEAL,()=>g.strokeText('OPEN LATE',w/2,h*.42));st('#ff5a3c',()=>{g.beginPath();g.moveTo(90,h*.84);g.lineTo(410,h*.84);g.moveTo(380,h*.76);g.lineTo(412,h*.84);g.lineTo(380,h*.92);g.stroke()})});
  neonM=new T3.Mesh(new T3.PlaneGeometry(8.4,3.15),add({map:nt}));neonM.position.set(50.4,4.85,ZW+.25);neonM.renderOrder=5;scn.add(neonM);const bd=new T3.Mesh(new T3.PlaneGeometry(8.6,2.6),new T3.MeshBasicMaterial({color:'#0b1216'}));bd.position.set(50.4,4.85,ZW+.12);scn.add(bd);
  stM=new T3.InstancedMesh(new T3.PlaneGeometry(1,1),add({map:cvs(64,64,(g,w)=>{const q=g.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);q.addColorStop(0,'#777');q.addColorStop(.6,'#2a2a2a');q.addColorStop(1,'#000');g.fillStyle=q;g.fillRect(0,0,w,w)})}),18);stM.frustumCulled=false;stM.renderOrder=6;stM.setColorAt(0,tc.set('#000'));for(let i=0;i<18;i++)ST.push({x:i<11?41:-1,z:i<11?-18.6:-20.2,t:(i%11)/11+i*.013,s:i*2.4});scn.add(stM)}
 function steam(dt,cam){const q=cam.quaternion;ST.forEach((p,i)=>{p.t+=dt*.3;if(p.t>1)p.t-=1;const t=p.t,s=.7+t*2.6;m4.compose(pv.set(p.x+Math.sin(p.s+t*4)*.25+t*t*1.5,.15+t*3.2,p.z-t*.5),q,nm.set(s,s,s));stM.setMatrixAt(i,m4);const a=Math.sin(PI*Math.pow(t,.6))*.3;stM.setColorAt(i,tc.setRGB(a,a*.86,a*.72))});stM.instanceMatrix.needsUpdate=true;stM.instanceColor.needsUpdate=true}
@@ -187,14 +206,14 @@ function paintWalls(){seed=5;const L=LAMPS.map(x=>[x-BX0,5.5,12,'#ffb869',1.0]);
 // ===== marks feet leave: bent grass and a little dirt, there all game =====
 const SC=[],scuff=(x,z,a,l,w,o)=>{if(SC.length<400)SC.push([x,z,a,l,w,o])};
 function stampWear(clear){const c=wearTex.image,g=c.getContext('2d'),k=c.width/(FX1-FX0);if(clear)g.clearRect(0,0,c.width,c.height);if(!SC.length&&!clear)return;
- g.lineCap='round';SC.forEach(([x,z,a,l,w,o],i)=>{g.save();g.translate((x-FX0)*k,(z+FZ)*k);g.rotate(a);g.strokeStyle=i%3?'#4a3a22':'#27401a';for(let j=-1;j<2;j++){g.globalAlpha=Math.min(.34,o*.6);g.lineWidth=w*k*.42;g.beginPath();g.moveTo(-l*k*(.5-Math.abs(j)*.12),j*w*k*.4);g.quadraticCurveTo(0,l*k*.1+j*w*k*.4,l*k*(.45-Math.abs(j)*.1),j*w*k*.4);g.stroke()}g.restore()});SC.length=0;wearTex.needsUpdate=true}
+ g.lineCap='round';SC.forEach(([x,z,a,l,w,o],i)=>{g.save();g.translate((x-FX0)*k,(z+FZ)*k);g.rotate(a);g.strokeStyle=i%3?'#7d6c55':'#000';for(let j=-1;j<2;j++){g.globalAlpha=Math.min(.34,o*.6);g.lineWidth=w*k*.42;g.beginPath();g.moveTo(-l*k*(.5-Math.abs(j)*.12),j*w*k*.4);g.quadraticCurveTo(0,l*k*.1+j*w*k*.4,l*k*(.45-Math.abs(j)*.1),j*w*k*.4);g.stroke()}g.restore()});SC.length=0;wearTex.needsUpdate=true}
 
 // ===== lights: a white key from the near side so faces read under the floodlights, a cool fill from the sky =====
 const SUN=new V3(-.58,1,.42).normalize();let sun,fill;
 function lights(){sun=new T3.DirectionalLight('#fff0d8',3.4);sun.castShadow=true;fill=new T3.HemisphereLight('#93b4e6','#2f3d3c',1.5);sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{near:20,far:100});sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;sun.shadow.radius=1.6;scn.add(sun,sun.target,fill);scn.background=new T3.Color('#070a12')}
 let buzz=0;
 window.WORLD={FX0,FX1,FZ,TOWERS,SUN,cvs,scuff,stampWear,wetAt,get sun(){return sun},get fill(){return fill},
- init(r,s){ren=r;scn=s;lights();ground();street();skyline();props();glows()},
+ init(r,s){ren=r;scn=s;lights();ground();blades();street();skyline();props();glows()},
  paint(){paintField();paintWalls()},
  // i: {phase, ballPos, td (someone just scored), cam}
  update(dt,time,i){fill.intensity=i.phase==='title'?2:1.5;buzz-=dt;if(buzz<-3-Math.random()*5)buzz=.22;const n=buzz>0?(Math.sin(buzz*110)>0?.35:1):i.td?.75+.35*Math.sin(time*16):1;GU.uNeon.value=n;neonM.material.opacity=Math.min(1,n);steam(dt,i.cam)}};
