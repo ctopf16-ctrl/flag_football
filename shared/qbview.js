@@ -36,6 +36,8 @@ function set(v){v=!!v;if(v===on)return;on=v;save('fb_view',on?1:0);PTRS.clear();
  try{const so=screen.orientation;if(document.fullscreenElement&&root.classList.contains('touch')&&so){if(on)so.unlock();else if(so.lock)so.lock('landscape').catch(()=>{})}}catch(e){}} // only the field view needs the phone on its side
 
 // ---- the camera
+// on defense: whoever you're playing as
+const mine=o=>window.DEF&&DEF.on&&DEF.me?o.slot(DEF.key()):null;
 const S={x:0,y:5,z:0,p:.18,w:0,f:.4},Vl={x:0,y:0,z:0,p:0,w:0,f:0};let ph0='',t0=0,clock=0,bump=0,kick=0,airB=null,A0={},lean=0,hop=0;
 function spring(k,to,r,dt){const w=r*2,x=S[k]-to,e=1/(1+w*dt+.48*w*w*dt*dt+.235*(w*dt)**3),t=(Vl[k]+w*x)*dt;Vl[k]=(Vl[k]-w*t)*e;S[k]=to+(x+t)*e}
 // where to stand, how high (y), how far to look down (p) and to the side (w)
@@ -53,12 +55,12 @@ function goal0(o,wide){const ph=G.phase,L=G.los,t=clock-t0;
  if(ph==='dead'){
   if(o.td){const A=o.slot(o.carrier||'Q'),s=A.z>0?-1:1,a=s*(CALM?.5:Math.min(2.5,.35+t*.75)),R=10;return{x:A.x-Math.cos(a)*R,y:2.7+.5*Math.sin(t*.6),z:A.z+Math.sin(a)*R,p:0,w:-a,r:2.2}}
   const b=o.loose&&o.loose.spot||o.ballPos;return{x:Math.max(b.x-8.8,S.x-3),y:5.5,z:b.z*.88+.4,p:.34,w:0,r:2}}
- if(ph==='run'&&o.carrier){const A=o.slot(o.carrier),sp=clamp(A.vx/8,-.4,1);return{x:A.x-8.8+sp*.5,y:5.6,z:A.z*.93+.35,p:.29,w:clamp(A.vz*.022,-.13,.13),r:3.4}}
+ if(ph==='run'&&o.carrier){const A=o.slot(o.carrier),sp=clamp(A.vx/8,-.4,1);const M=mine(o),dz=M?clamp((M.z-A.z)*.35,-4,4):0,z=A.z*.93+.35+dz,bk=M?clamp(A.x-8.8+sp*.5-(M.x-Math.max(5.5,(Math.abs(M.z-z)+1.1)/wide)),0,7.5):0;return{x:A.x-8.8+sp*.5-bk,y:5.6+bk*.24,z,p:.29,w:clamp(A.vz*.022,-.13,.13),r:3.4}}
  if(ph==='air'&&BALL.st==='air'){if(airB!==BALL){airB=BALL;A0={x:S.x,y:S.y,z:S.z,p:S.p,w:S.w}} // stay with the quarterback long enough to see it leave his hand, then fly downfield under the ball
-  const f=clamp((T-BALL.t0)/BALL.T,0,1),k=ss(.08,1,f),X=L+BALL.to[1],Z=BALL.to[0]-12.5,far=Math.max(A0.x,X-9.2),arc=Math.sin(f*Math.PI)*Math.min(1.8,BALL.T*.7),z=lerp(A0.z,Z*.9+.35,k);
+  const M=mine(o),f=clamp((T-BALL.t0)/BALL.T,0,1),k=ss(.08,1,f),X=L+BALL.to[1],Z=BALL.to[0]-12.5,far=Math.max(A0.x,X-9.2-(M?clamp(X-9.2-(M.x-5.5),0,7.5):0)),arc=Math.sin(f*Math.PI)*Math.min(1.8,BALL.T*.7),z=lerp(A0.z,Z*.9+.35,k);
   return{x:lerp(A0.x,far,k),y:lerp(A0.y,5.6,k)+arc,z,p:lerp(A0.p,.29,k)+arc*.02,w:lerp(A0.w,Math.atan2((Z-z)*.5,Math.max(8,X-lerp(A0.x,far,k))),ss(0,.5,f)),r:4.2}}
  // before the throw: behind him, and as far back as it takes to keep every receiver on the screen
- let x=Q.x-7.3;const z=Q.z*.9+.55,pre=ph==='pre';IDS.forEach(i=>{const A=o.slot(i);if(OFF[i]&&A)x=Math.min(x,A.x-(Math.abs(A.z-z)+1.1)/wide)});x=Math.max(x,Q.x-(pre?11:9.6)-tall*(pre?5.5:4.4));
+ let x=Q.x-7.3;const z=Q.z*.9+.55,pre=ph==='pre';IDS.forEach(i=>{const A=o.slot(i);if(OFF[i]&&A)x=Math.min(x,A.x-(Math.abs(A.z-z)+1.1)/wide)});const M=mine(o);if(M)x=Math.min(x,M.x-(Math.abs(M.z-z)+1.1)/wide,M.x-5);x=Math.max(x,Q.x-(pre||M?11:9.6)-tall*(pre?5.5:4.4));
  const back=Q.x-x;let y=3.7+back*.31+tall*1.2,p=.25+tall*.13,w=0;
  if(aim&&ph==='live'){const a=aimTarget(aim),d=Math.max(0,a[1]);const up=clamp((d-9)*.06,0,1.7);y+=up;x-=up*1.5;p+=up*.03;w=clamp(Math.atan2(a[0]-12.5-z,Math.max(6,L+a[1]-x))*.42,-.3,.3)} // pull back for a deep ball and he stands taller, so the spot is easy to judge
  return{x,y,z,p,w,r:pre?2.5:2.9}}

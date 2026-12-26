@@ -60,7 +60,7 @@ class Body{
   this.flags=[1,-1].map(s=>({s,p:Array.from({length:6},()=>v()),o:Array.from({length:6},()=>v()),init:0}))}
  // where he is this frame (yards), which way he faces, and what he's doing
  // c: {pose, look:V3|null (metres), aim: chest direction|null, hands:'chest'|'cock'|'throw'|'catch'|'carry'|'give'|null, ball:V3, prone:0..1, reach:V3, dt}
- step(px,pz,face,c,dt){
+ step(px,pz,face,c,dt){face=FEET.face(face,c);const cut=c.ft?FEET.body(c.ft):null;this.ck=ease(this.ck||0,cut?1:0,cut?40:7,dt); // cut: he's in the middle of a juke
   const f=this.f,x=px/SCALE,z=pz/SCALE;this.time+=dt;
   if(this.fresh||Math.hypot(x-this.x,z-this.z)>2.2){const s=this.seed;if(!this.fresh||1){this.reset(x,z,face);this.seed=s}this.fresh=0}
   if(dt>1e-5){const vx=(x-this.x)/dt,vz=(z-this.z)/dt,ovx=this.vx,ovz=this.vz;this.vx=ease(ovx,cl(vx,-12,12),24,dt);this.vz=ease(ovz,cl(vz,-12,12),24,dt);this.ax=ease(this.ax,(this.vx-ovx)/dt,14,dt);this.az=ease(this.az,(this.vz-ovz)/dt,14,dt)}
@@ -83,14 +83,14 @@ class Body{
   // lean into speed and cuts
   let LX=this.ax*.046+this.vx*(.042+W.burst*.05),LZ=this.az*.046+this.vz*.042;
   // a cut: shoulders sell it one way, then the whole body pours the other way
-  if(W.juke){const u=U.juke,k=W.juke;LZ+=md*k*(-.32*bell(u/.42)+.66*ss(.2,.6,u))}if(W.spin)LZ+=md*.3*W.spin;if(W.stutter){LX*=1-.8*W.stutter}if(W.highstep){LX-=.12*W.highstep}
+  if(W.juke){const u=U.juke,k=W.juke;LZ=LZ*(1-.82*this.ck)+md*k*(-.08*bell(u/.42)+.12*ss(.2,.6,u))}if(W.spin)LZ+=md*.3*W.spin;if(W.stutter){LX*=1-.8*W.stutter}if(W.highstep){LX-=.12*W.highstep}
   const lm=Math.hypot(LX,LZ),mx=.6-W.juke*.06;if(lm>mx){LX*=mx/lm;LZ*=mx/lm}LX*=up;LZ*=up;const lw=12+W.juke*11;spr(this,'lx',LX,lw,.68,dt);spr(this,'lz',LZ,lw,.68,dt);
 
   // ---- feet
   const freq=lerp(.95,2.05,ss(.4,5.6,sp))*(1+W.stutter*1.1+W.juke*.25+W.burst*.22+W.highstep*.12),reach=lerp(.36,1.08,ss(.3,4.6,sp))*(1-W.stutter*.45),duty=cl(reach*freq/Math.max(sp,.3),.25,.66),Tst=duty/freq,Tsw=(1-duty)/freq,go=sp>.42&&up>.5;
   const wid=lerp(po.w,.07,run)*(1+Math.abs(lat)*.35*mv)+W.juke*bell(U.juke)*.13+W.stutter*.09;
   if(go){if(!this.going){this.going=1;const b=this.feet.map(o=>(o.p.x-x)*this.vx+(o.p.z-z)*this.vz);this.ph=b[0]<b[1]?duty*.92:(.5+duty*.92)%1}this.ph=(this.ph+freq*dt)%1}else this.going=0;
-  this.feet.forEach((o,i)=>{const s=o.s,p=(this.ph+(i?.5:0))%1,hx=x-this.lx*.2+ch*s*wid,hz=z-this.lz*.2-sh*s*wid;
+  const cutting=go&&cut&&FEET.run(this,c.ft,x,z,h,ANK,1);if(!cutting)this.feet.forEach((o,i)=>{const s=o.s,p=(this.ph+(i?.5:0))%1,hx=x-this.lx*.2+ch*s*wid,hz=z-this.lz*.2-sh*s*wid;
    if(go){
     if(p<duty){if(!o.plant){o.plant=1;if(Body.onStep&&up>.6&&this.hop<.05)Body.onStep(this,o.p.x*SCALE,o.p.z*SCALE,sp,Math.hypot(this.ax,this.az));o.p.y=ANK;o.yaw=h}const k=p/duty;const off=ss(.5,1,k);o.pitch=ease(o.pitch,off*(.35+.65*run)*Math.max(.35,fwd),30,dt);o.p.y=ANK+Math.sin(Math.max(0,o.pitch))*.115;
      const dx=x-o.p.x,dz=z-o.p.z,d=Math.hypot(dx,dz);if(d>.9){o.p.x+=dx/d*(d-.9);o.p.z+=dz/d*(d-.9)}}
@@ -108,12 +108,12 @@ class Body{
   const a=2*PI*this.ph,mid=a-PI*duty,br=Math.sin((this.bt=(this.bt||0)+dt*(2+this.gas*5.2))+this.seed)*(1+this.gas*3.4),bn=c.pose==='dready'&&!go?Math.sin(this.time*8+this.seed)*.012:0;
   const hop=c.pose==='party'&&up>.6?Math.max(0,Math.sin(this.time*8.5+this.seed)):0,still=1-mv,ak=ac?still:0;
   const swag=mv*(1-run)*(this.live?.25:1);
-  spr(this,'py',lerp(ac?ac.y||0:po.py,.045+run*.055,mv)+(c.low||0)*(W.juke||W.stutter?.3:1)+Math.min(.16,Math.hypot(this.ax,this.az)*.008)*(1-W.juke*.6)+W.juke*(.05+.1*bell(U.juke))+W.spin*.1+W.stutter*.2+W.burst*.05*(1-U.burst)+W.guard*.04-W.highstep*.03,ac?24:15,.66,dt);
+  spr(this,'py',lerp(ac?ac.y||0:po.py,.045+run*.055,mv)+(c.low||0)*(W.juke||W.stutter?.3:1)+Math.min(.16,Math.hypot(this.ax,this.az)*.008)*(1-W.juke*.6)+(cut?cut.low:0)+W.spin*.1+W.stutter*.2+W.burst*.05*(1-U.burst)+W.guard*.04-W.highstep*.03,ac?24:15,.66,dt);
   const bob=-Math.cos(2*mid)*lerp(.02,.056,run)*mv*(go?1-air:0),y0=HIP-this.py+bob+bn;
-  spr(this,'tx',lerp(ac?ac.tx||0:po.tx,-.03*swag+.04+run*.17*Math.max(0,fwd),mv*(c.keep?.25:1))+(c.bend||0)+W.juke*.22*bell(U.juke)+W.burst*.28*(1-U.burst*.6)+W.hurdle*(.32*bell(U.hurdle*1.05))-W.leap*.22*bell(U.leap)-W.highstep*.2+W.stutter*.14,ac?20:12,.55,dt);
-  let ay=c.aim!=null?cl(wrap(c.aim-h),-1.75,1.5):0;const shim=W.stutter*S(this.time*26)*.3+W.juke*(md*sh)*(.55*bell(U.juke/.45)-.6*ss(.35,.8,U.juke)*(1-ss(.9,1,U.juke)*.5));
+  spr(this,'tx',lerp(ac?ac.tx||0:po.tx,-.03*swag+.04+run*.17*Math.max(0,fwd),mv*(c.keep?.25:1))+(c.bend||0)+W.juke*.12*bell(U.juke)+W.burst*.28*(1-U.burst*.6)+W.hurdle*(.32*bell(U.hurdle*1.05))-W.leap*.22*bell(U.leap)-W.highstep*.2+W.stutter*.14,ac?20:12,.55,dt);
+  let ay=c.aim!=null?cl(wrap(c.aim-h),-1.75,1.5):0;const shim=W.stutter*S(this.time*26)*.3+0-(cut?cut.tw*c.ft.d*sh:0);
   spr(this,'ty',ay+(W.juke?0:c.twist||0)+shim+(ac?(ac.ty||0)*ak:0)-cl(this.hw*.05,-.45,.45)*mv,c.hands==='throw'?32:ac||W.stutter?24:13,.52,dt);
-  spr(this,'tr',(ac?(ac.tz||0)*ak:0)+W.juke*(md*sh)*.22*bell(U.juke/.5)+W.guard*.05,ac?22:14,.55,dt);spr(this,'sway',ac?(ac.sx||0)*ak:0,18,.7,dt);
+  spr(this,'tr',(ac?(ac.tz||0)*ak:0)+W.juke*(md*sh)*.06*bell(U.juke/.5)+W.guard*.05,ac?22:14,.55,dt);spr(this,'sway',ac?(ac.sx||0)*ak:0,18,.7,dt);
   const leanA=Math.hypot(this.lx,this.lz);t1.set(this.lz,0,-this.lx);qa.identity();if(leanA>1e-4)qa.setFromAxisAngle(t1.divideScalar(leanA),leanA*.78);
   // pelvis: heading, lean, a little hip turn and drop with every step. Diving tips him forward until he's flat
   const cyc=mv*(go?1:0),hipT=Math.cos(mid)*(.13+run*.2+W.highstep*.1)*cyc;
@@ -156,7 +156,6 @@ class Body{
    else if(H==='hug'){loc(side*.085,c.at.y,c.at.z);if(tg.y<.09)tg.y=.09;t4.copy(f.p[i]);const d=tg.distanceTo(t4);if(d>.55)tg.sub(t4).multiplyScalar(.55/d).add(t4)}
    else if(H==='pocket')loc(side*.05,side===this.side?-.1:.1,.2);
    else if(hold)loc(side*.27,-.1,.2);
-   else if(W.juke>.25&&free&&up>.8&&U.juke>.15&&side===(sh*md>0?-1:1)){tg.set(x+this.lx*.42+sh*.16,.07,z+this.lz*.42+md*.5);want=1} // fingertips brush the ground on the inside of the cut
    else if(W.guard>.2&&free&&up>.8){const u=S(this.time*13);tg.set(side*(.24+.05*u),-.02+.1*u,.16+.17*S(this.time*13+1)).applyQuaternion(pq).add(pel);want=1} // sweeps the hand past his flag
    else if(c.reach&&(c.reachSide||-1)===side){tg.copy(c.reach);want=1}
    else if((ac?ac.grip:po.grip)&&!go&&up>.8){const G=ac?ac.grip:po.grip; // hands that rest on something real: hips, knees, or tucked under the other arm

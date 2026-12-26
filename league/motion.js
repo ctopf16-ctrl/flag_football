@@ -39,7 +39,7 @@ class Body{
  // c: {pose, look:V3|null (metres), aim: chest direction|null, hands:'chest'|'cock'|'throw'|'catch'|'meet'|'hug'|'carry'|'give'|null, ball:V3, prone:0..1, reach:V3, dt}
  // 'meet' puts both hands around c.pt, a point in the world. 'hug' puts them around c.at, a point measured from the chest.
  // A dive sets how far he has tipped over itself (c.pr) and can roll him off his stomach (c.roll).
- step(px,pz,face,c,dt){
+ step(px,pz,face,c,dt){face=FEET.face(face,c);const cut=c.ft?FEET.body(c.ft):null;this.ck=ease(this.ck||0,cut?1:0,cut?40:7,dt); // cut: he's in the middle of a juke
   const f=this.f,x=px/SCALE,z=pz/SCALE;this.time+=dt;
   if(this.fresh||Math.hypot(x-this.x,z-this.z)>2.2){const s=this.seed;if(!this.fresh||1){this.reset(x,z,face);this.seed=s}this.fresh=0}
   if(dt>1e-5){const vx=(x-this.x)/dt,vz=(z-this.z)/dt,ovx=this.vx,ovz=this.vz;this.vx=ease(ovx,cl(vx,-12,12),24,dt);this.vz=ease(ovz,cl(vz,-12,12),24,dt);this.ax=ease(this.ax,(this.vx-ovx)/dt,14,dt);this.az=ease(this.az,(this.vz-ovz)/dt,14,dt)}
@@ -51,13 +51,13 @@ class Body{
   const dh=wrap(face-this.h),oh=this.h;this.h=wrap(this.h+dh*(1-Math.exp(-(c.turn||13)*dt)));this.hw=ease(this.hw,dt>0?wrap(this.h-oh)/dt:0,12,dt);
   const h=this.h,sh=Math.sin(h),ch=Math.cos(h),fwd=(this.vx*sh+this.vz*ch)/(sp||1),lat=(this.vx*ch-this.vz*sh)/(sp||1);
   // lean into speed and cuts
-  let LX=this.ax*.038+this.vx*.046,LZ=this.az*.038+this.vz*.046;const lm=Math.hypot(LX,LZ),mx=.8;if(lm>mx){LX*=mx/lm;LZ*=mx/lm}LX*=up;LZ*=up;spr(this,'lx',LX,15,.75,dt);spr(this,'lz',LZ,15,.75,dt);
+  let LX=this.ax*.038+this.vx*.046,LZ=this.az*.038+this.vz*.046;LZ*=1-.72*this.ck;const lm=Math.hypot(LX,LZ),mx=.8;if(lm>mx){LX*=mx/lm;LZ*=mx/lm}LX*=up;LZ*=up;spr(this,'lx',LX,15,.75,dt);spr(this,'lz',LZ,15,.75,dt);
 
   // ---- feet
   const freq=lerp(1.1,2.45,ss(.4,6.2,sp)),reach=lerp(.34,1.04,ss(.3,5,sp)),duty=cl(reach*freq/Math.max(sp,.3),.25,.66),Tst=duty/freq,Tsw=(1-duty)/freq,go=sp>.42&&up>.5;
   const wid=lerp(po.w,.075,run)*(1+Math.abs(lat)*.35*mv);
   if(go){if(!this.going){this.going=1;const b=this.feet.map(o=>(o.p.x-x)*this.vx+(o.p.z-z)*this.vz);this.ph=b[0]<b[1]?duty*.92:(.5+duty*.92)%1}this.ph=(this.ph+freq*dt)%1}else this.going=0;
-  this.feet.forEach((o,i)=>{const s=o.s,p=(this.ph+(i?.5:0))%1,hx=x-this.lx*.2+ch*s*wid,hz=z-this.lz*.2-sh*s*wid;
+  const cutting=go&&cut&&FEET.run(this,c.ft,x,z,h,ANK,1);if(!cutting)this.feet.forEach((o,i)=>{const s=o.s,p=(this.ph+(i?.5:0))%1,hx=x-this.lx*.2+ch*s*wid,hz=z-this.lz*.2-sh*s*wid;
    if(go){
     if(p<duty){if(!o.plant){o.plant=1;if(Body.onStep&&up>.6)Body.onStep(this,o.p.x*SCALE,o.p.z*SCALE,sp,Math.hypot(this.ax,this.az));o.p.y=ANK;o.yaw=h}const k=p/duty;const off=ss(.5,1,k);o.pitch=ease(o.pitch,off*(.35+.65*run)*Math.max(.35,fwd),30,dt);o.p.y=ANK+Math.sin(Math.max(0,o.pitch))*.115;
      const dx=x-o.p.x,dz=z-o.p.z,d=Math.hypot(dx,dz);if(d>.9){o.p.x+=dx/d*(d-.9);o.p.z+=dz/d*(d-.9)}}
@@ -74,10 +74,10 @@ class Body{
   // ---- body
   const a=2*PI*this.ph,mid=a-PI*duty,br=Math.sin((this.bt=(this.bt||0)+dt*(2+this.gas*5.2))+this.seed)*(1+this.gas*3.4),bn=c.pose==='dready'&&!go?Math.sin(this.time*8+this.seed)*.012:0;
   const hop=c.pose==='party'&&up>.6?Math.max(0,Math.sin(this.time*8.5+this.seed)):0;
-  spr(this,'py',lerp(po.py,.05+run*.05,mv)+(c.low||0)+Math.min(.17,Math.hypot(this.ax,this.az)*.0085),17,.8,dt);
-  const bob=-Math.cos(2*mid)*lerp(.012,.042,run)*mv*(go?1:0),y0=HIP-this.py+bob+bn;
+  spr(this,'py',lerp(po.py,.05+run*.05,mv)+(c.low||0)+(cut?cut.low:0)+Math.min(.17,Math.hypot(this.ax,this.az)*.0085)*(1-.7*this.ck),cut?26:17,.8,dt);
+  const bob=-Math.cos(2*mid)*lerp(.012,.042,run)*mv*(go?1:0),y0=HIP-this.py+bob*(1-this.ck)+bn+(cut?cut.air:0);
   spr(this,'tx',lerp(po.tx,.06+run*.16*Math.max(0,fwd),mv*(c.keep?.25:1))+(c.bend||0),16,.62,dt);
-  let ay=c.aim!=null?cl(wrap(c.aim-h),-1.75,1.5):0;spr(this,'ty',ay+(c.twist||0),c.hands==='throw'?34:17,.62,dt);
+  let ay=c.aim!=null?cl(wrap(c.aim-h),-1.75,1.5):0;spr(this,'ty',ay+(c.twist||0)-(cut?cut.tw*c.ft.d*sh:0),c.hands==='throw'?34:cut?28:17,.62,dt);
   const leanA=Math.hypot(this.lx,this.lz);t1.set(this.lz,0,-this.lx);qa.identity();if(leanA>1e-4)qa.setFromAxisAngle(t1.divideScalar(leanA),leanA*.8);
   // pelvis: heading, lean, a little hip turn and drop with every step. Diving tips him forward until he's flat
   const cyc=mv*(go?1:0),hipT=Math.cos(mid)*(.1+run*.16)*cyc;

@@ -13,7 +13,7 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 function angDeg(u,v){const lu=Math.hypot(...u),lv=Math.hypot(...v);if(!lu||!lv)return 0;return Math.acos(clamp((u[0]*v[0]+u[1]*v[1])/(lu*lv),-1,1))*180/Math.PI}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
-let W=480;const H=270,S=8,FT=24,DT=1/60,GOAL=70,QLEN=180,FW=25,STEER_PX=16;
+let W=480;const H=270,S=8,FT=24,DT=1/60,GOAL=70,QLEN=180,FW=25,STEER_PX=16,PUSH_PX=26;
 const BASECOL={X:'#ff8c1a',Y:'#c46bf2',Z:'#22c3b0',C:'#c9d1d9',Q:'#ff4d4d'};
 const COLORS=Object.assign({},BASECOL);
 let DISP=load('fb_disp',null);
@@ -484,7 +484,7 @@ const SPEEDS=[1,0.75,0.5];
 let DIFFI=load('fb_diff',1);if(!(DIFFI>=0&&DIFFI<3))DIFFI=1;let TUNE=DIFF[DIFFI];let SPI=load('fb_speed',0);if(!(SPI>=0&&SPI<3))SPI=0;
 const G={phase:'title',home:0,away:0,q:1,clock:QLEN,los:5,down:1,line:35,mode:'normal',ot:0,season:null,stats:{att:0,comp:0,pyd:0,ryd:0,td:0,int:0,sack:0},showRoutes:true,tab:'PLAN'};
 let P=null,COVK='man',OFF={},QBP=null,DEFS=[],RUSH=null,T=0,BALL=null,CARRIER=null,CARRY_T=0,cam=0,camT=0,aim=null,aimHold=0,steer=0,
- juke=0,jukeCD=0,jukeDir=1,stutter=0,burst=0,burstCD=0,msg='',msgT=0,shake=0,pending=null,flash=0,FX=[],POPS=[],lastTab='';
+ juke=0,jukeCD=0,jukeDir=1,jukeQ=null,runPush=0,stutter=0,burst=0,burstCD=0,msg='',msgT=0,shake=0,pending=null,flash=0,FX=[],POPS=[],lastTab='';
 function extend(pts,ext,dmax){
  if(pts.length<2)return pts;
  const a=pts[pts.length-2],b=pts[pts.length-1];const d=unit(sub(b,a));let k=ext;
@@ -593,14 +593,14 @@ function lungeStep(d){
  d.t-=DT;d.pos=add(d.pos,mul(d.lv,DT));d.vel=d.lv.slice();
  const tgt=CARRIER?carrierObj():(BALL.st==='qb'?QBP:null);
  if(tgt&&!d.rolled&&dist(d.pos,tgt.pos)<0.8){d.rolled=true;
-  let p=0.9;if(CARRIER){if(juke>0)p=0.28;else if(stutter>0)p=0.4;else if(burst>0)p=0.75;}
+  let p=0.9;if(CARRIER){if(juke>0)p=0.32;else if(stutter>0)p=0.4;else if(burst>0)p=0.75;}
   if(Math.random()<p){pullFlag(d,tgt);return}
   pop(tgt.pos,juke>0?'JUKE!':'MISSED!','#ffd23f');SFX.miss();}
  if(d.t<=0){d.state='down';d.t=d.downT;d.vel=[0,0];dust(d.pos,5)}
 }
 function touchPull(d,tgt){
  if(d.touchCD>0)return;d.touchCD=0.2;
- const p=CARRIER&&juke>0?0.1:0.55;if(Math.random()<p)pullFlag(d,tgt);
+ const p=CARRIER&&juke>0?0.14:0.55;if(Math.random()<p)pullFlag(d,tgt);
 }
 function rushStep(R){
  const sp=Math.min(6.5,R.v0+R.k*T);const h=QBP;const dd=dist(R.pos,h.pos);
@@ -656,17 +656,19 @@ function escStep(r,c){const mine=escs(),used=new Set();let tg=null;
  seek(r,[clamp(tg[0],0.5,FW-0.5),Math.max(r.pos[1]+0.25,tg[1])],7.6,28,0.5);if(r.vel[1]<0)r.vel[1]=0}
 function screenStep(r,d){const c=carrierObj();const u=unit(sub(c.pos,d.pos));seek(r,add(d.pos,mul(u,1.1)),6.4,16,0.3)}
 function stepCarrier(c){
- const top=(c.id==='Q'?6.8:7.5)*(burst>0?1.18:1);
- let lat=steer*6.2;if(juke>0)lat=jukeDir*10;
+ // dragging him somewhere makes him run harder: forward most of all, a little when he's pulled to the side. Dragging back holds him up
+ const top=(c.id==='Q'?6.8:7.5)*(burst>0?1.18:1)*(1+0.07*Math.max(0,runPush)+0.03*Math.abs(steer));
+ let lat=steer*6.2;if(juke>0)lat=jukeDir*7.6;
  let fw=Math.sqrt(Math.max(9,top*top-Math.min(lat*lat,top*top-9)));
+ if(juke>0)fw=Math.max(fw,4.2);else if(runPush<0)fw=Math.max(3,fw*(1+0.4*runPush)); // a juke is a quick step to the side and he keeps coming
  if(stutter>0){fw=1.2;lat*=0.25}else if(brakeArm&&kLeft()){fw=Math.min(fw,2.4)}
- drive(c,[lat,fw],juke>0?70:(stutter>0?45:24));c.face=1;
+ drive(c,[lat,fw],juke>0?62:(stutter>0?45:26));c.face=1;
 }
 function pickCov(){const w=TUNE.cov;if(!w)return pick(COVIDS);let tot=0;COVIDS.forEach(k=>tot+=w[k]||0);let r=Math.random()*tot;for(const k of COVIDS){r-=w[k]||0;if(r<0)return k}return 'c3'}
 const isEsc=(p,id)=>!!(p.esc&&p.esc.includes(id)&&p.pos[id][1]>-1&&Math.abs(p.pos[id][0]-p.pos.C[0])<3);
 function setupPlay(p,keep){
  P=p;G.goalD=GOAL-G.los;if(!keep)COVK=pickCov();T=0;BALL={st:'qb'};CARRIER=null;aim=null;aimHold=0;steer=0;
- juke=0;jukeCD=0;stutter=0;burst=0;burstCD=0;pending=null;FX=[];POPS=[];BUMPS={};handBuf=0;brakeArm=false;
+ juke=0;jukeCD=0;jukeQ=null;runPush=0;stutter=0;burst=0;burstCD=0;pending=null;FX=[];POPS=[];BUMPS={};handBuf=0;brakeArm=false;
  OFF={};IDS.forEach((id,i)=>{OFF[id]=mkActor({id,pos:P.pos[id].slice(),pts:fullPath(P,id,45,G.goalD+10),seg:1,esc:isEsc(P,id),speed:(isEsc(P,id)?4.4:id==='C'?6.6:7)*rand(0.96,1.04),v:0,acc:20,delay:(id==='C'?0.35:rand(0.05,0.15))+((P.paths[id]&&P.paths[id].wait)||0),skin:SKINS[i],face:1});});
  const qpts=(P.qb&&P.qb.length)?P.qb.map(x=>x.slice()):[[P.pos.Q[0],P.pos.Q[1]-1.2]];
  QBP=mkActor({id:'Q',pos:P.pos.Q.slice(),pts:[P.pos.Q.slice()].concat(qpts),seg:1,speed:6,v:0,acc:14,delay:P.qbDelay||0.3,skin:SKINS[4],face:1});
@@ -714,6 +716,7 @@ function tick(){
  kbTick();
  T+=DT;
  if(juke>0)juke-=DT;if(jukeCD>0)jukeCD-=DT;if(stutter>0)stutter-=DT;if(burst>0)burst-=DT;if(burstCD>0)burstCD-=DT;if(aim)aimHold+=DT;
+ if(jukeQ&&jukeCD<=0){const q=jukeQ;jukeQ=null;if(CARRIER&&T<=q.t)q.dir?doJuke(q.dir):doStutter()}
  if(QBP.poseT>0)QBP.poseT-=DT;
  // QB
  if(CARRIER!=='Q'){if(QBP.manual&&BALL.st==='qb')qbManual();else if(!QBP.manual&&(BALL.st==='qb'||CARRIER))stepRoute(QBP);else drive(QBP,[0,0],20)}
@@ -742,9 +745,9 @@ function tick(){
 }
 function gainText(X){const g=Math.round(X-G.los);return (g>=0?'Gain of '+g:'Loss of '+(-g))+' yd.'}
 function startCarry(id,how,catchD){
- CARRIER=id;CARRY_T=T;BALL={st:'held',holder:id,catchD};const r=TUNE.pr;
- DEFS.forEach(d=>{d.pursueAt=T+(d.type==='man'&&d.man===id?0.12:rand(r+0.05,r+0.4));d.angle=rand(0.55,1.0)});
- RUSH.pursueAt=T+0.1;RUSH.speed=6.3;steer=0;juke=0;stutter=0;burst=0;burstCD=0.4;brakeArm=false;handBuf=0;
+ CARRIER=id;CARRY_T=T;BALL={st:'held',holder:id,catchD};const r=TUNE.pr,see=how==='hand'?0.12:0; // a handoff takes them a blink longer to read
+ DEFS.forEach(d=>{d.pursueAt=T+see+(d.type==='man'&&d.man===id?0.12:rand(r+0.05,r+0.4));d.angle=rand(0.55,1.0)});
+ RUSH.pursueAt=T+0.1+see;RUSH.speed=6.3;steer=0;juke=0;jukeQ=null;runPush=0;stutter=0;burst=0;burstCD=0.4;brakeArm=false;handBuf=0;
  if(how==='hand'){SFX.hand();dust(OFF[id].pos,3)}
  if(how==='scramble')QBP.vel=[QBP.vel[0],Math.max(1,QBP.vel[1])];
 }
@@ -1073,7 +1076,7 @@ cv.addEventListener('pointerdown',e=>{setInput(e.pointerType);if(e.pointerType==
  if(G.phase==='pre'){snap();p.fromSnap=true;return}
  // second finger while aiming = bullet pass (Retro Bowl)
  if(G.phase==='live'&&BALL.st==='qb'&&aim&&aim!==p){aim.bullet=!aim.bullet;p.bulletTap=true;beep(aim.bullet?990:500,.05,'square');return}
- if(G.phase==='run'){p.role='steer';p.anchor=y-steer*STEER_PX}
+ if(G.phase==='run'){p.role='steer';p.anchor=y-steer*STEER_PX;p.ax=x}
 });
 cv.addEventListener('pointermove',e=>{
  // right button pressed while the left is held to aim: browsers report that extra button as a pointermove, not a new pointerdown
@@ -1088,13 +1091,18 @@ cv.addEventListener('pointermove',e=>{
   if(!aim){aim=p;p.bullet=nextBullet}
  }
  if(G.phase==='run'){
-  if(!p.role){p.role='steer';p.anchor=y-steer*STEER_PX;p.trail=[[x,y,now]]}
+  if(!p.role){p.role='steer';p.anchor=y-steer*STEER_PX;p.ax=x;p.trail=[[x,y,now]]}
   const t0=p.trail[0],dt=(now-t0[2])/1000;
   if(dt>0.03){const dx=x-t0[0],dy=y-t0[1],vx=dx/dt,vy=dy/dt;
-   if(Math.abs(vy)>500&&Math.abs(dy)>11&&Math.abs(dy)>Math.abs(dx)&&jukeCD<=0){const keep=steer;doJuke(Math.sign(vy));p.anchor=y-keep*STEER_PX;p.trail=[[x,y,now]];return}
-   if(vx<-500&&dx<-13&&Math.abs(dx)>Math.abs(dy)&&jukeCD<=0){doStutter();p.trail=[[x,y,now]];return}
-   if(vx>500&&dx>13&&Math.abs(dx)>Math.abs(dy)&&burstCD<=0){doBurst();p.trail=[[x,y,now]];return}}
-  steer=clamp((y-p.anchor)/STEER_PX,-1,1);
+   // one flick is one move: the finger has to slow down or turn around before it counts again
+   if(p.flick&&(Math.hypot(vx,vy)<200||vx*p.flick[0]+vy*p.flick[1]<0))p.flick=null;
+   if(!p.flick){
+    if(Math.abs(vy)>420&&Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){const keep=steer;p.flick=[0,vy];wantMove(Math.sign(vy));p.anchor=y-keep*STEER_PX;p.trail=[[x,y,now]];return}
+    if(vx<-450&&dx<-12&&Math.abs(dx)>Math.abs(dy)){p.flick=[vx,0];wantMove(0);p.ax=x;p.trail=[[x,y,now]];return}
+    if(vx>450&&dx>12&&Math.abs(dx)>Math.abs(dy)&&burstCD<=0){p.flick=[vx,0];doBurst();p.trail=[[x,y,now]];return}}}
+  // the point he's dragged from trails along behind the finger, so turning back takes effect right away
+  p.anchor=clamp(p.anchor,y-STEER_PX*1.5,y+STEER_PX*1.5);p.ax=clamp(p.ax,x-PUSH_PX*1.5,x+PUSH_PX*1.5);
+  steer=clamp((y-p.anchor)/STEER_PX,-1,1);runPush=clamp((x-p.ax)/PUSH_PX,-1,1);if(Math.abs(runPush)<0.25)runPush=0;
  }
 });
 function up(e){const p=PTRS.get(e.pointerId);if(!p)return;PTRS.delete(e.pointerId);
@@ -1104,20 +1112,20 @@ function up(e){const p=PTRS.get(e.pointerId);if(!p)return;PTRS.delete(e.pointerI
   if(aim===p){const pull=Math.hypot(p.sx-p.cx,p.sy-p.cy);const to=aimTarget(p);const b=!!p.bullet;aim=null;aimHold=0;if(pull>14){if(to[1]<QBP.pos[1]-1){tryScramble(null);return}throwBall(to,b)}return}
   if(quick&&!p.fromSnap)tryHandoff(p.sx,p.sy);
  }else if(G.phase==='run'&&p.role==='steer'){
-  if(quick&&jukeCD<=0)doJuke(awayDir());
-  steer=0;
+  if(quick)wantMove(awayDir());
+  steer=0;runPush=0;
  }
  if(aim===p){aim=null;aimHold=0}
 }
 cv.addEventListener('pointerup',up);
-cv.addEventListener('pointercancel',e=>{const p=PTRS.get(e.pointerId);PTRS.delete(e.pointerId);if(aim===p){aim=null;aimHold=0}if(p&&p.role)steer=0});
+cv.addEventListener('pointercancel',e=>{const p=PTRS.get(e.pointerId);PTRS.delete(e.pointerId);if(aim===p){aim=null;aimHold=0}if(p&&p.role)steer=runPush=0});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 let nextBullet=false;
 function toggleBullet(){
  if(!(G.phase==='pre'||(G.phase==='live'&&BALL.st==='qb')))return false;
  nextBullet=!(aim?aim.bullet:nextBullet);if(aim)aim.bullet=nextBullet;
  beep(nextBullet?990:500,.05,'square');if(!aim)showMsg(nextBullet?'BULLET PASS':'REGULAR PASS');return true}
-const KEYS={},STEER_KEYS=['ArrowUp','ArrowDown','KeyW','KeyS'],MOVE_KEYS=STEER_KEYS.concat(['ArrowLeft','ArrowRight','KeyA','KeyD']);let kbSteerOn=false,handBuf=0,brakeArm=false;
+const KEYS={},STEER_KEYS=['ArrowUp','ArrowDown','KeyW','KeyS'],MOVE_KEYS=STEER_KEYS.concat(['ArrowLeft','ArrowRight','KeyA','KeyD']);let kbSteerOn=false,kbPush=false,handBuf=0,brakeArm=false;
 const LETTER_KEYS={KeyX:'X',KeyY:'Y',KeyZ:'Z',KeyC:'C'};
 const kUp=()=>KEYS.ArrowUp||KEYS.KeyW,kDown=()=>KEYS.ArrowDown||KEYS.KeyS,kLeft=()=>KEYS.ArrowLeft||KEYS.KeyA,kRight=()=>KEYS.ArrowRight||KEYS.KeyD;
 const keyDir=()=>(kDown()?1:0)-(kUp()?1:0); // +1 = down the screen
@@ -1145,8 +1153,8 @@ window.addEventListener('keydown',e=>{
   else if(k===' '||c==='KeyB'){if(!e.repeat)toggleBullet();used=true}}
  else if(G.phase==='run'){
   if(STEER_KEYS.includes(c))used=true;
-  else if((k===' '||c==='KeyJ')){if(!e.repeat&&jukeCD<=0)doJuke(keyDir()||awayDir());used=true}
-  else if(c==='ArrowLeft'||c==='KeyA'){if(!e.repeat){brakeArm=true;if(jukeCD<=0)doStutter()}used=true}
+  else if((k===' '||c==='KeyJ')){if(!e.repeat)wantMove(keyDir()||awayDir());used=true}
+  else if(c==='ArrowLeft'||c==='KeyA'){if(!e.repeat){brakeArm=true;wantMove(0)}used=true}
   else if(c==='ArrowRight'||c==='KeyD'){if(!e.repeat&&burstCD<=0)doBurst();used=true}}
  else if((G.phase==='live'||G.phase==='air')&&(MOVE_KEYS.includes(c)||k===' '))used=true; // ball in the air: keep the page from scrolling
  if(used){e.preventDefault();setInput('mouse');const a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur()}
@@ -1157,9 +1165,9 @@ function kbTick(){
  if(G.phase==='live'&&BALL.st==='qb'){
   if(!QBP.manual&&MOVE_KEYS.some(k=>KEYS[k]))QBP.manual=true; // a key held through the snap takes over right away
   if(handBuf){const b=handTarget();if(b){handBuf=0;giveTo(b)}else if(T>=handBuf){handBuf=0;showMsg(handWhy())}}}
- if(G.phase!=='run'){kbSteerOn=false;return}
+ if(G.phase!=='run'){kbSteerOn=kbPush=false;return}
  // keyboard steering eases in and out so it feels like the drag
- const t=keyDir();
+ const t=keyDir();if(kRight()){runPush=1;kbPush=true}else if(kbPush){runPush=0;kbPush=false}
  if(t){steer+=(t-steer)*0.2;kbSteerOn=true}
  else if(kbSteerOn){steer*=0.6;if(Math.abs(steer)<0.05){steer=0;kbSteerOn=false}}
 }
@@ -1198,14 +1206,15 @@ function keyThrow(id){
  const a=Math.random()*Math.PI*2,m=err*Math.sqrt(Math.random());to=[clamp(to[0]+Math.cos(a)*m,0.2,FW-0.2),Math.min(G.goalD+9.5,to[1]+Math.sin(a)*m)];
  aim=null;aimHold=0;handBuf=0;throwBall(to,b,id);
 }
-function doJuke(dir){juke=0.28;jukeCD=0.55;jukeDir=dir||1;SFX.squeak();if(CARRIER)dust(carrierObj().pos,3)}
-function doStutter(){stutter=0.32;jukeCD=0.6;SFX.stutter();if(CARRIER)dust(carrierObj().pos,2)}
-function doBurst(){burst=0.45;burstCD=2.5;SFX.burst();if(CARRIER){dust(carrierObj().pos,4);pop(carrierObj().pos,'BURST','#9fe0ff')}}
+function wantMove(dir){if(jukeCD<=0)dir?doJuke(dir):doStutter();else if(!jukeQ||jukeQ.dir!==dir)jukeQ={dir,t:T+0.22}}
+function doJuke(dir){juke=0.19;jukeCD=0.27;stutter=0;jukeDir=dir||1;SFX.squeak();if(CARRIER)dust(carrierObj().pos,3)}
+function doStutter(){stutter=0.24;jukeCD=0.3;juke=0;SFX.stutter();if(CARRIER)dust(carrierObj().pos,2)}
+function doBurst(){burst=0.42;burstCD=1.5;stutter=0;SFX.burst();if(CARRIER){dust(carrierObj().pos,4);pop(carrierObj().pos,'BURST','#9fe0ff')}}
 function awayDir(){const c=carrierObj();let best=null,bd=1e9;DEFS.concat(RUSH.active?[RUSH]:[]).forEach(d=>{const dd=dist(d.pos,c.pos);if(dd<bd){bd=dd;best=d}});return best&&Math.abs(best.pos[0]-c.pos[0])>0.2?Math.sign(c.pos[0]-best.pos[0]):(Math.random()<.5?-1:1)}
 function tryScramble(p){
  if(!G.rushOn){showMsg('NO RUSH – QB CAN’T RUN');if(p)p.bulletTap=true;return}
  startCarry('Q','scramble');G.phase='run';showMsg('QB SCRAMBLE!');
- if(p){p.role='steer';p.anchor=p.cy;p.trail=[[p.cx,p.cy,performance.now()]]}
+ if(p){p.role='steer';p.anchor=p.cy;p.ax=p.cx;p.trail=[[p.cx,p.cy,performance.now()]]}
 }
 function tryHandoff(sx,sy){
  const w=toWorld(sx,sy);

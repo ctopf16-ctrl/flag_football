@@ -18,6 +18,20 @@ Play any of the four night versions from behind the quarterback. Pick **QB VIEW*
 - **Controls turn with the camera.** Drag left or right to steer, flick left or right to juke, flick up to burst, push up to run with the QB. On a keyboard, ← and → steer and ↑ bursts.
 - **Hold the phone either way.** The QB view also plays upright, one-handed if you like: the camera stands farther back and higher, and the plays stack in three rows. Turn the phone whenever you want, even in the middle of a play. The field view still needs the phone on its side.
 
+## Playing defense
+
+In the four night versions you play both ways. When the other team has the ball, you're one of the defenders: the one with the arrow over their head. The rest of your team plays its usual coverage. In Season mode, and in the classic and 3D versions, the other team's drives are still played out for you.
+
+| | Phone | Keyboard |
+|---|---|---|
+| Move | Drag. Let go and your player stops and stands still | Arrow keys |
+| Dive for the flag, or at the ball | Tap | Space |
+| Burst | Quick flick | Shift |
+| Switch to another defender | **Switch** button | E or Tab |
+| Pick a defender before the snap | Tap them | E or Tab |
+
+Run into the ball carrier to pull the flag. Get to a pass first and you can knock it down or pick it off. Pick the rusher before the snap to go after the quarterback yourself. Would you rather only play offense? Set **Defense** to **Skip it** in the menu.
+
 ## Low Tide
 
 Tap **LOW TIDE** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/lowtide/. It's flag football on the beach under a full moon: barefoot players, sand that kicks up and keeps footprints, bonfires along the sideline, and a pier with a ferris wheel past the far end zone. Same plays, rules, controls and difficulty levels as the others.
@@ -42,7 +56,7 @@ Tap **CITY CLUB** on the title screen, or go straight to https://ctopf16-ctrl.gi
 
 This version used to be called Blacktop. Old links still work.
 
-Flag Bowl '94 and City Club have the same plays, rules, controls and difficulty levels as League Night, and your saved plays and route tweaks show up in them too. The new moves change how a juke looks, not what it does. Season mode, study mode and the play maker are only in the classic and 3D versions.
+Flag Bowl '94 and City Club have the same plays, rules, controls and difficulty levels as League Night, and your saved plays and route tweaks show up in them too. The moves change how a juke looks, not what it does: League Night stabs a foot in the ground and goes the other way, Flag Bowl '94 chops its feet, City Club crosses over, and Low Tide hops out of the sand. Season mode, study mode and the play maker are only in the classic and 3D versions.
 
 ## League Night
 
@@ -83,7 +97,8 @@ Open the link and turn your phone sideways. For the best experience, add it to y
 | Hand off | Tap the runner |
 | QB run | Push forward, or aim backward |
 | Steer | Hold and drag |
-| Juke | Flick up or down |
+| Run faster | Hold and drag the way you're running. Drag back to slow down |
+| Juke | Flick up or down. Jukes are short, so you can string a few together |
 | Stutter / burst | Flick back / flick forward |
 
 ## On a computer
@@ -98,7 +113,7 @@ You can play with just the keyboard, just the mouse, or both. W/A/S/D work the s
 | Throw | **1–4** throws to that read, or **X / Y / Z / C** throws to that player. The QB leads the receiver, and throws are less accurate on the move or under pressure | Click, drag back to aim, release |
 | Bullet / regular pass | **B** (or Space after the snap) | Right-click to switch, any time the QB has the ball (before the snap, before aiming, or mid-aim). Each play starts as regular. |
 | QB run | Arrow keys | Drag forward, or aim backward |
-| Steer the runner | ↑ / ↓ | Hold and drag |
+| Steer the runner | ↑ / ↓ | Hold and drag. Drag ahead to run faster |
 | Juke | Space (or J) | Flick up or down |
 | Slow down / stutter | ← (hold to keep slowing) | Flick back |
 | Burst | → | Flick forward |

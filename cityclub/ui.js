@@ -20,22 +20,22 @@ let sayT=0,sayS='';const say=(s,t)=>{sayS=s;sayT=t};
 // ---- score, down, first-time tips
 const LAST={};const put=(q,h)=>{if(LAST[q]===h)return;LAST[q]=h;$(q).innerHTML=h};
 const KNOW=load('fb_cityclub_tips',load('fb_blacktop_tips',{})),learn=k=>{if((KNOW[k]||0)<2){KNOW[k]=(KNOW[k]||0)+1;save('fb_cityclub_tips',KNOW)}},need=k=>(KNOW[k]||0)<2;
-function tip(){const ph=G.phase,M=INPUT==='mouse';if(ph==='pre'&&need('hike'))return M?'Space to hike':'Tap to hike';
+function tip(){const ph=G.phase,M=INPUT==='mouse';if(DEF.on)return DEF.tip(M,need('def'));if(ph==='pre'&&need('hike'))return M?'Space to hike':'Tap to hike';
  if(ph==='live'&&BALL.st==='qb'&&!aim){if(P.runners.length&&P.cat==='RUN')return need('hand')?M?'H to hand off':'Tap the runner to hand off':'';return need('throw')?M?'Press X, Y, Z or C to throw':'Pull back, let go to throw':''}
- if(ph==='run'&&need('run'))return M?'↑ ↓ to steer, Space to juke':'Drag to steer, flick to juke';return''}
+ if(ph==='run'&&need('run'))return M?'↑ ↓ to steer, Space to juke':'Drag to steer or speed up, flick to juke';return''}
 let was='',sh=0,sa=0,autoT=0,bigT=0;
 window.UI={hud(dt){const ph=G.phase,play=['pre','live','air','run','dead'].includes(ph);on('#hud',play||ph==='call'||ph==='final');
-  if(ph!==was){if(ph==='live')learn('hike');if(was==='live'&&ph==='air')learn('throw');if(was==='live'&&ph==='run'&&BALL.catchD===undefined&&CARRIER!=='Q')learn('hand');if(was==='run')learn('run');if(ph==='dead')result();if(ph==='pre'||ph==='title')hush();was=ph}
+  if(ph!==was){if(DEF.on){if(ph==='dead'){learn('def');result()}else if(ph==='pre')hush();was=ph}else{if(ph==='live')learn('hike');if(was==='live'&&ph==='air')learn('throw');if(was==='live'&&ph==='run'&&BALL.catchD===undefined&&CARRIER!=='Q')learn('hand');if(was==='run')learn('run');if(ph==='dead')result();if(ph==='pre'||ph==='title')hush();was=ph}}
   if(play||ph==='call'||ph==='final'){put('#score',ph==='final'?'':`<b id="sH"><i>${G.home}</i></b><b id="sA"><i>${G.away}</i></b><span><i>${G.ot?'OT':'Q'+Math.min(4,G.q)+'&ensp;'+fmt(G.clock)}</i></span>`);if(G.home>sh&&$('#sH'))$('#sH').classList.add('up');if(G.away>sa&&$('#sA'))$('#sA').classList.add('up');sh=G.home;sa=G.away;
    const dn=ph==='final'||ph==='dead'?'':G.mode==='pat'?'For '+G.patPts:['1st','2nd','3rd','4th'][G.down-1]+' & '+(G.line===70?'Goal':Math.max(1,Math.ceil(35-G.los)));put('#down',dn&&`<i>${dn}</i>`)}
   sayT-=dt;const t=sayT>0?sayS:window.QBV?QBV.tx(tip()):tip();if(t)put('#tip',t);on('#tip',t);
-  $('#bul').hidden=!(ph==='live'&&BALL.st==='qb'&&INPUT==='touch'&&P.prog.length);on('#bul',aim?aim.bullet:nextBullet);
+  DEF.hud();$('#bul').hidden=!(!DEF.on&&ph==='live'&&BALL.st==='qb'&&INPUT==='touch'&&P.prog.length);on('#bul',aim?aim.bullet:nextBullet);
   if(bigT>0&&(bigT-=dt)<=0)hush();if(autoT>0&&(autoT-=dt)<=0)next()},paused:false};
 $('#bul').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();unlockAudio();toggleBullet()});
 
 // ---- results: a word or a number, then straight on to the next play
 const big=(h,c,t)=>{const e=$('#big');e.className='on '+(/\d/.test(h.replace(/<small>.*?<\/small>/,''))?'num ':'')+(c||'');e.innerHTML=`<div>${h}</div>`;bigT=t||0},hush=()=>{on('#big',0);bigT=0};
-function result(){const p=pending,pat=G.mode==='pat';if(flash>0)return big(pat?'Good':'Touchdown','w flag');if(!p)return;if(pat)return big('No good','w');
+function result(){if(DEF.on)return DEF.result(big);const p=pending,pat=G.mode==='pat';if(flash>0)return big(pat?'Good':'Touchdown','w flag');if(!p)return;if(pat)return big('No good','w');
  if(p.type==='gain'){const g=Math.round(p.X-G.los),fd=G.line===35&&p.X>=35;return big((fd?'<small>1st down</small>':'')+(g>0?'+'+g:g<0?'−'+-g:'No gain'),fd?'flag':g===0?'w':g<0?'bad':'')}
  big({inc:'Incomplete',int:'Intercepted',safety:'Safety'}[p.type]||'Sacked','w bad')}
 let last=null;const next=()=>{autoT=0;const b=$('#bBtns').lastElementChild;if(b)b.click()};
@@ -44,6 +44,7 @@ window.banner=(t,s,btns)=>{if(G.phase!=='dead'&&G.phase!=='final')return;
  const B=$('#banner'),box=$('#bBtns');box.innerHTML='';let wait=0,labels=btns.map(b=>b[0]);
  if(G.phase==='final'){const w=G.home>G.away;big(`<small>${w?'You win':G.home<G.away?'You lose':'Tie game'}</small>${G.home}–${G.away}`,w?'flag':'');labels=['Play again']}
  else if(/^TOUCHDOWN/.test(t)&&btns.length===2)labels=['+1','+2'];
+ else if(DEF.banner(t,s)){const d=DEF.banner(t,s);big(d[0],d[1]);wait=d[2]}
  else if(/ BALL$/.test(t)){const m=s.match(/\+(\d)/);big(`<small>Away ball</small>${m?'+'+m[1]:/INTERCEPTED/.test(s)?'Picked off':'Stopped'}`,m?'':'w');wait=1.15}
  else if(/^HALF/.test(t)){big('Halftime','w');wait=1}
  else wait=/^DIVING/.test(t)?1:/^INCOMPLETE/.test(t)?.6:.35; // long enough to see him come up with it, or see the ball hit the ground
@@ -103,10 +104,10 @@ $('#start').onclick=()=>{unlockAudio();mobileFS();on('#title',0);sh=sa=0;newGame
 const seg=(k,opts,cur)=>`<div class="seg">${opts.map((o,i)=>`<button data-k="${k}" data-i="${i}" class="${i===cur?'on':''}"><span>${o}</span></button>`).join('')}</div>`;
 function sheet(open){UI.paused=open;on('#sheet',open);if(!open)return;PTRS.clear();aim=null;aimHold=0;steer=0; // letting go behind the menu must not throw
  const M=INPUT==='mouse',game=G.phase!=='title';
- const keys=M?[['Hike','Space'],['Throw','X Y Z C, or drag'],['Bullet','B'],['Hand off','H'],['Move, steer','Arrows'],['Juke','Space'],['Burst','→'],['Fullscreen','F'],['Camera','V']]:[['Hike','Tap'],['Throw','Pull back, let go'],['Bullet','Bolt button'],['Hand off','Tap the runner'],['QB run','Push forward'],['Steer','Drag'],['Juke','Flick up or down'],['Burst','Flick forward']];
- $('#sheet').innerHTML=`<div class="sh"><h2>${game?'Time out':'Settings'}</h2><div class="row">Level${seg('d',LV,DIFFI)}</div><div class="row">Speed${seg('s',['Full','¾','½'],SPI)}</div><div class="row">Sound${seg('n',['All','Effects','Off'],SND.m&&SND.s?0:SND.s?1:2)}</div><div class="keys">${keys.map(([a,b])=>`<div>${a}<span>${window.QBV?QBV.tx(b):b}</span></div>`).join('')}</div><div class="act">${game?'<button class="go alt" data-k="q"><span>Quit</span></button>':''}<button class="go" data-k="x"><span>${game?'Resume':'Done'}</span></button></div></div>`}
+ const keys=DEF.on?DEF.keys(M):M?[['Hike','Space'],['Throw','X Y Z C, or drag'],['Bullet','B'],['Hand off','H'],['Move, steer','Arrows'],['Juke','Space'],['Burst','→'],['Fullscreen','F'],['Camera','V']]:[['Hike','Tap'],['Throw','Pull back, let go'],['Bullet','Bolt button'],['Hand off','Tap the runner'],['QB run','Push forward'],['Steer','Drag'],['Juke','Flick up or down'],['Burst','Flick forward']];
+ $('#sheet').innerHTML=`<div class="sh"><h2>${game?'Time out':'Settings'}</h2><div class="row">Level${seg('d',LV,DIFFI)}</div><div class="row">Speed${seg('s',['Full','¾','½'],SPI)}</div><div class="row">Defense${seg('p',['Play it','Skip it'],DEF.play?0:1)}</div><div class="row">Sound${seg('n',['All','Effects','Off'],SND.m&&SND.s?0:SND.s?1:2)}</div><div class="keys">${keys.map(([a,b])=>`<div>${a}<span>${window.QBV?QBV.tx(b):b}</span></div>`).join('')}</div><div class="act">${game?'<button class="go alt" data-k="q"><span>Quit</span></button>':''}<button class="go" data-k="x"><span>${game?'Resume':'Done'}</span></button></div></div>`}
 $('#gear').onclick=()=>{unlockAudio();sheet(true)};
 $('#sheet').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(e.target.id==='sheet')return sheet(false);if(!b)return;const k=b.dataset.k,i=+b.dataset.i;
  if(k==='x')return sheet(false);if(k==='q'){sheet(false);return UI.showTitle()}
- if(k==='d')setLv(i);else if(k==='s')setSpeed(i);else setSnd(i===0?1:0,i<2?1:0);beep(600,.04);sheet(true)});
+ if(k==='d')setLv(i);else if(k==='s')setSpeed(i);else if(k==='p')DEF.play=!i;else setSnd(i===0?1:0,i<2?1:0);beep(600,.04);sheet(true)});
 })();
