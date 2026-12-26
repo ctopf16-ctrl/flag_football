@@ -38,6 +38,7 @@ html.desktop .go:hover{--bg:#ffdc50}html.desktop .go.alt:hover,html.desktop .ib:
 #down{position:absolute;left:50%;top:var(--t);transform:translateX(-50%);height:calc(var(--p)*16);display:flex;align-items:center;padding:0 calc(var(--p)*7);font:calc(var(--p)*6)/1 var(--px);white-space:nowrap}#down:empty{display:none}
 #down.last{--bg:var(--away);--bl:#ff8f7a;--bd:var(--away2)}
 #gear{position:absolute;right:var(--r);top:var(--t)}
+#view{position:absolute;right:calc(var(--r) + var(--p)*27);top:var(--t);pointer-events:auto}
 #tip{position:absolute;left:50%;bottom:var(--b);transform:translateX(-50%);padding:calc(var(--p)*4) calc(var(--p)*7) calc(var(--p)*5);white-space:nowrap;visibility:hidden;--bg:#0a0d2c}#tip.on{visibility:visible}
 #bul{position:absolute;left:var(--l);bottom:var(--b);width:calc(var(--p)*28);height:calc(var(--p)*28);pointer-events:auto}#bul .ic{width:calc(var(--p)*16.5);height:calc(var(--p)*16.5)}
 #preBar.on{position:absolute;right:var(--r);bottom:var(--b);display:flex;gap:calc(var(--p)*5)}
@@ -85,7 +86,7 @@ html.desktop .go:hover{--bg:#ffdc50}html.desktop .go.alt:hover,html.desktop .ib:
 #title #start{display:block;margin-top:calc(var(--p)*9);--bg:none;box-shadow:none;background:none;color:var(--gold);padding:calc(var(--p)*7) calc(var(--p)*12) calc(var(--p)*7) 0;font-size:calc(var(--p)*10);text-shadow:var(--p) var(--p) 0 #a03000}
 #start>i{display:inline-block;border:solid transparent;border-width:calc(var(--p)*4) 0 calc(var(--p)*4) calc(var(--p)*6);border-left-color:var(--paper);margin-right:calc(var(--p)*5)}
 #start>b{font-weight:400;animation:blink 1s steps(1) infinite}@keyframes blink{62%{opacity:0}}#start:active>b,html.desktop #start:hover>b{animation:none;color:#fff}
-#lvl{margin-top:calc(var(--p)*19)}
+#lvl{margin-top:calc(var(--p)*15)}
 #title a{position:absolute;right:var(--r);bottom:var(--b);text-decoration:none;padding:calc(var(--p)*5) calc(var(--p)*7);background:var(--ink);color:var(--dim)}html.desktop #title a:hover{color:#fff}
 
 .seg{display:flex;gap:calc(var(--p)*3)}.seg button{padding:calc(var(--p)*5) calc(var(--p)*8) calc(var(--p)*6);line-height:1;color:var(--dim);--bg:var(--navy2);--bl:#2a3590}.seg button.on{--bg:var(--home);--bl:#8cb0ff;--bd:var(--home2);color:#fff}
@@ -100,3 +101,8 @@ html.desktop .go:hover{--bg:#ffdc50}html.desktop .go.alt:hover,html.desktop .ib:
 @media (orientation:portrait){html.touch #rotate{display:grid}}
 #loader{position:fixed;inset:0;background:var(--ink);z-index:15;transition:opacity .3s steps(4);display:grid;place-items:center;align-content:center;gap:1.2rem;text-align:center;padding:2rem}#loader.off{opacity:0;pointer-events:none}#loader a{color:var(--gold)}
 @media (prefers-reduced-motion:reduce){#big span,#big.td span,#big.td>div,#score b.up,.logo>*,#start>b,.play.sel{animation:none}}
+
+/* which camera: the field from above, or from behind the quarterback */
+#qbSeg{display:flex;gap:calc(var(--p)*3);margin-top:calc(var(--p)*7)}
+#qbSeg button{padding:calc(var(--p)*4) calc(var(--p)*7) calc(var(--p)*5);line-height:1;color:var(--dim);background:var(--navy2);box-shadow:var(--edge),inset var(--p) var(--p) 0 #2a3590,inset calc(var(--p)*-1) calc(var(--p)*-1) 0 var(--ink)}
+#qbSeg button.on{background:var(--paper);color:var(--ink);box-shadow:var(--edge),inset var(--p) var(--p) 0 #fff,inset calc(var(--p)*-1) calc(var(--p)*-1) 0 #c8a870}

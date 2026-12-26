@@ -178,7 +178,7 @@ function title(dt){ // one runner comes at the camera and leaves three of them b
 const CREWL=[['s0',-4.2,-.2,'fold'],['s1',-2.6,.25,'idle0'],['s3',-.9,-.15,'idle2'],['s2',.8,.1,'idle1'],['b0',4.3,.1,'hips'],['s4',5.7,-.2,'idle0'],['b1',7.1,.2,'fold']];
 function sideline(dt){ // the ref follows the ball. The crew along the fence follows everything
  const ph=G.phase,L=G.los,bx=['live','air','run','dead'].includes(ph)?ballPos.x:L+1.5,A=slot('ref');if(Math.abs(A.x-bx)>26){A.x=bx;A.z=-13.7}if(A.z<-15||A.z>-13)A.z=-13.7;walk(A,clamp(bx,-9,79),-13.7,dt,6.4);const st=A.sp>1.2;put(A,st?Math.atan2(A.vx,A.vz):Math.atan2(ballPos.x-A.x,ballPos.z-A.z),{pose:tdOn&&time-deadAt>.15?'td':ph==='pre'||ph==='live'?'ref':'stand',look:M(ballPos.x,1,ballPos.z,V)},dt,1);
- if(q>1||C.z-C.h*.8>-12.4)return;const c=L<35?18:52,ho=time-hypeT;CREWL.forEach(([k,dx,dz,pose],i)=>{if(!CAST[k])return;const S=slot(k);S.x=c+dx;S.z=-14.9+dz;S.vx=S.vz=S.sp=0;S.o=null;const up=ph==='dead'?(k[0]==='s'?tdOn:/int|sack|safety/.test(how)):ho>.06*i&&ho<1.1+.12*i&&k[0]==='s';if(up!==S.up){S.up=up;S.upT=time}
+ if(q>1||!QBV.on&&C.z-C.h*.8>-12.4)return;const c=L<35?18:52,ho=time-hypeT;CREWL.forEach(([k,dx,dz,pose],i)=>{if(!CAST[k])return;const S=slot(k);S.x=c+dx;S.z=-14.9+dz;S.vx=S.vz=S.sp=0;S.o=null;const up=ph==='dead'?(k[0]==='s'?tdOn:/int|sack|safety/.test(how)):ho>.06*i&&ho<1.1+.12*i&&k[0]==='s';if(up!==S.up){S.up=up;S.upT=time}
   put(S,Math.atan2(ballPos.x-S.x,ballPos.z-S.z),{pose:up?'cele'+(1+i%4):pose,ct:time-(S.upT||0)+i*.13,look:M(ballPos.x,1,ballPos.z,V)},dt,1)})}
 
 // ----- moves. The rules only know a juke, a stutter and a burst; how each one looks is picked here, by who is in the way
@@ -200,7 +200,7 @@ const CELE0=.3,SPIKE=.45; // he celebrates this long after the whistle, and the 
 const V=new V3();
 function players(al,dt){
  const ph=G.phase,L=G.los,eng=P&&QBP&&['pre','live','air','run','dead'].includes(ph);used=0;nsh=0;frame++;FIGURE.begin();act.forEach(A=>A.on=0);let nr=0;
- const ring=(A,c,s,pulse)=>{if(nr>=16)return;const q=s*(pulse?1+Math.sin(time*10)*.09:1);m4.makeScale(q,1,q);m4.setPosition(A.x,.035,A.z);ringM.setMatrixAt(nr,m4);ringM.setColorAt(nr,tc.set(c));nr++};
+ const ring=(A,c,s,pulse)=>{if(nr>=16)return;const q=s*(pulse?1+Math.sin(time*10)*.09:1)*QBV.ring(A,cam);m4.makeScale(q,1,q);m4.setPosition(A.x,.035,A.z);ringM.setMatrixAt(nr,m4);ringM.setColorAt(nr,tc.set(c));nr++};
  watchBall(dt);if(ph==='title')title(dt);
  else if(!eng){ // between plays: they jog back and catch their breath
   const hx=clamp(L-6,-7,66),w=G.home-G.away;['Q','X','Y','Z','C'].forEach((k,i)=>{const A=slot(k),a=i/5*2*PI+.5;A.dead=0;if(Math.hypot(A.x-hx,A.z)>22){A.x=hx-4;A.z=Math.sin(a)*3}const won=ph==='final'&&w>0,rr=won?2.7:1.5;walk(A,hx+Math.cos(a)*rr,Math.sin(a)*rr,dt,5.6);const inn=won?.3:Math.atan2(hx-A.x,-A.z);put(A,A.sp>1?Math.atan2(A.vx,A.vz):inn,{pose:ph==='final'?w>0?'cele'+(k==='Q'?1:1+i%4):w<0?'sad':'hips':A.sp>.7?'stand':k==='Q'?'idle1':idle(A,i,.6)||'huddle',ct:time+i*.4,look:k==='Q'||ph==='final'?null:M(slot('Q').x,1.6,slot('Q').z)},dt)});
@@ -294,7 +294,7 @@ function aiming(){const on=!!(aim&&G.phase==='live'&&BALL.st==='qb');dotM.visibl
 const proj=(x,y,z)=>{tv.set(x,y,z).project(cam);return[(tv.x+1)/2*W2,(1-tv.y)/2*H2]};let tagA=0;
 function overlay(dt){lx.setTransform(DPR,0,0,DPR,0,0);lx.clearRect(0,0,W2,H2);const ph=G.phase,on=P&&QBP&&(ph==='pre'||ph==='live'&&BALL.st==='qb');tagA=damp(tagA,on?1:0,on?9:14,dt);if(!P||!QBP||tagA<.02||!['pre','live','air','run'].includes(ph))return;
  // a small square with his letter over each receiver
- const r=clamp(H2/37,10.5,18);IDS.forEach(id=>{const A=slot(id),[x0,y0]=proj(A.x-1.05,1.7,A.z),x=clamp(x0-r*.7,r*1.3,W2-r*1.3),y=clamp(y0,r*1.3,H2-r*1.3),k=.7+.3*tagA;lx.save();lx.globalAlpha=tagA;lx.translate(x,y);lx.scale(k,k);const box=(e,c)=>{lx.fillStyle=c;lx.beginPath();lx[lx.roundRect?'roundRect':'rect'](-r*.86-e,-r-e,r*1.72+e*2,r*2+e*2,r*.3+e);lx.fill()};
+ const r=clamp(H2/37,10.5,18);IDS.forEach(id=>{const A=slot(id);let x,y,k=.7+.3*tagA;if(QBV.on){const t=QBV.tag(proj,A,cam,W2,H2,r);x=t[0];y=t[1];k*=t[2]/r}else{const[x0,y0]=proj(A.x-1.05,1.7,A.z);x=clamp(x0-r*.7,r*1.3,W2-r*1.3);y=clamp(y0,r*1.3,H2-r*1.3)}lx.save();lx.globalAlpha=tagA;lx.translate(x,y);lx.scale(k,k);const box=(e,c)=>{lx.fillStyle=c;lx.beginPath();lx[lx.roundRect?'roundRect':'rect'](-r*.86-e,-r-e,r*1.72+e*2,r*2+e*2,r*.3+e);lx.fill()};
   box(r*.16,'rgba(8,10,13,.85)');box(0,COLORS[id]);lx.fillStyle='#0a0c10';lx.font=`900 ${r*1.75}px "Big Shoulders Display","Barlow Condensed",sans-serif`;lx.textAlign='center';lx.textBaseline='middle';lx.fillText(DL(id),0,r*.1);lx.restore()});lx.globalAlpha=1}
 
 // ===== frame =====
@@ -321,6 +321,6 @@ window.SCENE={
   if(hitT>0)hitT-=rdt;const slow=ph==='dead'&&hitT>0?.3:1,dt=Math.min(.05,(['live','air','run','dead'].includes(ph)?gdt:rdt)*slow);time+=dt;thrT+=dt;
   if(P!==routeP)buildRoutes();const pre=ph==='pre';routeG.visible=pre||ph==='live'&&time-snapAt<.35;routeG.position.x=G.los;RT.forEach(m=>{m.material.uniforms.r.value=(time-routeAt)*34;m.material.uniforms.o.value=pre?.95:clamp(1-(time-snapAt)/.35,0,1)});
   const play=['pre','live','air','run','dead'].includes(ph);losM.visible=play;ltgM.visible=(play||ph==='call')&&G.line===35&&G.mode!=='pat'&&!G.practice;losM.position.x=G.los;ltgM.position.x=35;
-  players(al,dt);ball(al,dt);aiming();particles(dt);moveCam(rdt);WORLD.update(rdt,time,{phase:ph,ballPos,td:tdOn,cam});POST.render(ren,scn,cam,rdt,time);overlay(rdt);perf(rdt)}};
+  players(al,dt);ball(al,dt);aiming();particles(dt);const qcut=cut;moveCam(rdt);QBV.frame({cam,sun,SUN,dt:rdt,cut:qcut,W:W2,H:H2,fov:FOV,near:2,td:tdOn,carrier:carr(),ballPos,loose,slot,time});WORLD.update(rdt,time,{phase:ph,ballPos,td:tdOn,cam});perf(rdt);POST.render(ren,scn,cam,rdt,time);overlay(rdt)}};
 SCENE.dbg={C,get grab(){return grab},get loose(){return loose},F,act,slot,get cam(){return cam},get ren(){return ren},ballPos,get time(){return time},cut(){cut=true}};
 })();

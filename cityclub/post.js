@@ -68,7 +68,8 @@ window.POST={
    ren.render(scn,cam);
    ren.debug.onShaderError=(gl,p,vs,fs)=>{bad=true;console.warn('Drawing without ink.',gl.getShaderInfoLog(fs))};
    // how big a yard is on screen where the camera is looking decides how heavy the pen is
-   cam.getWorldDirection(dir);const mid=dir.y<-.05?(cam.position.y-1)/-dir.y:40,yard=H/(2*Math.tan(cam.fov*Math.PI/360)*mid),css=h/Math.max(1,H),U=mInk.uniforms;
+   cam.getWorldDirection(dir);// behind the quarterback the camera looks along the field, so the pen is sized for the receivers and not for the grass at his feet
+   const mid=window.QBV&&QBV.on&&G.phase!=='title'?30:dir.y<-.05?(cam.position.y-1)/-dir.y:40,yard=H/(2*Math.tan(cam.fov*Math.PI/360)*mid),css=h/Math.max(1,H),U=mInk.uniforms;
    // the dots slide along with the ground as the camera pans
    if(haveA){pv.copy(anchor).project(cam);const ox=pv.x*.5*w,oy=pv.y*.5*h;if(Math.abs(ox)<w*.2&&Math.abs(oy)<h*.2)off.set((off.x+ox)%(css*4.4*1.41421356*64),(off.y+oy)%(css*4.4*1.41421356*64))}anchor.copy(cam.position).addScaledVector(dir,mid);haveA=true;
    mBright.uniforms.tC.value=rt.texture;mBright.uniforms.px.value.set(.25/b1.width,.25/b1.height);draw(ren,mBright,b1);

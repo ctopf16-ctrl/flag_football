@@ -1,4 +1,4 @@
-// League Night from above: a worn city turf field under the lights, camera, ball, flags and who does what. It only reads the game state from the shared rules
+// League Night from the sideline: a worn city turf field under the lights, camera, ball, flags and who does what. It only reads the game state from the shared rules
 // in ../3d/engine.js and never changes one. World units are yards: x = downfield, z = across, y = up.
 (function(){
 const T3=THREE,{Vector3:V3}=T3,PI=Math.PI,{SCALE}=FIGURE,PH=SCALE;
@@ -39,7 +39,7 @@ function paintField(){const c=fieldTex.image,g=c.getContext('2d'),k=c.width/(FX1
 function grass(){
  const det=cvs(256,256,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);let r=9;const rnd=()=>(r=r*16807%2147483647)/2147483647;for(let i=0;i<5200;i++){const v=rnd();g.strokeStyle=v<.5?`rgba(0,0,0,${.08+v*.2})`:`rgba(255,255,255,${(v-.4)*.26})`;g.lineWidth=1+rnd();const x=rnd()*w,y=rnd()*h;for(const[ox,oy]of[[0,0],[w,0],[-w,0],[0,h],[0,-h]]){g.beginPath();g.moveTo(x+ox,y+oy);g.lineTo(x+ox+(r%9-4)*.6,y+oy-3-(r%7));g.stroke()}}},1);det.colorSpace='';
  const mat=m=>{m.onBeforeCompile=s=>{s.uniforms.uDet={value:det};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vGr;').replace('#include <begin_vertex>','#include <begin_vertex>\nvGr=(modelMatrix*vec4(position,1.)).xz;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vGr;uniform sampler2D uDet;').replace('#include <color_fragment>','#include <color_fragment>\nfloat gd=texture2D(uDet,vGr*.31).r*.6+texture2D(uDet,vGr.yx*.083).r*.4;diffuseColor.rgb*=.66+gd*.68;\nfloat pl=0.;for(int i=0;i<3;i++){vec2 q=vGr-vec2(5.+float(i)*30.,0.);pl+=exp(-dot(q*vec2(.045,.062),q*vec2(.045,.062)));}diffuseColor.rgb*=min(1.08,.06+.98*pl)*(1.-.75*smoothstep(15.5,34.,abs(vGr.y)));')};return m};
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vGr;uniform sampler2D uDet;').replace('#include <color_fragment>','#include <color_fragment>\nfloat gd=texture2D(uDet,vGr*.31).r*.6+texture2D(uDet,vGr.yx*.083).r*.4;diffuseColor.rgb*=.66+gd*.68;\nfloat pl=0.;for(int i=0;i<3;i++){vec2 q=vGr-vec2(5.+float(i)*30.,0.);pl+=exp(-dot(q*vec2(.045,.062),q*vec2(.045,.062)));}\npl+=.32*smoothstep(88.,130.,vGr.x)+.45*smoothstep(20.,55.,abs(vGr.y))+.62*exp(-pow((vGr.x-84.)*.04,2.)-pow(vGr.y*.05,2.));diffuseColor.rgb*=min(1.08,.2+.95*pl)*(1.-.42*smoothstep(16.5,40.,abs(vGr.y)));')};return m};
  const big=Math.min(4096,ren.capabilities.maxTextureSize),fw=FX1-FX0;fieldTex=cvs(big,Math.round(big*FZ*2/fw),()=>{});
  const f=new T3.Mesh(new T3.PlaneGeometry(fw,FZ*2),mat(new T3.MeshLambertMaterial({map:fieldTex})));f.rotation.x=-PI/2;f.position.set((FX0+FX1)/2,0,0);f.receiveShadow=true;scn.add(f);
  const dc=document.createElement('canvas');dc.width=2048;dc.height=Math.round(2048*FZ*2/fw);wearTex=new T3.CanvasTexture(dc);wearTex.colorSpace=T3.SRGBColorSpace;const w=new T3.Mesh(new T3.PlaneGeometry(fw,FZ*2),new T3.MeshLambertMaterial({map:wearTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));w.rotation.x=-PI/2;w.position.set((FX0+FX1)/2,.008,0);w.receiveShadow=true;scn.add(w);
@@ -121,16 +121,16 @@ function park(){const B=[],box=(x,y,z,w,h,d,c,ry)=>B.push([x,y,z,w,h,d,c,ry||0])
 let nsh=0;const sq=new T3.Quaternion(),sp0=new V3(),ss0=new V3();
 function floodShadow(A){for(let i=0;i<4;i++){if(i===0||nsh>=60)continue;const dx=A.x-TOWERS[i][0],dz=A.z-TOWERS[i][1],d=Math.hypot(dx,dz);if(d>62)continue;const l=clamp(d*.085,1.3,3.4)*(1-.5*A.b.prone);sq.setFromAxisAngle(UP,Math.atan2(-dz,dx));m4.compose(sp0.set(A.x-dx/d*.15,.026,A.z-dz/d*.15),sq,ss0.set(l,1,.62));shM.setMatrixAt(nsh++,m4)}}
 
-// ===== camera: nearly straight down, always holding everyone who matters =====
-const CALM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,FOV=24,PIT=1.07;
-const C={x:10,z:0,h:26,p:1.16,w:0,vx:0,vz:0,vh:0,vp:0,vw:0,sh:0,gx:10,gz:0,gh:26};let cut=true,wasPh='';
+// ===== camera: tilted from the sideline, always holding everyone who matters =====
+const CALM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,FOV=24,PIT=.88;
+const C={x:10,z:0,h:26,p:PIT,w:0,vx:0,vz:0,vh:0,vp:0,vw:0,sh:0,gx:10,gz:0,gh:26};let cut=true,wasPh='';
 // F is the framing the camera is heading for. It stays where it is until someone who matters would be crowded out, and then it
 // moves only as far as it has to. So a snap, a handoff or a juke doesn't drag the whole field around.
 const F={x:0,z:0,h:26,x0:0,z0:0,ball:null};let line={L:0,lo:-6,hi:6};
 const hold=(a,lo,hi)=>lo>hi?(lo+hi)/2:clamp(a,lo,hi);
 // What the tilted camera really sees of the ground: WK yards across for each yard of h (times the screen shape), NB yards of h below the middle, FT above it.
 const HF=FOV*PI/360,WK=Math.sin(PIT),SD=Math.sin(PIT)**2/(2*Math.tan(HF)),SR=Math.sin(PIT)*Math.cos(PIT)/(2*Math.tan(HF)),NB=SR-SD/Math.tan(PIT+HF),FT=SD/Math.tan(PIT-HF)-SR;
-const NEAR=13.9,WIDE=27,LOSAT=.35; // NEAR: the near sideline (12.5) and a strip past it stay in view. WIDE: the h that shows the field from sideline to sideline. LOSAT: how far across the screen the line of scrimmage sits
+const NEAR=13.6,WIDE=28,LOSAT=.35; // NEAR: the near sideline (12.5) and a strip past it stay in view. WIDE: the h that shows the field from sideline to sideline. LOSAT: how far across the screen the line of scrimmage sits
 const nearZ=(z,h)=>Math.max(z,NEAR-NB*h);
 // pull back for a deep ball and the camera backs off with you: it always shows the spot you're aiming at and some grass past it
 const aimView=L=>{if(!aim||G.phase!=='live')return null;const y=aimTarget(aim)[1];return{hi:L+Math.min(66,y+4+Math.max(0,y)*.16),out:clamp((y-14)*.14,0,4.5)}};
@@ -141,7 +141,7 @@ function goal(){const ph=G.phase,asp=W2/H2,L=G.los,fit=(h,w)=>Math.max(h,w/asp);
  if(ph==='call'||ph==='final'){line={L,lo:-6,hi:6};const l=lineup(asp,26);F.x=ph==='final'?clamp(L+6,2,68):l.x;F.z=nearZ(2,l.h);F.h=l.h;return{x:F.x,z:F.z,h:F.h,p:PIT,r:2.6}}
  if(ph==='pre'||cut&&QBP&&ph!=='dead'){const zs=IDS.map(i=>P.pos[i][0]-12.5);line={L,lo:Math.min(...zs,-6),hi:Math.max(...zs,6)};const l=lineup(asp,clamp(line.hi-line.lo+8.5,23.5,29));F.x=l.x;F.h=line.h=l.h;F.z=nearZ((line.lo+line.hi)/2*.9-.6,F.h);if(ph==='pre')return{x:F.x,z:F.z,h:F.h,p:PIT,r:2.6+clamp((Math.abs(C.x-F.x)-8)*.15,0,1.2)}}
  const c=CARRIER&&carrierObj().pos,front=h=>h*asp*WK*.15,back=h=>h*asp*WK*.5-7; // how far the camera may sit ahead of the runner
- if(ph==='dead'){const s=loose?loose.spot:ballPos,lay=grab&&grab.dive&&!tdOn;F.h=fit(tdOn?15.5:lay?22:24,24);F.x=hold(F.x,s.x-2,s.x+3);F.z=clamp(hold(F.z,s.z*.86-.8,s.z*.86+.8),-9.5,9.5);if(!tdOn)F.z=runZ(F.z,s.z,F.h);return{x:F.x,z:F.z,h:F.h,p:tdOn?.94:PIT-.04,r:1.7}}
+ if(ph==='dead'){const s=loose?loose.spot:ballPos,lay=grab&&grab.dive&&!tdOn;F.h=fit(tdOn?15.5:lay?22:24,24);F.x=hold(F.x,s.x-2,s.x+3);F.z=clamp(hold(F.z,s.z*.86-.8,s.z*.86+.8),-9.5,9.5);if(!tdOn)F.z=runZ(F.z,s.z,F.h);else F.z=clamp(s.z*.95-1.9,-13,8);return{x:F.x,z:F.z,h:F.h,p:tdOn?.7:PIT-.04,r:1.7}}
  if(c){const h=fit(RUNH,31),x=L+c[1],z=(c[0]-12.5)*.72;F.h=h;F.x=hold(F.x,x+front(h),x+back(h));F.z=runZ(clamp(hold(F.z,z-1.6,z+1.6),-6,6),c[0]-12.5,h);return{x:F.x,z:F.z,h,p:PIT,r:2.7,rz:2}}
  if(BALL.st==='air'){if(F.ball!==BALL){F.ball=BALL;F.x0=F.x;F.z0=F.z} // slide over to where a runner would be framed, so the catch itself changes nothing
   const f=ss(0,.85,clamp((T-BALL.t0)/BALL.T,0,1)),h=Math.max(F.h-(F.h-fit(RUNH,31))*f,0),x=L+BALL.to[1],z=(BALL.to[0]-12.5)*.72;F.x=lerp(F.x0,hold(F.x0,x+front(h),x+back(h)),f);F.z=lerp(F.z0,runZ(clamp(hold(F.z0,z-1.6,z+1.6),-6,6),BALL.to[0]-12.5,h),f);return{x:F.x,z:F.z,h,p:PIT,r:2.7}}
@@ -216,11 +216,11 @@ function title(dt){ // one catch, four people chasing it, in slow motion
  S.forEach(([k,dx,dz,gain],i)=>{const A=slot(k),nx=x+dx+gain*Math.sin(u*.9+i),nz=wob*(1-i*.08)+dz+Math.sin(u*1.7+i*2)*.12;if(Math.abs(nx-A.x)>4){A.x=nx;A.z=nz;A.vx=7.4;A.vz=0}A.o=null;A.dead=0;vel(A,nx,nz,dt);const c={hands:k==='X'?'carry':null};if(k==='X'){A.b.side=-1}else if(A.D&&i<3){const X=slot('X');c.reach=M(X.x-.1,1.3,X.z);c.reachSide=dz>0?1:-1;c.bend=.12;c.look=M(X.x,1.5,X.z)}put(A,Math.atan2(A.vx,A.vz),c,dt,1)})}
 function sideline(dt){ // the ref follows the ball, everyone else waits for their turn
  const ph=G.phase,L=G.los,bx=['live','air','run','dead'].includes(ph)?ballPos.x:L+1.5,A=slot('ref');if(Math.abs(A.x-bx)>26){A.x=bx;A.z=-13.7}if(A.z<-15||A.z>-13)A.z=-13.7;walk(A,clamp(bx,-9,79),-13.7,dt,6.4);const st=A.sp>1.2;put(A,st?Math.atan2(A.vx,A.vz):Math.atan2(ballPos.x-A.x,ballPos.z-A.z),{pose:tdOn&&time-deadAt>.15?'td':ph==='pre'||ph==='live'?'ref':'stand',look:M(ballPos.x,1,ballPos.z,V)},dt,1);
- if(q>1||C.z-C.h*.6>-12.4)return;const c=L<35?18:52;[['s0',-3.4,-.35,'fold'],['s1',-1.7,.1,'stand'],['s2',1.2,-.2,'hips'],['b0',4.6,0,'hips'],['b1',6.1,.2,'fold']].forEach(([k,dx,dz,pose])=>{const S=slot(k);S.x=c+dx;S.z=-14.6+dz;S.vx=S.vz=S.sp=0;S.o=null;const up=ph==='dead'&&(k[0]==='s'?tdOn:/int|sack|safety/.test(how));put(S,Math.atan2(ballPos.x-S.x,ballPos.z-S.z),{pose:up?'party':pose,look:M(ballPos.x,1,ballPos.z,V)},dt,1)})}
+ if(q>1||!QBV.on&&C.z-FT*C.h>-12.4)return;const c=L<35?18:52;[['s0',-3.4,-.35,'fold'],['s1',-1.7,.1,'stand'],['s2',1.2,-.2,'hips'],['b0',4.6,0,'hips'],['b1',6.1,.2,'fold']].forEach(([k,dx,dz,pose])=>{const S=slot(k);S.x=c+dx;S.z=-14.6+dz;S.vx=S.vz=S.sp=0;S.o=null;const up=ph==='dead'&&(k[0]==='s'?tdOn:/int|sack|safety/.test(how));put(S,Math.atan2(ballPos.x-S.x,ballPos.z-S.z),{pose:up?'party':pose,look:M(ballPos.x,1,ballPos.z,V)},dt,1)})}
 const V=new V3();
 function players(al,dt){
  const ph=G.phase,L=G.los,eng=P&&QBP&&['pre','live','air','run','dead'].includes(ph);used=0;nsh=0;frame++;FIGURE.begin();act.forEach(A=>A.on=0);let nr=0;
- const ring=(A,c,s,pulse)=>{if(nr>=16)return;const q=s*(pulse?1+Math.sin(time*10)*.09:1);m4.makeScale(q,1,q);m4.setPosition(A.x,.035,A.z);ringM.setMatrixAt(nr,m4);ringM.setColorAt(nr,tc.set(c));nr++};
+ const ring=(A,c,s,pulse)=>{if(nr>=16)return;const q=s*(pulse?1+Math.sin(time*10)*.09:1)*QBV.ring(A,cam);m4.makeScale(q,1,q);m4.setPosition(A.x,.035,A.z);ringM.setMatrixAt(nr,m4);ringM.setColorAt(nr,tc.set(c));nr++};
  watchBall(dt);if(ph==='title')title(dt);
  else if(!eng){ // between plays: they jog back and catch their breath
   const hx=clamp(L-6,-7,66),w=G.home-G.away;['Q','X','Y','Z','C'].forEach((k,i)=>{const A=slot(k),a=i/5*2*PI+.5;A.dead=0;if(Math.hypot(A.x-hx,A.z)>22){A.x=hx-4;A.z=Math.sin(a)*3}walk(A,hx+Math.cos(a)*1.12,Math.sin(a)*1.12,dt,6.4);const inn=Math.atan2(hx-A.x,-A.z);put(A,A.sp>1?Math.atan2(A.vx,A.vz):inn,{pose:ph==='final'?w>0?'party':w<0?'sad':'hips':A.sp>.7?'stand':'huddle'},dt)});
@@ -308,7 +308,7 @@ function aiming(){const on=!!(aim&&G.phase==='live'&&BALL.st==='qb');dotM.visibl
 // ===== the letters over the receivers =====
 const proj=(x,y,z)=>{tv.set(x,y,z).project(cam);return[(tv.x+1)/2*W2,(1-tv.y)/2*H2]};let tagA=0;
 function overlay(dt){lx.setTransform(DPR,0,0,DPR,0,0);lx.clearRect(0,0,W2,H2);const ph=G.phase,on=P&&QBP&&(ph==='pre'||ph==='live'&&BALL.st==='qb');tagA=damp(tagA,on?1:0,on?9:14,dt);if(!P||!QBP||tagA<.02||!['pre','live','air','run'].includes(ph))return;
- const r=clamp(H2/40,9.5,16);IDS.forEach(id=>{const A=slot(id),[x0,y0]=proj(A.x-.95,1,A.z),y=y0,x=x0-r*.75;lx.globalAlpha=tagA;lx.fillStyle='#0d1013';lx.fillRect(x-r*.82,y-r,r*1.64,r*2);lx.fillStyle=COLORS[id];lx.fillRect(x-r*.82,y+r*.78,r*1.64,r*.24);lx.font=`800 ${r*1.75}px "Barlow Condensed","Arial Narrow",sans-serif`;lx.textAlign='center';lx.textBaseline='middle';lx.fillText(DL(id),x,y-r*.02)});lx.globalAlpha=1}
+ const r0=clamp(H2/40,9.5,16);IDS.forEach(id=>{const A=slot(id);let x,y,r=r0;if(QBV.on){const t=QBV.tag(proj,A,cam,W2,H2,r0);x=t[0];y=t[1];r=t[2]}else{const[x0,y0]=proj(A.x-.95,1,A.z);y=y0;x=x0-r*.75}lx.globalAlpha=tagA;lx.fillStyle='#0d1013';lx.fillRect(x-r*.82,y-r,r*1.64,r*2);lx.fillStyle=COLORS[id];lx.fillRect(x-r*.82,y+r*.78,r*1.64,r*.24);lx.font=`800 ${r*1.75}px "Barlow Condensed","Arial Narrow",sans-serif`;lx.textAlign='center';lx.textBaseline='middle';lx.fillText(DL(id),x,y-r*.02)});lx.globalAlpha=1}
 
 // ===== frame =====
 let perfN=0,perfT=0,q=0,qPrev=0,qHold=false;const QS=[1,.75,.58];
@@ -320,8 +320,8 @@ const ray=new T3.Raycaster(),plane=new T3.Plane(new V3(0,1,0),-.75);
 window.SCENE={
  init(){ren=new T3.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});ren.shadowMap.enabled=true;ren.shadowMap.type=T3.PCFSoftShadowMap;lay=$('#lay');lx=lay.getContext('2d');scn=new T3.Scene();cam=new T3.PerspectiveCamera(FOV,1,2,260);
   sun=new T3.DirectionalLight('#eef4ff',3.1);sun.castShadow=true;fill=new T3.HemisphereLight('#b4c2da','#4a5142',1.4);sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{near:20,far:100});sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;sun.shadow.radius=2.5;scn.add(sun,sun.target,fill);
-  scn.background=new T3.Color('#070b0c');grass();FIGURE.build(scn);marks();park();ready=true;cv.addEventListener('webglcontextlost',e=>e.preventDefault())},
- fontsReady(){paintField();FIGURE.numbers()},
+  scn.background=new T3.Color('#070b0c');grass();FIGURE.build(scn);marks();park();NIGHT.build(scn);ready=true;cv.addEventListener('webglcontextlost',e=>e.preventDefault())},
+ fontsReady(){paintField();NIGHT.paint();FIGURE.numbers()},
  resize(){if(!ready)return;const s=$('#stage');W2=Math.max(1,s.clientWidth);H2=Math.max(1,s.clientHeight);DPR=Math.min(2.5,devicePixelRatio||1);lay.width=Math.round(W2*DPR);lay.height=Math.round(H2*DPR);cam.aspect=W2/H2;cam.updateProjectionMatrix();cut=true;q=0;qPrev=0;qHold=false;perfN=perfT=0;setQ(0)},
  before(){IDS.forEach(i=>{const o=OFF[i];if(o)o._p=o.pos.slice()});if(QBP)QBP._p=QBP.pos.slice();DEFS.forEach(d=>d._p=d.pos.slice());if(RUSH)RUSH._p=RUSH.pos.slice()},
  pickGround(nx,ny){ray.setFromCamera(new T3.Vector2(nx*H2/W2*2-1,1-ny*2),cam);const h=ray.ray.intersectPlane(plane,tv)||tv;return[h.z+12.5,h.x-G.los]}, // measured at waist height, because people tap bodies
@@ -335,6 +335,6 @@ window.SCENE={
   if(hitT>0)hitT-=rdt;const slow=ph==='dead'&&hitT>0?.3:1,dt=Math.min(.05,(['live','air','run','dead'].includes(ph)?gdt:rdt)*slow);time+=dt;thrT+=dt;
   if(P!==routeP)buildRoutes();const pre=ph==='pre';routeG.visible=pre||ph==='live'&&time-snapAt<.35;routeG.position.x=G.los;RT.forEach(m=>{m.material.uniforms.r.value=(time-routeAt)*34;m.material.uniforms.o.value=pre?.95:clamp(1-(time-snapAt)/.35,0,1)});
   const play=['pre','live','air','run','dead'].includes(ph);losM.visible=play;ltgM.visible=(play||ph==='call')&&G.line===35&&G.mode!=='pat'&&!G.practice;losM.position.x=G.los;ltgM.position.x=35;
-  players(al,dt);ball(al,dt);aiming();particles(dt);moveCam(rdt);ren.render(scn,cam);overlay(rdt);perf(rdt)}};
+  players(al,dt);ball(al,dt);aiming();particles(dt);const qcut=cut;moveCam(rdt);QBV.frame({cam,sun,SUN,dt:rdt,cut:qcut,W:W2,H:H2,fov:FOV,near:2,td:tdOn,carrier:carr(),ballPos,loose,slot,time});const lit=NIGHT.update(rdt,time,tdOn,cam);sun.intensity=3.1*lit;perf(rdt);ren.render(scn,cam);overlay(rdt)}};
 SCENE.dbg={C,F,get grab(){return grab},get loose(){return loose},act,slot,get cam(){return cam},get ren(){return ren},ballPos,get time(){return time},cut(){cut=true}};
 })();

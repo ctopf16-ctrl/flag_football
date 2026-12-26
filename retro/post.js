@@ -2,7 +2,7 @@
 // 1. the scene is drawn on a small grid of LINES rows  2. dark outlines, dither and a fixed set of colours are added on that same
 // grid  3. the grid is blown up to the real screen with hard pixel edges. If anything here fails, the scene is drawn the plain way.
 (function(){
-const T=THREE,LINES=300;
+const T=THREE,inQB=()=>!!(window.QBV&&QBV.on)&&G.phase!=='title';let LINES=300,last=null; // the QB view looks further downfield, so it gets a finer grid
 // the console's colours, dark to light, one hue per row
 const RAMPS=[
  '#05060f #0d1022 #1a1f38 #333a58 #565f80 #8690ab #b9c2d4 #e2e8f0 #ffffff',        // night to white
@@ -29,14 +29,14 @@ function lut(){const pal=RAMPS.join(' ').split(' ').map(h=>[1,3,5].map(i=>parseI
  const t=new T.DataTexture(d,1024,32,T.RGBAFormat);t.minFilter=t.magFilter=T.NearestFilter;t.needsUpdate=true;return t}
 
 const VS='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
-const INK=`precision highp float;varying vec2 v;uniform sampler2D tC,tD,tL;uniform vec2 px;uniform vec2 nf;uniform vec2 org;
+const INK=`precision highp float;varying vec2 v;uniform sampler2D tC,tD,tL;uniform vec2 px;uniform vec2 nf;uniform vec2 org;uniform float far;
 float dz(vec2 o){float z=texture2D(tD,v+o*px).r*2.-1.;return 2.*nf.x*nf.y/(nf.y+nf.x-z*(nf.y-nf.x));}
 float bay(vec2 p){p=mod(p,4.);vec2 a=mod(p,2.),b=floor(p*.5);return(mod(2.*a.x+3.*a.y,4.)*4.+mod(2.*b.x+3.*b.y,4.))/16.-.46875;}
 vec3 enc(vec3 c){return mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));}
 void main(){vec3 c=enc(clamp(texture2D(tC,v).rgb,0.,1.));
  float d=dz(vec2(0)),l=dz(vec2(-1,0)),r=dz(vec2(1,0)),u=dz(vec2(0,1)),b=dz(vec2(0,-1));
  // how much nearer a neighbour is than flat ground would make it: zero on turf at any tilt
- float jx=max((d-l)-max(r-d,0.),(d-r)-max(l-d,0.)),jy=max((d-u)-max(b-d,0.),(d-b)-max(u-d,0.)),j=max(jx,jy);
+ float jx=max((d-l)-max(r-d,0.),(d-r)-max(l-d,0.)),jy=max((d-u)-max(b-d,0.),(d-b)-max(u-d,0.)),j=max(jx,jy)/(1.+far*pow(d/38.,2.));
  float lum=dot(c,vec3(.3,.59,.11));
  c=mix(vec3(lum),c,1.16);c=clamp(c,0.,1.);c=mix(c,c*c*(3.-2.*c),.38)*1.04; // a little punch before the palette
  c+=bay(gl_FragCoord.xy+org)*.046*smoothstep(.03,.14,lum);
@@ -57,23 +57,24 @@ function init(ren){try{
   if(!T.WebGLRenderTarget||!T.DepthTexture)return;
   rt=target(4,4,{depthTexture:new T.DepthTexture(4,4,T.UnsignedIntType),colorSpace:T.SRGBColorSpace});rp=target(4,4,{depthBuffer:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter});
   const m=(fs,un)=>new T.ShaderMaterial({vertexShader:VS,fragmentShader:fs,uniforms:un,depthTest:false,depthWrite:false,toneMapped:false});
-  mInk=m(INK,{tC:{value:rt.texture},tD:{value:rt.depthTexture},tL:{value:lut()},px:{value:new T.Vector2()},nf:{value:new T.Vector2(2,260)},org:{value:new T.Vector2()}});
+  mInk=m(INK,{tC:{value:rt.texture},tD:{value:rt.depthTexture},tL:{value:lut()},px:{value:new T.Vector2()},nf:{value:new T.Vector2(2,260)},org:{value:new T.Vector2()},far:{value:0}});
   mBlow=m(BLOW,{tC:{value:rp.texture},sz:{value:new T.Vector2()},ts:{value:new T.Vector2()},off:{value:new T.Vector2()},k:{value:1}});
   qs=new T.Scene();qc=new T.PerspectiveCamera();quad=new T.Mesh(new T.PlaneGeometry(2,2),mInk);quad.frustumCulled=false;qs.add(quad);
   ren.debug.onShaderError=(gl,p,vs,fs)=>{console.error(gl.getProgramInfoLog(p),gl.getShaderInfoLog(vs),gl.getShaderInfoLog(fs));if(quad&&(quad.material===mInk||quad.material===mBlow)&&busy)ok=false};
   ok=true}catch(e){console.warn('Pixel screen is off',e);ok=false}}
 // the 3D cost no longer depends on the screen, so the canvas always gets the screen's real pixels
-function resize(w,h,ratio){if(!ok||busy)return;const ren=window.SCENE&&SCENE.dbg&&SCENE.dbg.ren;let r=ratio;if(ren){r=Math.min(window.devicePixelRatio||1,3,Math.max(1,Math.sqrt(4.2e6/(w*h))));if(Math.abs(ren.getPixelRatio()-r)>.01){busy=true;ren.setPixelRatio(r);ren.setSize(w,h,false);busy=false}}
+function resize(w,h,ratio){if(!ok||busy)return;last=[w,h,ratio];const ren=window.SCENE&&SCENE.dbg&&SCENE.dbg.ren;let r=ratio;if(ren){r=Math.min(window.devicePixelRatio||1,3,Math.max(1,Math.sqrt(4.2e6/(w*h))));if(Math.abs(ren.getPixelRatio()-r)>.01){busy=true;ren.setPixelRatio(r);ren.setSize(w,h,false);busy=false}}
  const H=h*r,n=Math.max(1,Math.round(H/LINES)),k=Math.abs(H/n/LINES-1)<.12?n:Math.max(1,H/LINES);
  ch=Math.max(120,Math.ceil(H/k));cw=Math.max(120,Math.ceil(w*r/k));if(rt.width!==cw||rt.height!==ch){rt.setSize(cw,ch);rp.setSize(cw,ch)}
  mInk.uniforms.px.value.set(1/cw,1/ch);mBlow.uniforms.sz.value.set(w*r/k,H/k);mBlow.uniforms.ts.value.set(cw,ch);mBlow.uniforms.k.value=k;mBlow.uniforms.tC.value=rp.texture}
 function render(ren,scn,cam){
  if(!ok)return ren.render(scn,cam);
+ const qb=inQB(),L=qb?400:300;if(L!==LINES&&last){LINES=L;resize(...last)}mInk.uniforms.far.value=qb?1:0;
  try{
   // keep the ground locked to the pixel grid while the camera moves, and slide the finished picture by what's left over
   const e=cam.projectionMatrix.elements,e8=e[8],e9=e[9];cam.getWorldDirection(dir);const t=dir.y<-.05?-cam.position.y/dir.y:20;
   v3.copy(cam.position).addScaledVector(dir,t);v3.set(Math.round(v3.x/5)*5,0,Math.round(v3.z/5)*5).project(cam);
-  const X=(v3.x+1)/2*cw,Y=(v3.y+1)/2*ch,fx=Math.round(X)-X,fy=Math.round(Y)-Y;
+  const X=qb?0:(v3.x+1)/2*cw,Y=qb?0:(v3.y+1)/2*ch,fx=Math.round(X)-X,fy=Math.round(Y)-Y;
   e[8]=e8-fx/cw*2;e[9]=e9-fy/ch*2;
   ren.setRenderTarget(rt);ren.render(scn,cam);e[8]=e8;e[9]=e9;
   mInk.uniforms.nf.value.set(cam.near,cam.far);mInk.uniforms.org.value.set(((-Math.round(X))%4+4)%4,((-Math.round(Y))%4+4)%4);mBlow.uniforms.off.value.set(fx,fy);

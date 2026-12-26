@@ -89,3 +89,7 @@ html.desktop .play:not(.sel):hover{--c:var(--mute)}
 @media (orientation:portrait){html.touch #rotate{display:grid}}
 #loader{position:fixed;inset:0;background:#0b0c10;z-index:15;transition:opacity .35s;display:grid;place-items:center;align-content:center;gap:1.2rem;text-align:center;padding:2rem}#loader.off{opacity:0;pointer-events:none}#loader a{color:var(--pick)}
 @media (prefers-reduced-motion:reduce){#big.on>div,#bBtns .go,#score b.up{animation:none}.go,.ib,.play{transition:none}}
+/* field view or behind the quarterback */
+#view{position:absolute;right:calc(var(--r) + 3.4rem);top:var(--t);pointer-events:auto}
+#qbSeg{display:flex;gap:.35rem;margin:1.1rem 0 0 -.1rem;pointer-events:auto}
+#qbSeg button{font:800 1.35rem/1 var(--head);letter-spacing:.02em;padding:.5rem 1rem;border-radius:var(--rad);color:#cfcabb}#qbSeg button.on{background:var(--chalk);color:var(--ink)}html.desktop #qbSeg button:not(.on):hover{color:#fff}

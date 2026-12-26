@@ -6,7 +6,20 @@ A retro flag football game where you play quarterback. Run your own playbook aga
 
 It's built for phones first and also works on a computer. The game checks what device you're on and sets up the controls to match.
 
-The title screen starts with three versions: **League Night**, **Flag Bowl '94** and **City Club**. Tap **OTHER VERSIONS** for the classic game (season mode, play maker and study mode), **Overhead** and **3D**.
+The title screen starts with four versions, all at night: **League Night**, **Flag Bowl '94**, **City Club** and **Low Tide**. Pick **FIELD VIEW** or **QB VIEW** under them to choose the camera. Tap **OTHER VERSIONS** for the classic game (season mode, play maker and study mode), **Overhead** and **3D**.
+
+## QB view
+
+Play any of the four night versions from behind the quarterback. Pick **QB VIEW** on a title screen, tap the **QB** button during a game, or press **V**. Links with `?view=qb` open straight into it, like https://ctopf16-ctrl.github.io/flag_football/league/?view=qb.
+
+- **Before the throw** the camera stands over the QB's shoulder, back far enough to keep every receiver on the screen. Letters float over the receivers.
+- **Aiming** works like a slingshot pointed downfield: pull down for distance, and left or right to aim the other way. A marker shows the spot and how many yards away it is, and the camera rises on deep throws.
+- **After the throw** the camera follows the ball downfield, then runs behind whoever has it.
+- **Controls turn with the camera.** Drag left or right to steer, flick left or right to juke, flick up to burst, push up to run with the QB. On a keyboard, ← and → steer and ↑ bursts.
+
+## Low Tide
+
+Tap **LOW TIDE** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/lowtide/. It's flag football on the beach under a full moon: barefoot players, sand that kicks up and keeps footprints, bonfires along the sideline, and a pier with a ferris wheel past the far end zone. Same plays, rules, controls and difficulty levels as the others.
 
 ## Flag Bowl '94
 
@@ -32,7 +45,7 @@ Flag Bowl '94 and City Club have the same plays, rules, controls and difficulty 
 
 ## League Night
 
-Tap **LEAGUE NIGHT** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/league/. It's a grown-up rec league game on a worn turf field under the lights, seen from above:
+Tap **LEAGUE NIGHT** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/league/. It's a grown-up rec league game on a worn turf field under the lights, seen from the side and a little above, with mist drifting through the floodlights:
 
 - **Smaller, faster players.** They're close to real size on the field, so a sprint looks like a sprint. The game also runs about 12% faster than the classic version. Slow it down with **Speed** in the menu.
 - **It gets rough.** Cuts tear up the turf and the marks stay all game. Shirts pick up sweat and dirt, and tired players put their hands on their knees.
@@ -42,7 +55,7 @@ The plays, rules, controls and difficulty levels are the same as in the other ve
 
 ### What you can see
 
-In League Night, Flag Bowl '94 and City Club, the whole width of the field stays in view, and the line of scrimmage sits closer to the middle of the screen. When you pull back for a deeper throw, the camera zooms out so you can see as far downfield as you're aiming, plus a little more.
+In the field view of the night versions, the whole width of the field stays in view, and the line of scrimmage sits closer to the middle of the screen. When you pull back for a deeper throw, the camera zooms out so you can see as far downfield as you're aiming, plus a little more.
 
 ## Flag Bowl Overhead
 

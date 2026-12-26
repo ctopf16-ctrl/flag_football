@@ -180,8 +180,9 @@ html.in-mouse .tHint,html.in-touch .dHint{display:none}
 #goRetro{background:#2b3fd0!important;box-shadow:inset calc(var(--u)*-2) calc(var(--u)*-2) 0 #18237c,inset calc(var(--u)*2) calc(var(--u)*2) 0 #6c7df5,0 0 0 calc(var(--u)*2) #000!important}#goCity{background:#2f8f4e!important;box-shadow:inset calc(var(--u)*-2) calc(var(--u)*-2) 0 #175c31,inset calc(var(--u)*2) calc(var(--u)*2) 0 #8fdc7c,0 0 0 calc(var(--u)*2) #000!important}
 .goNew b{border-left:calc(var(--u)*7) solid #fff;border-top:calc(var(--u)*4.5) solid transparent;border-bottom:calc(var(--u)*4.5) solid transparent}
 .goNew a:focus-visible{outline:calc(var(--u)*2) solid #fff;outline-offset:calc(var(--u)*2)}html.desktop .goNew a:hover{filter:brightness(1.1)}
-.goNew.main{gap:calc(var(--u)*7);margin:calc(var(--u)*2) calc(var(--u)*3) calc(var(--u)*7)}.goNew.main a{flex:1 1 0;flex-direction:column;gap:0;padding:0;font-size:calc(var(--u)*8);white-space:nowrap}.goNew.main img{display:block;width:calc(var(--u)*118);height:calc(var(--u)*72);object-fit:cover}.goNew.main span{padding:calc(var(--u)*7) 0 calc(var(--u)*6)}
+.goNew.main{gap:calc(var(--u)*7);margin:calc(var(--u)*2) calc(var(--u)*3) calc(var(--u)*7)}.goNew.main a{flex:1 1 0;flex-direction:column;gap:0;padding:0;font-size:calc(var(--u)*7);white-space:nowrap}.goNew.main img{display:block;width:calc(var(--u)*96);height:calc(var(--u)*64);object-fit:cover}.goNew.main span{padding:calc(var(--u)*7) 0 calc(var(--u)*6)}
 #title .small{font-size:calc(var(--u)*6.5);padding:calc(var(--u)*4.5) calc(var(--u)*7);margin:0}
+#camV{display:flex;justify-content:center;align-items:center;gap:calc(var(--u)*7);margin:0 0 calc(var(--u)*5)}#camV .sm{margin:0}
 #title .others{display:flex;justify-content:center;align-items:center;gap:calc(var(--u)*7);margin:calc(var(--u)*2) 0 calc(var(--u)*5)}#title .others .goNew{margin:0}
 #title #classic,#title.more #picks{display:none}#title.more #classic{display:block}
 #season{background:#05070d;justify-content:flex-start;align-items:stretch;padding:calc(var(--u)*5) calc(var(--u)*6);gap:calc(var(--u)*4)}
@@ -236,7 +237,8 @@ td:last-child{text-align:right;color:#ffd23f}
  <div class="ov on" id="title"><button class="btn alt sndB" id="sndBtnT" style="position:absolute;bottom:calc(var(--u)*5);right:calc(var(--u)*5);font-size:calc(var(--u)*6);padding:calc(var(--u)*4) calc(var(--u)*6)">♪ SOUND: ON</button><div class="panel">
   <h1>FLAG BOWL</h1><div class="sm" style="margin-bottom:calc(var(--u)*4)">QB EDITION · YOUR PLAYBOOK</div>
   <div id="picks">
-   <div class="goNew main"><a id="goTop" href="league/"><img src="icons/pick-league.jpg" alt=""><span>LEAGUE NIGHT</span></a><a id="goRetro" href="retro/"><img src="icons/pick-retro.jpg" alt=""><span>FLAG BOWL '94</span></a><a id="goCity" href="cityclub/"><img src="icons/pick-city.jpg" alt=""><span>CITY CLUB</span></a></div>
+   <div class="goNew main"><a id="goTop" href="league/"><img src="icons/pick-league.jpg" alt=""><span>LEAGUE NIGHT</span></a><a id="goRetro" href="retro/"><img src="icons/pick-retro.jpg" alt=""><span>FLAG BOWL '94</span></a><a id="goCity" href="cityclub/"><img src="icons/pick-city.jpg" alt=""><span>CITY CLUB</span></a><a id="goTide" href="lowtide/"><img src="icons/pick-tide.jpg" alt=""><span>LOW TIDE</span></a></div>
+   <div id="camV" role="group" aria-label="Camera"><span class="sm">CAMERA</span><button class="btn small" data-v="field">FIELD VIEW</button><button class="btn small" data-v="qb">QB VIEW</button></div>
    <div class="others"><button class="btn alt small" id="moreV">OTHER VERSIONS ▶</button></div>
    <div class="sm mut">CLASSIC WITH SEASON MODE + PLAY MAKER · OVERHEAD · 3D</div>
   </div>
@@ -1307,6 +1309,8 @@ document.querySelectorAll('#diffs .btn').forEach(b=>{b.className='btn '+(+b.data
 $('#startMk').onclick=()=>{unlockAudio();$('#title').classList.remove('on');newGame();openMaker()};
 // phones go fullscreen + lock to landscape on start; computers stay in the window (press F for fullscreen)
 function mobileFS(){if(!IS_TOUCH)return;try{const el=document.documentElement;(el.requestFullscreen?el.requestFullscreen():Promise.reject()).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}}
+// field view or behind the quarterback: the four night versions read the same setting
+{const cam=v=>{save('fb_view',v==='qb'?1:0);show()},show=()=>{const q=!!load('fb_view',0);document.querySelectorAll('#camV button').forEach(b=>{const s=(b.dataset.v==='qb')===q;b.classList.toggle('alt',!s);b.classList.toggle('sel',s);b.setAttribute('aria-pressed',s)})};document.querySelectorAll('#camV button').forEach(b=>b.onclick=()=>cam(b.dataset.v));show();window.addEventListener('pageshow',show)}
 $('#moreV').onclick=$('#lessV').onclick=()=>{const on=$('#title').classList.toggle('more');$(on?'#lessV':'#goTop').focus({preventScroll:true})};if(location.hash==='#classic')$('#title').classList.add('more');
 $('#start').onclick=()=>{unlockAudio();mobileFS();$('#title').classList.remove('on');newGame()};
 function showMsg(t){msg=t;msgT=1.1}
