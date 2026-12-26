@@ -19,7 +19,7 @@ let sayT=0,sayS='';const say=(s,t)=>{sayS=s;sayT=t};
 
 // ---- score, down, first-time tips
 const LAST={};const put=(q,h)=>{if(LAST[q]===h)return;LAST[q]=h;$(q).innerHTML=h};
-const KNOW=load('fb_blacktop_tips',{}),learn=k=>{if((KNOW[k]||0)<2){KNOW[k]=(KNOW[k]||0)+1;save('fb_blacktop_tips',KNOW)}},need=k=>(KNOW[k]||0)<2;
+const KNOW=load('fb_cityclub_tips',load('fb_blacktop_tips',{})),learn=k=>{if((KNOW[k]||0)<2){KNOW[k]=(KNOW[k]||0)+1;save('fb_cityclub_tips',KNOW)}},need=k=>(KNOW[k]||0)<2;
 function tip(){const ph=G.phase,M=INPUT==='mouse';if(ph==='pre'&&need('hike'))return M?'Space to hike':'Tap to hike';
  if(ph==='live'&&BALL.st==='qb'&&!aim){if(P.runners.length&&P.cat==='RUN')return need('hand')?M?'H to hand off':'Tap the runner to hand off':'';return need('throw')?M?'Press X, Y, Z or C to throw':'Pull back, let go to throw':''}
  if(ph==='run'&&need('run'))return M?'↑ ↓ to steer, Space to juke':'Drag to steer, flick to juke';return''}
@@ -59,18 +59,16 @@ document.addEventListener('click',e=>{if(!e.detail)return;const p=panel(e),a=doc
 const TABS=[['PLAN','Plan'],['SHORT','Short'],['PASS','Pass'],['RUN','Run'],['MINE','Mine']];let tab='PLAN',sel=null,shown='',spot={};
 const list=()=>tab==='PLAN'?GP.concat(GP2):tab==='SHORT'?GP3:tab==='MINE'?MINE:book().filter(p=>(p.cat==='RUN')===(tab==='RUN'));
 const name=p=>nice(FLIPON&&!p.mine?flipText(p.name):p.name);
-const MARK={X:'#e56400',Y:'#8d3fb8',Z:'#07897b',C:'#4a4f57'}; // his letter's colour, as a marker shows it on paper
-function diag(p){const k=10,x0=-6,w=(22-x0)*k,X=d=>(d-x0)*k,Y=a=>a*k*.76,h=25*k*.76;let r=7;for(const c of String(p.id))r=(r*31+c.charCodeAt(0))%2147483647;const rn=()=>(r=(r*16807)%2147483647)/2147483647-.5,n1=v=>v.toFixed(1);
- // a line drawn by hand: short strokes that wander a little
- const hand=(q,j)=>{let s='M'+n1(q[0][0])+' '+n1(q[0][1]);for(let i=1;i<q.length;i++){const[a,b]=[q[i-1],q[i]],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(L/34));for(let m=1;m<=n;m++){const t=m/n,e=m===n?j*.5:j;s+=`Q${n1(a[0]+(b[0]-a[0])*(t-.5/n)+rn()*j)} ${n1(a[1]+(b[1]-a[1])*(t-.5/n)+rn()*j)} ${n1(a[0]+(b[0]-a[0])*t+rn()*e)} ${n1(a[1]+(b[1]-a[1])*t+rn()*e)}`}}return s};
- let s=`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${hand([[X(0),-4],[X(0),h+4]],4)}" fill="none" stroke="#16181d" stroke-opacity=".34" stroke-width="3.5"/><g fill="none" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round">`;
+const MARK={X:'#e56400',Y:'#8d3fb8',Z:'#07897b',C:'#4a4f57'}; // his letter's colour, dark enough for a cream card
+function diag(p){const k=10,x0=-6,w=(22-x0)*k,X=d=>(d-x0)*k,Y=a=>a*k*.76,h=25*k*.76;const n1=v=>v.toFixed(1),line=q=>'M'+q.map(z=>n1(z[0])+' '+n1(z[1])).join('L');
+ let s=`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${line([[X(0),-4],[X(0),h+4]])}" fill="none" stroke="#14263a" stroke-opacity=".34" stroke-width="3.5"/><g fill="none" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round">`;
  IDS.forEach(i=>{const a=p.paths[i];if(!a||!a.pts.length)return;let q=[p.pos[i]].concat(a.pts);if(!a.stop)q=extend(q.map(z=>z.slice()),2.5,20.5);q=q.map(z=>[X(Math.min(20.6,z[1])),Y(z[0])]);const b=q[q.length-1],c=q[q.length-2],an=Math.atan2(b[1]-c[1],b[0]-c[0]),e=(t,l)=>[b[0]+Math.cos(an+t)*l,b[1]+Math.sin(an+t)*l];
-  s+=`<g stroke="${MARK[i]||'#16181d'}"><path d="${hand(q,4.5)}"/><path d="${a.stop?hand([e(1.6,11),e(-1.5,11)],2.5):hand([e(2.5,17),b,e(-2.45,16)],2.5)}"/></g>`});
- s+='</g><g fill="none" stroke-width="5" stroke-linecap="round">';IDS.concat('Q').forEach(i=>{const q=p.pos[i],x=X(q[1]),y=Y(q[0]);if(i==='Q')s+=`<path stroke="#16181d" d="${hand([[x-8,y-8],[x+8,y+8]],3)}${hand([[x+8,y-8],[x-8,y+8]],3)}"/>`;else s+=`<circle cx="${n1(x)}" cy="${n1(y)}" r="9" fill="#f3ead6" stroke="${MARK[i]}"/>`});return s+'</g></svg>'}
+  s+=`<g stroke="${MARK[i]||'#14263a'}"><path d="${line(q)}"/><path d="${a.stop?line([e(1.57,11),e(-1.57,11)]):line([e(2.5,17),b,e(-2.5,17)])}"/></g>`});
+ s+='</g><g fill="none" stroke-width="5" stroke-linecap="round">';IDS.concat('Q').forEach(i=>{const q=p.pos[i],x=X(q[1]),y=Y(q[0]);if(i==='Q')s+=`<path stroke="#14263a" d="${line([[x-8,y-8],[x+8,y+8]])}${line([[x+8,y-8],[x-8,y+8]])}"/>`;else s+=`<circle cx="${n1(x)}" cy="${n1(y)}" r="9" fill="#fbf5e6" stroke="${MARK[i]}"/>`});return s+'</g></svg>'}
 window.toCall=()=>{G.phase='call';hideBanner();on('#preBar',0);if(tab==='MINE'&&!MINE.length)tab='PLAN';const L=list();if(!L.some(p=>p.id===sel))sel=(L.find(p=>p.id===last)||L[0]||{}).id;
  const key=[tab,FLIPON,L.map(p=>p.id).join(),JSON.stringify(VSEL)].join('|'),C=$('#cards');
  $('#tabs').innerHTML='<div>'+TABS.filter(t=>t[0]!=='MINE'||MINE.length).map(([k,t])=>`<button data-t="${k}" class="${k===tab?'on':''}"><span>${t}</span></button>`).join('')+`</div><button class="ib${FLIPON?' on':''}" data-f="1" aria-label="Flip plays">${icon('flip')}</button>`;
- if(key!==shown){shown=key;C.innerHTML=L.map((p,i)=>`<button class="play" data-p="${esc(p.id)}" style="--k:${[-1.1,.7,-.4,1.2,-.8,.5][i%6]}deg">${diag(withVars(p))}<b>${esc(name(p))}</b></button>`).join('')}
+ if(key!==shown){shown=key;C.innerHTML=L.map((p,i)=>`<button class="play" data-p="${esc(p.id)}">${diag(withVars(p))}<b>${esc(name(p))}</b></button>`).join('')}
  on('#call',1);C.scrollLeft=spot[tab]||0;mark(true)};
 function mark(){const C=$('#cards');C.querySelectorAll('.play').forEach(b=>{const m=b.dataset.p===sel&&(INPUT==='mouse'||sel===last);b.classList.toggle('sel',m);if(b.dataset.p===sel){const l=b.offsetLeft-C.offsetLeft;if(l<C.scrollLeft+8)C.scrollLeft=l-16;else if(l+b.offsetWidth>C.scrollLeft+C.clientWidth-8)C.scrollLeft=l+b.offsetWidth-C.clientWidth+16}})}
 $('#cards').addEventListener('scroll',()=>spot[tab]=$('#cards').scrollLeft);

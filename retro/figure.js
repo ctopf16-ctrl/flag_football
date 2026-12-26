@@ -3,7 +3,7 @@
 // The body is modelled in metres and drawn SCALE times bigger. True to life would be 1.09 yards per metre, so these are close
 // to real size: that's what makes 7 yards a second look like a sprint.
 (function(){
-const T=THREE,{Vector3:V3,Quaternion:Q4}=T,SCALE=1.95,MAX=40,BW=64;
+const T=THREE,{Vector3:V3,Quaternion:Q4}=T,SCALE=1.5,MAX=40,BW=64;
 const D=window.PLAYERS,J=D.joints,NB=D.bones.length;
 const un=(s,C)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new C(u.buffer)};
 const X=new V3(1,0,0),Y=new V3(0,1,0),Z=new V3(0,0,1);

@@ -10,29 +10,35 @@ It's built for phones first and also works on a computer. The game checks what d
 
 Tap **FLAG BOWL '94** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/retro/. It looks like a lost 16-bit cartridge game, but it moves like a modern one:
 
-- **Big, chunky players** drawn in hard pixels, with squash and stretch, big arm pumps and coloured trails on a burst.
+- **Small, quick players** drawn in hard pixels, with squash and stretch, big arm pumps and coloured trails on a burst. The game runs about 20% faster than the classic version. Slow it down with **Speed** in the menu.
 - **New moves.** A juke can be a cut, a spin or a hurdle, depending on where the defender is. Touchdowns get a spike and a team celebration.
 - **A night stadium** with a full crowd, a pixel scoreboard and a 16-bit band.
 
-## Blacktop
+## City Club
 
-Tap **BLACKTOP** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/blacktop/. It's street football on a fenced lot at night, drawn like an inked comic:
+Tap **CITY CLUB** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/cityclub/. It's a casual club team playing on a real grass field in a city park, late in the afternoon:
 
-- **Tall, loose players** in baggy shorts and high-tops, with long strides, low crossovers, spins and hurdles.
+- **Players in their own clothes.** Sweatpants, regular shorts, T-shirts and sneakers, the way people turn up to play after work.
+- **Loose, smooth moves.** Long strides, low crossovers, spins and hurdles.
 - **A moving camera** that leans into the run and swings round on a touchdown.
-- **Wet asphalt, murals and a boom-bap beat.**
 
-Both have the same plays, rules, controls and difficulty levels as League Night, and your saved plays and route tweaks show up in them too. The new moves change how a juke looks, not what it does. Season mode, study mode and the play maker are only in the classic and 3D versions.
+This version used to be called Blacktop. Old links still work.
+
+Flag Bowl '94 and City Club have the same plays, rules, controls and difficulty levels as League Night, and your saved plays and route tweaks show up in them too. The new moves change how a juke looks, not what it does. Season mode, study mode and the play maker are only in the classic and 3D versions.
 
 ## League Night
 
 Tap **PLAY LEAGUE NIGHT** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/league/. It's a grown-up rec league game on a worn turf field under the lights, seen from above:
 
-- **Smaller, faster players.** They're close to real size on the field, so a sprint looks like a sprint. The game also runs about 12% faster than the other versions. Slow it down with **Speed** in the menu.
+- **Smaller, faster players.** They're close to real size on the field, so a sprint looks like a sprint. The game also runs about 12% faster than the classic version. Slow it down with **Speed** in the menu.
 - **It gets rough.** Cuts tear up the turf and the marks stay all game. Shirts pick up sweat and dirt, and tired players put their hands on their knees.
 - **Its own sound.** Footsteps, breathing and a heavier beat.
 
 The plays, rules, controls and difficulty levels are the same as in the other versions, and your saved plays and route tweaks show up here too. Season mode, study mode and the play maker are only in the classic and 3D versions.
+
+### What you can see
+
+In League Night, Flag Bowl '94 and City Club, the whole width of the field stays in view, and the line of scrimmage sits closer to the middle of the screen. When you pull back for a deeper throw, the camera zooms out so you can see as far downfield as you're aiming, plus a little more.
 
 ## Flag Bowl Overhead
 
@@ -178,18 +184,18 @@ League Night is in [`league/`](league/). It started from the overhead version an
 node tools/build-league-players.mjs
 ```
 
-### Flag Bowl '94 and Blacktop
+### Flag Bowl '94 and City Club
 
-They're in [`retro/`](retro/) and [`blacktop/`](blacktop/). Both started from League Night and use the same shared rules, sound setup and three.js file. Each folder has the same parts:
+They're in [`retro/`](retro/) and [`cityclub/`](cityclub/). Both started from League Night and use the same shared rules, sound setup and three.js file. Each folder has the same parts:
 
 - `cast.js`: who plays, uniforms and head styles
 - `figure.js`: draws the players
 - `motion.js`: how they run, cut, spin, hurdle and celebrate
 - `field.js`: who does what, camera, ball and effects
 - `world.js`: the field and everything around it
-- `post.js`: turns the 3D picture into pixels ('94) or ink (Blacktop)
+- `post.js`: the finish on the picture: pixels in '94, light and colour in City Club
 - `ui.js`, `style.css`, `sound.js`, `main.js`: menus, sound and the main loop
 
-`players.js` is generated in both. Change the shapes in `tools/build-retro-players.mjs` or `tools/build-blacktop-players.mjs` and run that file with `node`.
+`players.js` is generated in both. Change the shapes in `tools/build-retro-players.mjs` or `tools/build-cityclub-players.mjs` and run that file with `node`.
 
-Licenses for three.js and the fonts are in `3d/vendor/LICENSES.txt` and `overhead/vendor/LICENSES.txt`, and League Night's font license is in `league/LICENSE-barlow.txt`.
+Licenses for three.js and the fonts are in `3d/vendor/LICENSES.txt` and `overhead/vendor/LICENSES.txt`, and Barlow Condensed's license is in `league/LICENSE-barlow.txt` and `cityclub/LICENSE-barlow.txt`.

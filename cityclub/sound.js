@@ -1,4 +1,4 @@
-// Blacktop's own sound: dusty boom-bap, sneakers on asphalt and a small loud crowd on the fence. It plugs into the shared
+// City Club's own sound: dusty boom-bap, shoes on grass and a few loud friends on the sideline. It plugs into the shared
 // sound code in ../3d/engine.js and ../3d/audio.js. Everything checks that audio is running first, so nothing here can throw.
 (function(){
 const now=()=>AC&&AC.state==='running'?AC.currentTime:0,R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -16,20 +16,22 @@ let lastOh=0;const react=(p,v)=>{const t=now();if(!t||t-lastOh<1.4||Math.random(
 
 // ---- shoes, ball and body
 let lastStep=0,lastSq=0;
-const squeak=(v,wait)=>{let t=now();if(!t)return;t+=wait||0;const f=R(1500,2100),d=R(.05,.1);tone(SFXB,t,f,d,{type:'sawtooth',to:f*R(1.2,1.5),g:.03*v,a:.004,s:.8,r:.025,cut:f*1.35,ft:'bandpass',q:5});noise(SFXB,t,d,{f:f*1.5,q:5,g:.055*v,a:.004,s:.7,r:.03})};
-const slap=(v,wait)=>{let t=now();if(!t)return;t+=wait||0;noise(SFXB,t,.018,{f:R(1300,1900),q:.8,g:.15*v,a:.001,s:.35,dc:.01,r:.03});tone(SFXB,t,R(105,135),.035,{type:'sine',to:58,g:.17*v,a:.001,s:.4,r:.03})};
+// a hard cut on grass: the blades tear, then the dirt gives
+const rip=(v,wait)=>{let t=now();if(!t)return;t+=wait||0;const d=R(.06,.12);noise(SFXB,t,d,{pink:1,f:R(1300,1800),f2:R(500,700),q:.8,g:.2*v,a:.006,s:.7,r:.06});noise(SFXB,t+.01,.03,{ft:'lowpass',f:420,g:.13*v,a:.002,s:.4,r:.04})};
+const slap=(v,wait)=>{let t=now();if(!t)return;t+=wait||0;noise(SFXB,t,.024,{pink:1,f:R(600,950),q:.7,g:.15*v,a:.003,s:.4,dc:.014,r:.04});tone(SFXB,t,R(85,110),.04,{type:'sine',to:48,g:.18*v,a:.002,s:.4,r:.035})};
+const pat=(v,wait)=>{let t=now();if(!t)return;t+=wait||0;noise(SFXB,t,.018,{f:R(1300,1900),q:.8,g:.15*v,a:.001,s:.35,dc:.01,r:.03});tone(SFXB,t,R(105,135),.035,{type:'sine',to:58,g:.17*v,a:.001,s:.4,r:.03})}; // hands on the ball
 const air=(v,f,f2,d,wait)=>{let t=now();if(!t)return;t+=wait||0;noise(SFXB,t,d,{pink:1,f,f2,q:1.2,g:.34*v,a:d*.45,s:.8,r:.08})};
 const LS=window.LSND={
- step(v,hard,sp){const t=now();if(!t||t-lastStep<.035)return;lastStep=t;v*=R(.75,1.1);noise(SFXB,t,.014,{f:R(1200,2100),q:.8,g:(.032+hard*.07)*v,a:.001,s:.3,dc:.008,r:.025});tone(SFXB,t,R(110,140),.025,{type:'sine',to:62,g:(.065+hard*.06)*v,a:.001,s:.4,r:.025});
-  if(hard>.45&&t-lastSq>.3&&Math.random()<.5){lastSq=t;squeak(v*(.35+hard*.5),.01)}else if(sp>4)noise(SFXB,t+.02,.035,{f:3200,f2:1800,q:.7,g:.012*v,a:.004,s:.5,r:.02})},
+ step(v,hard,sp){const t=now();if(!t||t-lastStep<.035)return;lastStep=t;v*=R(.75,1.1);noise(SFXB,t,.022,{pink:1,f:R(650,1100),q:.7,g:(.045+hard*.08)*v,a:.003,s:.35,dc:.012,r:.035});tone(SFXB,t,R(85,110),.03,{type:'sine',to:48,g:(.065+hard*.06)*v,a:.001,s:.4,r:.025});
+  if(hard>.45&&t-lastSq>.3&&Math.random()<.5){lastSq=t;rip(v*(.35+hard*.5),.01)}else if(sp>4)noise(SFXB,t+.02,.035,{f:3200,f2:1800,q:.7,g:.012*v,a:.004,s:.5,r:.02})},
  breath(v,wait){let t=now();if(!t)return;t+=wait||0;noise(SFXB,t,.24,{pink:1,f:900,f2:1500,q:1.1,g:.042*v,a:.11,s:.7,r:.1});noise(SFXB,t+.46,.32,{pink:1,f:1300,f2:520,q:.9,g:.062*v,a:.05,s:.6,r:.16})},
  grunt(v){const t=now();if(!t)return;voice(t,R(105,130),.09,'ah',.05*v,{a:.012,r:.06,up:1.05,end:.7})},
  hit(v){const t=now();if(!t)return;tone(SFXB,t,125,.09,{type:'sine',to:44,g:.32*v,a:.002,s:.5,r:.06});noise(SFXB,t,.04,{ft:'lowpass',f:1400,g:.16*v,a:.001,s:.4,r:.04})},
  // the showy stuff
  move(n){const t=now();if(!t)return;
-  if(n==='juke'){if(t-lastSq>.2){lastSq=t;squeak(1);slap(.8,.05)}react(.45,1)}
-  else if(n==='spin'){air(1,420,1900,.24);air(.6,1500,500,.2,.18);squeak(.8,.04);slap(.7,.3);react(.7,1.1)}
-  else if(n==='hurdle'){slap(1);LS.grunt(.7);air(1,350,1400,.32,.03);slap(1.25,.4);LS.hit(.3);squeak(.4,.42);react(.9,1.25)}
+  if(n==='juke'){if(t-lastSq>.2){lastSq=t;rip(1);slap(.8,.05)}react(.45,1)}
+  else if(n==='spin'){air(1,420,1900,.24);air(.6,1500,500,.2,.18);rip(.8,.04);slap(.7,.3);react(.7,1.1)}
+  else if(n==='hurdle'){slap(1);LS.grunt(.7);air(1,350,1400,.32,.03);slap(1.25,.4);LS.hit(.3);rip(.4,.42);react(.9,1.25)}
   else if(n==='highstep'){for(let i=0;i<4;i++)slap(.7,i*.13);laugh(.05,.2);crew('ay',3,.045,.35,{up:1.2,end:1})}
   else if(n==='spike'){LS.hit(1);noise(SFXB,t,.03,{f:1500,q:.8,g:.3,a:.001,s:.3,r:.04});[.34,.6,.78].forEach((d,i)=>{tone(SFXB,t+d,175-i*12,.05,{type:'sine',to:85,g:.18/(i+1),a:.001,s:.4,r:.04});noise(SFXB,t+d,.015,{f:1200,q:1,g:.08/(i+1),a:.001,s:.3,r:.02})});crew('oh',5,.06,.5,{wait:.05,up:1.3})}}};
 
@@ -38,17 +40,17 @@ window.groan=l=>crew('oh',4,.055*l,.85,{up:.95,end:.58});
 window.cheer=(l,d)=>{if(!now())return;d=d||1.6;crew('ay',Math.round(2+l*3),.05*l,d*.35,{up:1.25,end:.95});if(l>.7)crew('ah',4,.045*l,d*.4,{wait:.45,up:1.15});claps(d*.9,.06*l,.25);noise(SFXB,now(),d,{pink:1,f:1100,q:.7,g:.13*l,a:.2,s:.8,dc:d*.5,r:d*.6})};
 window.chime=()=>{};
 const S_=(k,f)=>{const o=SFX[k];SFX[k]=function(...a){if(now())f.call(this,o,...a)}};
-S_('hut',()=>{const t=now();voice(t+.01,165,.09,'ah',.09,{a:.008,r:.05,up:1.1,end:.7});slap(.8,.08)});
-S_('thr',(o,b)=>{air(b?.75:.5,480,b?3000:2100,b?.15:.24);slap(.3)});
-S_('catch',()=>{slap(1.5);noise(SFXB,now()+.012,.03,{ft:'lowpass',f:850,g:.22,a:.001,s:.4,r:.03});slap(.5,.07)});
-S_('hand',()=>{slap(.9);slap(.45,.06)});
+S_('hut',()=>{const t=now();voice(t+.01,165,.09,'ah',.09,{a:.008,r:.05,up:1.1,end:.7});pat(.8,.08)});
+S_('thr',(o,b)=>{air(b?.75:.5,480,b?3000:2100,b?.15:.24);pat(.3)});
+S_('catch',()=>{pat(1.5);noise(SFXB,now()+.012,.03,{ft:'lowpass',f:850,g:.22,a:.001,s:.4,r:.03});pat(.5,.07)});
+S_('hand',()=>{pat(.9);pat(.45,.06)});
 S_('flag',()=>{const t=now();for(let i=0;i<4;i++)noise(SFXB,t+i*.016,.014,{f:3400-i*350,q:1.6,g:.2-i*.025,a:.001,s:.5,r:.012});noise(SFXB,t+.06,.13,{f:2600,f2:900,q:1.4,g:.13,a:.01,s:.6,r:.06});tone(SFXB,t,900,.03,{type:'triangle',to:260,g:.09,a:.001,s:.4,r:.02})});
-S_('squeak',()=>{const t=now();if(t-lastSq<.1)return;lastSq=t;squeak(1.15);slap(.9,.05);squeak(.6,.13)});
-S_('stutter',()=>{lastSq=now();[0,.08,.16].forEach((d,i)=>{squeak(.6-i*.12,d);slap(.55,d+.02)})});
-S_('burst',()=>{squeak(.6);air(.8,380,1700,.3);LS.grunt(.6);[0,.09,.18].forEach(d=>slap(.6,d))});
+S_('squeak',()=>{const t=now();if(t-lastSq<.1)return;lastSq=t;rip(1.15);slap(.9,.05);rip(.6,.13)});
+S_('stutter',()=>{lastSq=now();[0,.08,.16].forEach((d,i)=>{rip(.6-i*.12,d);slap(.55,d+.02)})});
+S_('burst',()=>{rip(.6);air(.8,380,1700,.3);LS.grunt(.6);[0,.09,.18].forEach(d=>slap(.6,d))});
 S_('whoosh',()=>air(.6,1500,420,.2));
 S_('miss',()=>{air(.7,1500,420,.2);react(.8,1)});
-S_('tackle',o=>{LS.hit(.55);squeak(.5,.03);o.call(SFX)});
+S_('tackle',o=>{LS.hit(.55);rip(.5,.03);o.call(SFX)});
 S_('sack',o=>{LS.hit(1);LS.grunt(1);o.call(SFX)});
 S_('bump',()=>{LS.hit(.5);LS.grunt(.4)});
 

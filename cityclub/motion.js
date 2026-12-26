@@ -1,6 +1,6 @@
 // How the players move. Every step is really taken: a foot lands, stays on that spot of grass while the body passes over
 // it, then swings to where the next step has to land. Leaning, arm swing, reaching for the ball and diving are layered on top.
-// Everything here is in the body's own metres (field yards / FIGURE.SCALE). Blacktop players move like water: a long rolling
+// Everything here is in the body's own metres (field yards / FIGURE.SCALE). City Club players move like water: a long rolling
 // stride, hips that sway, shoulders and arms that arrive a beat late, deep leans, floating hurdles and spins that never stop dead.
 (function(){
 const {Vector3:V3,Quaternion:Q4}=THREE,{Figure,SCALE,O,LEN,X,Y,Z}=FIGURE,PI=Math.PI;

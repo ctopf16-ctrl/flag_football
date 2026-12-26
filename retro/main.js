@@ -1,6 +1,6 @@
 // Start-up and the main loop. The rules tick 60 times a second of game time, and game time runs a little fast here (PACE); the frames in between are blended in field.js.
 (function(){
-const PACE=1.12;let last=0,acc=0;
+const PACE=1.2;let last=0,acc=0;
 // Phones say they were turned before the page has its new shape, and sometimes don't say so at all. So every frame checks the
 // real size, and a play waits while the phone is upright.
 let sw=0,shh=0,hold=0,wasUp=false;const upright=window.matchMedia?matchMedia('(orientation:portrait)'):{matches:false};

@@ -128,23 +128,30 @@ const C={x:10,z:0,h:26,p:1.16,w:0,vx:0,vz:0,vh:0,vp:0,vw:0,sh:0,gx:10,gz:0,gh:26
 // moves only as far as it has to. So a snap, a handoff or a juke doesn't drag the whole field around.
 const F={x:0,z:0,h:26,x0:0,z0:0,ball:null};let line={L:0,lo:-6,hi:6};
 const hold=(a,lo,hi)=>lo>hi?(lo+hi)/2:clamp(a,lo,hi);
-const lineup=(asp,min)=>{const h=Math.max(min,36/asp);return{x:line.L+h*asp*.5-Math.max(9.5,h*asp*.21),h}}; // the offense on the left, open grass on the right
+// What the tilted camera really sees of the ground: WK yards across for each yard of h (times the screen shape), NB yards of h below the middle, FT above it.
+const HF=FOV*PI/360,WK=Math.sin(PIT),SD=Math.sin(PIT)**2/(2*Math.tan(HF)),SR=Math.sin(PIT)*Math.cos(PIT)/(2*Math.tan(HF)),NB=SR-SD/Math.tan(PIT+HF),FT=SD/Math.tan(PIT-HF)-SR;
+const NEAR=13.9,WIDE=27,LOSAT=.35; // NEAR: the near sideline (12.5) and a strip past it stay in view. WIDE: the h that shows the field from sideline to sideline. LOSAT: how far across the screen the line of scrimmage sits
+const nearZ=(z,h)=>Math.max(z,NEAR-NB*h);
+// pull back for a deep ball and the camera backs off with you: it always shows the spot you're aiming at and some grass past it
+const aimView=L=>{if(!aim||G.phase!=='live')return null;const y=aimTarget(aim)[1];return{hi:L+Math.min(66,y+4+Math.max(0,y)*.16),out:clamp((y-14)*.14,0,4.5)}};
+const lineup=(asp,min)=>{const h=Math.max(min,WIDE,36/asp),w=h*asp*WK;return{x:line.L+w*(.5-LOSAT),h}}; // room behind the quarterback, open grass on the right
+const RUNH=25.5,runZ=(z,at,h)=>Math.min(nearZ(z,h),Math.max(z,at-3.6+FT*h)); // near sideline in view, unless that would cut off whoever has the ball on the far side
 function goal(){const ph=G.phase,asp=W2/H2,L=G.los,fit=(h,w)=>Math.max(h,w/asp); // h, w: yards that must be visible down and across the screen
- if(ph==='title'){const off=asp>1.4?1.5:0;return{x:TT.x-Math.cos(TT.w)*off,z:TT.z+Math.sin(TT.w)*off,h:asp>1.4?17:22,p:.3,w:TT.w}}
- if(ph==='call'||ph==='final'){line={L,lo:-6,hi:6};const l=lineup(asp,26);F.x=ph==='final'?clamp(L+6,2,68):l.x;F.z=2.6;F.h=l.h;return{x:F.x,z:F.z,h:F.h,p:PIT,r:2.6}}
- if(ph==='pre'||cut&&QBP&&ph!=='dead'){const zs=IDS.map(i=>P.pos[i][0]-12.5);line={L,lo:Math.min(...zs,-6),hi:Math.max(...zs,6)};const l=lineup(asp,clamp(line.hi-line.lo+8.5,23.5,29));F.x=l.x;F.h=l.h;F.z=(line.lo+line.hi)/2*.9-.6;if(ph==='pre')return{x:F.x,z:F.z,h:F.h,p:PIT,r:2.6+clamp((Math.abs(C.x-F.x)-8)*.15,0,1.2)}}
- const c=CARRIER&&carrierObj().pos,front=h=>h*asp*.16,back=h=>h*asp*.5-5.5; // how far the camera may sit ahead of the runner
- if(ph==='dead'){const s=loose?loose.spot:ballPos,lay=grab&&grab.dive&&!tdOn;F.h=fit(tdOn?15.5:lay?17:20,24);F.x=hold(F.x,s.x-2,s.x+3);F.z=clamp(hold(F.z,s.z*.86-.8,s.z*.86+.8),-9.5,9.5);return{x:F.x,z:F.z,h:F.h,p:tdOn?.94:PIT-.04,r:1.7}}
- if(c){const h=fit(23.5,31),x=L+c[1],z=(c[0]-12.5)*.72;F.h=h;F.x=hold(F.x,x+front(h),x+back(h));F.z=clamp(hold(F.z,z-1.6,z+1.6),-6,6);return{x:F.x,z:F.z,h,p:PIT,r:2.7,rz:2}}
+ if(ph==='title'){const off=asp>1.4?1.5:0;return{x:TT.x-Math.cos(TT.w)*off,z:TT.z+Math.sin(TT.w)*off,h:asp>1.4?17:22,p:.3,w:TT.w,r:9}}
+ if(ph==='call'||ph==='final'){line={L,lo:-6,hi:6};const l=lineup(asp,26);F.x=ph==='final'?clamp(L+6,2,68):l.x;F.z=nearZ(2,l.h);F.h=l.h;return{x:F.x,z:F.z,h:F.h,p:PIT,r:2.6}}
+ if(ph==='pre'||cut&&QBP&&ph!=='dead'){const zs=IDS.map(i=>P.pos[i][0]-12.5);line={L,lo:Math.min(...zs,-6),hi:Math.max(...zs,6)};const l=lineup(asp,clamp(line.hi-line.lo+8.5,23.5,29));F.x=l.x;F.h=line.h=l.h;F.z=nearZ((line.lo+line.hi)/2*.9-.6,F.h);if(ph==='pre')return{x:F.x,z:F.z,h:F.h,p:PIT,r:2.6+clamp((Math.abs(C.x-F.x)-8)*.15,0,1.2)}}
+ const c=CARRIER&&carrierObj().pos,front=h=>h*asp*WK*.15,back=h=>h*asp*WK*.5-7; // how far the camera may sit ahead of the runner
+ if(ph==='dead'){const s=loose?loose.spot:ballPos,lay=grab&&grab.dive&&!tdOn;F.h=fit(tdOn?15.5:lay?22:24,24);F.x=hold(F.x,s.x-2,s.x+3);F.z=clamp(hold(F.z,s.z*.86-.8,s.z*.86+.8),-9.5,9.5);if(!tdOn)F.z=runZ(F.z,s.z,F.h);return{x:F.x,z:F.z,h:F.h,p:tdOn?.94:PIT-.04,r:1.7}}
+ if(c){const h=fit(RUNH,31),x=L+c[1],z=(c[0]-12.5)*.72;F.h=h;F.x=hold(F.x,x+front(h),x+back(h));F.z=runZ(clamp(hold(F.z,z-1.6,z+1.6),-6,6),c[0]-12.5,h);return{x:F.x,z:F.z,h,p:PIT,r:2.7,rz:2}}
  if(BALL.st==='air'){if(F.ball!==BALL){F.ball=BALL;F.x0=F.x;F.z0=F.z} // slide over to where a runner would be framed, so the catch itself changes nothing
-  const f=ss(0,.85,clamp((T-BALL.t0)/BALL.T,0,1)),h=Math.max(F.h-(F.h-fit(23.5,31))*f,0),x=L+BALL.to[1],z=(BALL.to[0]-12.5)*.72;F.x=lerp(F.x0,hold(F.x0,x+front(h),x+back(h)),f);F.z=lerp(F.z0,clamp(hold(F.z0,z-1.6,z+1.6),-6,6),f);return{x:F.x,z:F.z,h,p:PIT,r:2.7}}
+  const f=ss(0,.85,clamp((T-BALL.t0)/BALL.T,0,1)),h=Math.max(F.h-(F.h-fit(RUNH,31))*f,0),x=L+BALL.to[1],z=(BALL.to[0]-12.5)*.72;F.x=lerp(F.x0,hold(F.x0,x+front(h),x+back(h)),f);F.z=lerp(F.z0,runZ(clamp(hold(F.z0,z-1.6,z+1.6),-6,6),BALL.to[0]-12.5,h),f);return{x:F.x,z:F.z,h,p:PIT,r:2.7}}
  let lo=L+QBP.pos[1]-4,hi=L+14,zl=-6,zh=6;IDS.forEach(i=>{const p=OFF[i].pos;hi=Math.max(hi,Math.min(L+32,L+p[1]+3.5));zl=Math.min(zl,p[0]-12.5);zh=Math.max(zh,p[0]-12.5)});
- if(aim){const t=aimTarget(aim);hi=Math.max(hi,Math.min(L+44,L+t[1]+3.5))}
- const h=F.h=clamp(Math.max(F.h,(hi-lo)/asp/.96),23.5,Math.max(36,36/asp)),w=h*asp*.48;F.x=hold(F.x,hi-w,lo+w);F.z=hold(F.z,zh+2.5-h*.5,zl-2.5+h*.5);return{x:F.x,z:F.z,h,p:PIT,r:2.3}}
+ const av=aimView(L),k=asp*WK*.95,far=Math.max(44,48/asp);F.h=clamp((hi-lo)/k,Math.max(WIDE,line.h||0),far);if(av){F.h=clamp(Math.max(F.h+av.out,(av.hi-lo)/k,(av.hi-L)/.72/k),F.h,52);hi=Math.max(hi,av.hi)}
+ const h=F.h,w=h*k*.5;F.x=hold(F.x,hi-w,lo+w);F.z=nearZ(hold(F.z,zh+2.5-h*NB,zl-2.5+h*NB),h);return{x:F.x,z:F.z,h,p:PIT,r:av?2.8:2.3,rh:av?2.6:0}}
 // The camera chases a softened copy of the goal, so it eases into a move as well as out of it
 function sd(k,vk,to,r,dt){const w=r*2,x=C[k]-to,e=1/(1+w*dt+.48*w*w*dt*dt+.235*(w*dt)**3),t=(C[vk]+w*x)*dt;C[vk]=(C[vk]-w*t)*e;C[k]=to+(x+t)*e}
 function moveCam(dt){const ph0=G.phase;fill.intensity=ph0==='title'?2.5:1.4;const g=goal();g.w=g.w||0;if(cut){Object.assign(C,{x:g.x,z:g.z,h:g.h,p:g.p,w:g.w,gx:g.x,gz:g.z,gh:g.h,vx:0,vz:0,vh:0,vp:0,vw:0});cut=false}
- else if(dt>0){const rz=g.rz||g.r;C.gx=damp(C.gx,g.x,g.r*2.6,dt);C.gz=damp(C.gz,g.z,rz*2.6,dt);C.gh=damp(C.gh,g.h,4,dt);sd('x','vx',C.gx,g.r,dt);sd('z','vz',C.gz,rz,dt);sd('h','vh',C.gh,G.phase==='dead'?1.9:1.5,dt);sd('p','vp',g.p,1.4,dt);sd('w','vw',g.w,2,dt)}
+ else if(dt>0){const rz=g.rz||g.r;C.gx=damp(C.gx,g.x,g.r*2.6,dt);C.gz=damp(C.gz,g.z,rz*2.6,dt);C.gh=damp(C.gh,g.h,g.rh?7:4,dt);sd('x','vx',C.gx,g.r,dt);sd('z','vz',C.gz,rz,dt);sd('h','vh',C.gh,g.rh||(G.phase==='dead'?1.9:1.5),dt);sd('p','vp',g.p,1.4,dt);sd('w','vw',g.w,2,dt)}
  if(shake>0){if(!CALM&&shake>3)C.sh=Math.max(C.sh,shake*.011);shake=0}C.sh*=Math.exp(-7*dt);const s=Math.sin(time*31)*C.sh,s2=Math.cos(time*27)*C.sh; // only a pulled flag, a sack or a score, and only a nudge
  const d=C.h*Math.sin(C.p)/(2*Math.tan(FOV*PI/360)),r=Math.cos(C.p)*d;cam.position.set(C.x+Math.sin(C.w)*r+s,Math.sin(C.p)*d,C.z+Math.cos(C.w)*r+s2);cam.lookAt(C.x+s,ph0==='title'?1.35:0,C.z+s2);cam.updateMatrixWorld();
  const e=clamp(C.h*W2/H2*.56,9,34),S=sun.shadow.camera;sun.target.position.set(C.x,0,C.z);sun.position.set(C.x+SUN.x*60,SUN.y*60,C.z+SUN.z*60);if(Math.abs(S.right-e)>e*.06){S.left=-e;S.right=e;S.top=e*.8;S.bottom=-e*.8;S.updateProjectionMatrix()}}
@@ -324,7 +331,7 @@ window.SCENE={
   if(ph==='run'&&wasPh==='air')landed();
   if(ph!=='dead'){if(ph!=='call')loose=null;tdOn=false;scorer=null;how=''}
   if(ph==='live'&&wasPh==='pre')snapAt=time;if(ph==='air'&&wasPh==='live'){thrT=0;thrTo=BALL.to} // a quick catch replaces BALL while he is still following through
-  if(ph!==wasPh&&(ph==='title'||wasPh==='title')){cut=true;fresh();act.forEach(A=>{if(wasPh==='title'){A.x=-999;A.b.fresh=1}})}if(ph==='call'&&wasPh==='final')fresh();if(ph==='call'&&wasPh!=='call')stampWear();const lv=ph==='live'||ph==='air'||ph==='run'||ph==='dead';act.forEach(A=>{A.b.live=lv;A.b.focus=A.k===(carr()||'Q')});if((ph==='call'||ph==='pre')&&wasPh!==ph&&Math.abs(C.x-G.los-15)>(ph==='call'?22:12))cut=true;wasPh=ph;
+  if(ph!==wasPh&&(ph==='title'||wasPh==='title')){cut=true;fresh();act.forEach(A=>{if(wasPh==='title'){A.x=-999;A.b.fresh=1}})}if(ph==='call'&&wasPh==='final')fresh();if(ph==='call'&&wasPh!=='call')stampWear();const lv=ph==='live'||ph==='air'||ph==='run'||ph==='dead';act.forEach(A=>{A.b.live=lv;A.b.focus=A.k===(carr()||'Q')});if((ph==='call'||ph==='pre')&&wasPh!==ph&&Math.abs(C.x-G.los-8)>(ph==='call'?22:12))cut=true;wasPh=ph;
   if(hitT>0)hitT-=rdt;const slow=ph==='dead'&&hitT>0?.3:1,dt=Math.min(.05,(['live','air','run','dead'].includes(ph)?gdt:rdt)*slow);time+=dt;thrT+=dt;
   if(P!==routeP)buildRoutes();const pre=ph==='pre';routeG.visible=pre||ph==='live'&&time-snapAt<.35;routeG.position.x=G.los;RT.forEach(m=>{m.material.uniforms.r.value=(time-routeAt)*34;m.material.uniforms.o.value=pre?.95:clamp(1-(time-snapAt)/.35,0,1)});
   const play=['pre','live','air','run','dead'].includes(ph);losM.visible=play;ltgM.visible=(play||ph==='call')&&G.line===35&&G.mode!=='pat'&&!G.practice;losM.position.x=G.los;ltgM.position.x=35;

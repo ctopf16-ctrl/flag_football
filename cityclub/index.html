@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="City Club">
+<meta name="theme-color" content="#14263a">
+<meta name="description" content="City Club: a casual club team playing flag football on a city park field.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>City Club | Flag Bowl</title>
+<script>
+(function(){var mq=function(q){try{return window.matchMedia(q).matches}catch(e){return false}};
+ var touch=mq('(pointer:coarse)')||(!mq('(pointer:fine)')&&navigator.maxTouchPoints>0),c=document.documentElement.classList;c.add(touch?'touch':'desktop');c.add(touch?'in-touch':'in-mouse')})();
+</script>
+<link rel="preload" href="barlow-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+ <canvas id="cv" aria-label="Football field"></canvas>
+ <canvas id="lay" aria-hidden="true"></canvas>
+ <div id="hud">
+  <div id="score"></div>
+  <div id="down"></div>
+  <div id="tip" role="status"></div>
+  <button class="ib" id="bul" aria-label="Bullet pass"></button>
+ </div>
+ <div id="preBar"><button class="ib" id="chg" aria-label="Change play"></button><button class="ib" id="flip" aria-label="Flip play"></button></div>
+ <div id="call"><div id="tabs"></div><div id="cards"></div></div>
+ <div id="big" role="status"></div>
+ <div id="banner"><div id="bBtns"></div></div>
+ <div id="title"><div class="tt"><h1>City Club</h1>
+  <p>5 on 5. Call it, throw it, run it.</p><div id="lvl" role="group" aria-label="Level"></div><button class="go" id="start"><span>Play</span></button></div><a href="../">Other versions</a></div>
+ <button class="ib" id="gear" aria-label="Menu"></button>
+ <div id="sheet"></div>
+</div>
+<div id="rotate"><i></i>Turn your phone</div>
+<div id="loader"></div>
+<!-- the shared rules also wire up the play maker of the other versions; it isn't part of this one, so it gets these stand-ins -->
+<div hidden><canvas id="mk"></canvas><div id="mkPanel"></div><input id="mkName"><div id="mkCat"></div><button id="mkBack"></button><button id="mkUndo"></button><button id="mkOpen"></button><button id="mkSave"></button><button id="mkTry"></button><div id="maker"></div><div id="vPick"></div><div id="season"></div></div>
+
+<script src="../overhead/vendor/three.js"></script>
+<script>const cv=document.querySelector('#cv');</script>
+<script src="../3d/engine.js"></script>
+<script src="../3d/audio.js"></script>
+<script src="sound.js"></script>
+<script src="players.js"></script>
+<script src="cast.js"></script>
+<script src="figure.js"></script>
+<script src="motion.js"></script>
+<script src="world.js"></script>
+<script src="post.js"></script>
+<script src="field.js"></script>
+<script src="ui.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

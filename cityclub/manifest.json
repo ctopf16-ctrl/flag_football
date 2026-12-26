@@ -1,13 +1,13 @@
 {
-  "name": "Flag Bowl Blacktop",
-  "short_name": "Blacktop",
-  "description": "Street flag football on a fenced city lot at night.",
+  "name": "Flag Bowl City Club",
+  "short_name": "City Club",
+  "description": "A casual club team playing flag football on a city park field.",
   "start_url": "./",
   "scope": "../",
   "display": "fullscreen",
   "orientation": "landscape",
-  "background_color": "#0d1015",
-  "theme_color": "#0d1015",
+  "background_color": "#14263a",
+  "theme_color": "#14263a",
   "icons": [
     {
       "src": "icons/icon-192.png",
