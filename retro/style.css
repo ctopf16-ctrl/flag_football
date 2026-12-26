@@ -8,6 +8,7 @@
  --edge:0 calc(var(--p)*-1) 0 var(--ink),0 var(--p) 0 var(--ink),calc(var(--p)*-1) 0 0 var(--ink),var(--p) 0 0 var(--ink)}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 [hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{height:100%;overflow:hidden;background:var(--ink);touch-action:none;overscroll-behavior:none}
 body{font:400 calc(var(--p)*11)/1 "Jersey 10",system-ui,sans-serif;color:var(--paper);-webkit-font-smoothing:none}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}

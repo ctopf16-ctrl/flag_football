@@ -125,7 +125,7 @@ float skinK=0.,shine=0.;`)
  outgoingLight=mix(col*sc,col*uKey,key);
  outgoingLight=mix(outgoingLight,INK,smoothstep(.36,.3,vAo)*.55);
  float sp=dot(nn,normalize(ld+vv));outgoingLight+=(skinK*.10*step(.93,sp)+shine*.35*step(.9,sp))*step(.1,lit);
- float rim=(1.-ndv)*(.45+.55*dot(nn,normalize(vec3(.8,.55,-.2))));outgoingLight=mix(outgoingLight,uRim*(.55+.6*col)+.08*uRim,smoothstep(.40,.45,rim)*.9*uRimK*(1.-line));
+ float rim=(1.-ndv)*(.45+.55*dot(nn,normalize(vec3(.8,.55,-.2))));outgoingLight=mix(outgoingLight,uRim*(.55+.6*col)+.08*uRim,smoothstep(.47,.52,rim)*.85*uRimK*(1.-line));
  float rim2=(1.-ndv)*(.45+.55*dot(nn,normalize(vec3(-.9,.1,-.2))));outgoingLight+=vec3(.02,.20,.22)*smoothstep(.46,.5,rim2)*uRimK*(.4+col);
  #include <opaque_fragment>`)};return m}
 function depthMat(){const m=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});m.onBeforeCompile=s=>{s.uniforms.uB=uni.uB;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HEADV).replace('#include <begin_vertex>','vec3 transformed=(skinM()*vec4(position,1.)).xyz;')};return m}

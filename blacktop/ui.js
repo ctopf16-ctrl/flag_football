@@ -46,7 +46,7 @@ window.banner=(t,s,btns)=>{if(G.phase!=='dead'&&G.phase!=='final')return;
  else if(/^TOUCHDOWN/.test(t)&&btns.length===2)labels=['+1','+2'];
  else if(/ BALL$/.test(t)){const m=s.match(/\+(\d)/);big(`<small>Away ball</small>${m?'+'+m[1]:/INTERCEPTED/.test(s)?'Picked off':'Stopped'}`,m?'':'w');wait=1.15}
  else if(/^HALF/.test(t)){big('Halftime','w');wait=1}
- else wait=.35;
+ else wait=/^DIVING/.test(t)?1:/^INCOMPLETE/.test(t)?.6:.35; // long enough to see him come up with it, or see the ball hit the ground
  btns.forEach(([l,f],i)=>{const b=document.createElement('button');b.className='go btn';b.innerHTML=`<span>${labels[i]}</span>`;b.onclick=e=>{e.stopPropagation();unlockAudio();autoT=0;hush();f()};box.appendChild(b)});
  B.className='on'+(wait?' quiet':'');autoT=wait};
 $('#banner').addEventListener('click',()=>{if(autoT>0){unlockAudio();next()}}); // a tap skips ahead

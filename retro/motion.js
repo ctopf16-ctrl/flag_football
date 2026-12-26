@@ -65,17 +65,20 @@ const P={
 
 class Body{
  constructor(){this.f=new Figure();this.reset(0,0,0)}
- reset(x,z,h){Object.assign(this,{x,z,h,vx:0,vz:0,ax:0,az:0,ph:Math.random(),py:.02,tx:0,ty:0,tz:0,hx:0,hy:0,lx:0,lz:0,hw:0,prone:0,w:.12,st:.03,tuck:0,seed:Math.random()*9,time:Math.random()*9,run:0,roll:0,air:0,side:1,thr:9,cw:0,sp:0,gas:0,hop:0,sq:1,roll:0,mw:0,mv:'',mt:1,md:1,xw:0,xt:0,xk:'',X:{},kick:0});
+ reset(x,z,h){Object.assign(this,{x,z,h,vx:0,vz:0,ax:0,az:0,ph:Math.random(),py:.02,tx:0,ty:0,tz:0,hx:0,hy:0,lx:0,lz:0,hw:0,prone:0,w:.12,st:.03,tuck:0,seed:Math.random()*9,time:Math.random()*9,run:0,roll:0,air:0,side:1,thr:9,cw:0,sp:0,gas:0,hop:0,sq:1,roll:0,mw:0,mv:'',mt:1,md:1,xw:0,xt:0,xk:'',X:{},kick:0,turnA:0,lay:0});
   this.J={L:[0,.15,.2,.3],R:[0,.15,.2,.3]};this.ik={L:0,R:0,l:v(),r:v()};this.feet=[1,-1].map(s=>({s,p:v(x+Math.cos(h)*s*.12,ANK,z-Math.sin(h)*s*.12),from:v(),u:1,dur:.2,pitch:0,yaw:h,plant:1}));this.hq=q();this.fresh=1;
   this.flags=[1,-1].map(s=>({s,p:Array.from({length:6},()=>v()),o:Array.from({length:6},()=>v()),init:0}))}
  // where he is this frame (yards), which way he faces, and what he's doing
  // c: {pose, look:V3|null (metres), aim: chest direction|null, hands:'chest'|'cock'|'throw'|'catch'|'carry'|'give'|null, ball:V3, prone:0..1, reach:V3, dt}
+ // 'meet' puts both hands around c.pt, a point in the world. 'hug' puts them around c.at, a point measured from the chest.
+ // A dive sets how far he has tipped over itself (c.pr) and can roll him off his stomach (c.roll).
  step(px,pz,face,c,dt){
   const f=this.f,x=px/SCALE,z=pz/SCALE;this.time+=dt;
   if(this.fresh||Math.hypot(x-this.x,z-this.z)>1.7){const s=this.seed;if(!this.fresh||1){this.reset(x,z,face);this.seed=s}this.fresh=0}
   if(dt>1e-5){const vx=(x-this.x)/dt,vz=(z-this.z)/dt,ovx=this.vx,ovz=this.vz;this.vx=ease(ovx,cl(vx,-12,12),24,dt);this.vz=ease(ovz,cl(vz,-12,12),24,dt);this.ax=ease(this.ax,(this.vx-ovx)/dt,14,dt);this.az=ease(this.az,(this.vz-ovz)/dt,14,dt)}
   this.x=x;this.z=z;const sp=Math.hypot(this.vx,this.vz),yv=this.sp=sp*VK,run=this.run=ss(1.1,4.6,yv),mv=ss(.25,1,yv);
-  const po=P[c.pose]||P.stand,pr=this.prone=ease(this.prone,c.prone||0,c.prone?17:9,dt),up=1-pr;
+  const po=P[c.pose]||P.stand,pr=this.prone=c.pr!=null?c.pr:ease(this.prone,c.prone||0,c.prone?17:this.lay?5.5:9,dt),up=1-pr;
+  if(c.pr!=null)this.lay=1;else if(pr<.04)this.lay=0;const rl_=this.turnA=ease(this.turnA,(c.roll||0)*(c.prone?1:0),c.roll?7:5,dt),rk=Math.min(1,Math.abs(rl_)/1.6)*pr;
   this.gas=cl(this.gas+(yv>3?.13*(yv/6):-.055)*dt,0,1);
   // turn: quick on his feet, slower when planted
   const dh=wrap(face-this.h),oh=this.h;this.h=wrap(this.h+dh*(1-Math.exp(-(c.turn||13)*dt)));this.hw=ease(this.hw,dt>0?wrap(this.h-oh)/dt:0,12,dt);
@@ -133,13 +136,13 @@ class Body{
   // pelvis: heading, lean, a little hip turn and drop with every step. Diving tips him forward until he's flat
   const cyc=mv*(go?1:0),hipT=Math.cos(mid)*(.1+run*.16)*cyc;
   qy(h+(ay?cl(this.ty,-1,1)*.45:0)*(1-run*.5)-hipT*.0,qb);qc.setFromAxisAngle(X,pr*1.42);
-  const pel=f.p[0],pq=f.q[0];pq.copy(qa).multiply(qb).multiply(qc);qy(hipT,qd);pq.multiply(qd);qd.setFromAxisAngle(Z,Math.cos(mid)*.07*cyc);pq.multiply(qd);
-  const airc=c.air||0;pel.set(x+this.lx*.42*up,lerp(y0,.17*K+airc,pr),z+this.lz*.42*up);
+  const pel=f.p[0],pq=f.q[0];pq.copy(qa).multiply(qb).multiply(qc);qy(hipT+rl_*pr,qd);pq.multiply(qd);qd.setFromAxisAngle(Z,Math.cos(mid)*.07*cyc);pq.multiply(qd);
+  const airc=c.air||0;pel.set(x+this.lx*.42*up,lerp(y0,.17*K+airc+rk*.05,pr),z+this.lz*.42*up);
   // spine and chest counter-rotate against the hips
-  const yR=(ay?this.ty*.62:this.ty)-hipT*2.1;qc.setFromAxisAngle(X,this.tx*.45*up-pr*.12);qy(yR*.45,qb);qc.premultiply(qb);f.child(1,0,O.spine,qd.copy(pq).multiply(qc));
-  qc.setFromAxisAngle(X,this.tx*.55*up-pr*.18+br*.014);qy(yR*.55,qb);qc.premultiply(qb);qd.copy(f.q[1]).multiply(qc);qc.setFromAxisAngle(Z,-Math.cos(mid)*.05*cyc);qd.multiply(qc);f.child(2,1,O.chest,qd);
+  const yR=(ay?this.ty*.62:this.ty)-hipT*2.1;qc.setFromAxisAngle(X,this.tx*.45*up-pr*.12+rk*.3);qy(yR*.45,qb);qc.premultiply(qb);f.child(1,0,O.spine,qd.copy(pq).multiply(qc));
+  qc.setFromAxisAngle(X,this.tx*.55*up-pr*.18+rk*.36+br*.014);qy(yR*.55,qb);qc.premultiply(qb);qd.copy(f.q[1]).multiply(qc);qc.setFromAxisAngle(Z,-Math.cos(mid)*.05*cyc);qd.multiply(qc);f.child(2,1,O.chest,qd);
   // head: looks where the play is, as far as a neck turns
-  const cq=f.q[2];t1.copy(O.head).applyQuaternion(cq).add(f.p[2]);let hy=0,hx=lerp(po.hx,-.14-run*.3,mv)-pr*.75;
+  const cq=f.q[2];t1.copy(O.head).applyQuaternion(cq).add(f.p[2]);let hy=0,hx=lerp(po.hx,-.14-run*.3,mv)-pr*.75+rk*.9;
   if(c.look){t2.copy(c.look).sub(t1);qa.copy(cq).invert();t2.applyQuaternion(qa);if(t2.lengthSq()>.04){hy=cl(Math.atan2(t2.x,t2.z),-1.25,1.25);if(ek)hy*=1-ex;hx=lerp(hx,cl(-Math.atan2(t2.y,Math.hypot(t2.x,t2.z)),-.8,.7),.6)}}
   hy+=ev('hy');if(E.hx!=null)hx=lerp(hx,E.hx,ex);hx-=wHi*.1+wSp*.1;if(this.mv==='spin')hy=lerp(hy,-mdS*1.1*Math.sin(2*PI*mu),wSp); // eyes stay on the field as he turns
   spr(this,'hy',hy,14,.62,dt);spr(this,'hx',hx,14,.62,dt);qa.setFromAxisAngle(X,this.hx);qy(this.hy,qb);qb.multiply(qa);f.child(3,2,O.head,qd.copy(cq).multiply(qb));
@@ -163,6 +166,8 @@ class Body{
    else if(H==='cock'){if(side<0)loc(-.36,.36+.012*wave(this.time,1.6),-.2);else loc(.16,.26,.42)}
    else if(H==='throw'){const u=cl(c.t/.34,0,1);if(side<0){const w=u<.35?u/.35:1,e=u<.35?0:(u-.35)/.65;loc(lerp(lerp(-.36,-.12,w),.24,e),lerp(lerp(.36,.52,Math.sin(w*PI/2)),-.34,e),lerp(lerp(-.2,.52,w),.26,e))}else loc(lerp(.16,.34,u),lerp(.26,-.08,u),lerp(.42,-.12,u))}
    else if((H==='catch'||H==='give')&&c.ball&&(H==='catch'||side===(c.gs||-1))){t4.copy(f.p[i]);tg.copy(c.ball);tg.x+=ch*side*.05;tg.z-=sh*side*.05;want=1;const d=tg.distanceTo(t4);if(d>.52){tg.sub(t4).multiplyScalar(.52/d).add(t4)}}
+   else if(H==='meet'&&c.pt){const mr=(LEN.UA+LEN.FA)*.96;t4.copy(f.p[i]);tg.set(side*.1,0,0).applyQuaternion(cq).add(c.pt);want=1;const d=tg.distanceTo(t4);if(d>mr)tg.sub(t4).multiplyScalar(mr/d).add(t4)}
+   else if(H==='hug'){const mr=(LEN.UA+LEN.FA)*.96;loc(side*.1,c.at.y,c.at.z);if(tg.y<.12)tg.y=.12;t4.copy(f.p[i]);const d=tg.distanceTo(t4);if(d>mr)tg.sub(t4).multiplyScalar(mr/d).add(t4)}
    else if(H==='pocket')loc(side*.05,side===this.side?-.1:.1,.2);
    else if(hold){if(this.mv==='highstep'&&wHi>.4)loc(side*.3,.42+.04*air_,.22);else if(this.mv==='spin')loc(side*.1,-.02,.21);else loc(side*.25,-.07+air_*.012*run,.2)}
    else if(this.mv==='spin'&&carry)loc(this.side*.02,.03,.27); // both arms wrap the ball
@@ -172,9 +177,9 @@ class Body{
     if(po.grip==='fold')loc(-side*.1,side>0?-.03:.02,side>0?.2:.235);
     else{want=1;if(po.grip==='hip')tg.set(side*.185,.075,.045).applyQuaternion(pq).add(pel);else{const kn=f.p[side>0?11:14];tg.set(ch*side*.02+sh*.075,.09,-sh*side*.02+ch*.075).add(kn)}}}
    const I=this.ik,cur=I[side>0?'l':'r'],o=I[k];
-   if(want){qa.copy(cq).invert();t4.copy(tg).sub(f.p[2]).applyQuaternion(qa);if(o<.02)cur.copy(f.p[i+2]).sub(f.p[2]).applyQuaternion(qa);cur.lerp(t4,1-Math.exp(-(H==='throw'?60:H==='catch'?28:24)*dt))}
+   if(want){qa.copy(cq).invert();t4.copy(tg).sub(f.p[2]).applyQuaternion(qa);if(o<.02)cur.copy(f.p[i+2]).sub(f.p[2]).applyQuaternion(qa);cur.lerp(t4,1-Math.exp(-(H==='throw'?60:H==='catch'?28:H==='meet'?17:24)*dt))}
    I[k]=ease(o,want,want?(H==='throw'?50:18):11,dt);
-   if(I[k]>.01){tg.copy(cur).applyQuaternion(cq).add(f.p[2]);t4.set(side*(H==='cock'||H==='throw'?.9:.75),H==='cock'&&side<0?-.1:-.55,-.45).applyQuaternion(cq);f.reach(i,tg,t4,LEN.UA,LEN.FA,-1,I[k])}
+   if(I[k]>.01){tg.copy(cur).applyQuaternion(cq).add(f.p[2]);if(H==='meet')t4.set(side*.45,-.9,-.2).applyQuaternion(cq);else t4.set(side*(H==='cock'||H==='throw'?.9:.75),H==='cock'&&side<0?-.1:-.55,-.45).applyQuaternion(cq);f.reach(i,tg,t4,LEN.UA,LEN.FA,-1,I[k])}
    f.q[i+2].copy(f.q[i+1])}
 
   // ---- legs
@@ -187,7 +192,7 @@ class Body{
    if(this.kick>.01&&s<0&&!go){const k=this.kick;t1.y+=.34*K*k;t1.x-=sh*.3*K*k;t1.z-=ch*.3*K*k;pt+=1.1*k}
    if(E.lift&&ex>.01){const l=E.lift[s>0?0:1]*ex;t1.y+=l*K;if(ek==='cele1'){t1.x-=sh*l*.7*K;t1.z-=ch*l*.7*K;pt+=l*3}else{t1.x+=sh*l*.35*K;t1.z+=ch*l*.35*K;pt+=l*.9}}
    if(chop&&up>.6){const l=.055*up1(cw*s)*(c.pose==='gun'?.35:1);t1.y+=l;pt+=l*4}
-   if(pr>.01){t2.set(s*.13,(-.74-(s>0?.05:-.02))*K,-.03-(c.down?(s>0?.0:.16):.05)).applyQuaternion(pq).add(pel);t2.y=Math.max(.08*K,t2.y);t1.lerp(t2,ss(0,1,pr))}
+   if(pr>.01){t2.set(s*.13,(-.74-(s>0?.05:-.02)+rk*(s>0?.2:.34))*K,-.03-(c.down?(s>0?.0:.16):.05)*(1-rk)+rk*(s>0?.2:.34)*K).applyQuaternion(pq).add(pel);t2.y=Math.max(.08*K,t2.y);t1.lerp(t2,ss(0,1,pr))}
    t3.set(sh+ch*s*.16,.12,ch-sh*s*.16);if(pr>.01){t4.set(s*.3,0,1).applyQuaternion(pq);t3.lerp(t4,pr)}f.reach(i,t1,t3,LEN.TH,LEN.SH,1,1);
    qy(o.yaw+s*.14,qa);qb.setFromAxisAngle(X,pt);qa.multiply(qb);if(pr>.01){qb.copy(f.q[i+1]);qc.setFromAxisAngle(X,.9);qb.multiply(qc);qa.slerp(qb,pr)}f.q[i+2].copy(qa)}
   this.cloth(dt)}

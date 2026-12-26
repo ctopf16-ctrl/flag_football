@@ -11,6 +11,7 @@
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 [hidden]{display:none!important}
 html{font-size:clamp(13px,calc(.5vw + 2.1vh),22px)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{height:100%;overflow:hidden;background:#0d1015;touch-action:none;overscroll-behavior:none}
 body{font:italic 600 1.15rem/1.2 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;color:var(--cream)}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
