@@ -20,43 +20,34 @@ function block(g,s,x,y,p,col,edge,drop){if(drop)for(const a of[.35,.7])text(g,s,
 // ===== the lot =====
 const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
 // light that falls on the ground: [x, z, half width, half depth, colour, strength]. Streetlamps are amber, the rest comes off the signs
-const POOLS=[[5,-13,11,7,'255,140,30',1],[27,-13,11,7,'255,140,30',1],[49,-13,11,7,'255,140,30',1],[71,-13,11,7,'255,140,30',1],[-6,-9,9,8,'60,120,255',.8],[16,-14,8,6,'255,60,190',.95],[38,-14,8,6,'40,220,255',.95],[60,-14,8,6,'255,60,190',.95],[80,-6,8,9,'255,70,70',.7],
- [18,9,13,7,'255,150,50',.7],[35,2,12,8,'120,120,255',.5],[54,9,13,7,'255,150,50',.7],[2,12,9,5,'40,220,255',.6],[73,11,9,5,'255,60,190',.55]];
+const POOLS=[[5,-13,11,7,'255,140,30',1],[27,-13,11,7,'255,140,30',1],[49,-13,11,7,'255,140,30',1],[71,-13,11,7,'255,140,30',1],[16,-14,8,6,'255,60,190',.95],[38,-14,8,6,'40,220,255',.95],[60,-14,8,6,'255,60,190',.95],
+ [18,9,13,7,'255,150,50',.7],[35,2,12,8,'120,120,255',.5],[54,9,13,7,'255,150,50',.7]];
 function paintField(){const c=fieldTex.image,g=c.getContext('2d'),k=c.width/(FX1-FX0),X=x=>(x-FX0)*k,Z=z=>(z+FZ)*k,A=1/8;seed=7; // A: one art pixel, in yards
  const R=(x,z,w,h,col)=>{g.fillStyle=col;g.fillRect(Math.round(X(x)),Math.round(Z(z)),Math.ceil(w*k),Math.ceil(h*k))},sn=v=>Math.round(v/A)*A;
- const G1='#464a78',G2='#50558a';R(FX0,-FZ,FX1-FX0,FZ*2,'#3a3d68');
+ const G1='#454965',G2='#494d6a';R(FX0,-FZ,FX1-FX0,FZ*2,'#3c4059');
  for(let x=-10;x<80;x+=5)R(x,-13,5,26,(x/5+20)%2?G1:G2);
- // two shades of asphalt meet in a dithered seam
- for(let x=-5;x<80;x+=5)for(let z=-13,i=0;z<13;z+=A*2,i++){const col=(x/5+20)%2?G2:G1,co2=(x/5+20)%2?G1:G2;R(x+(i%2)*A*2,z,A*2,A*2,col);R(x-A*2-(i%2)*A*2,z,A*2,A*2,co2)}
- // patches from every time the city dug it up: tar edge, flat dark middle
- [[4,-6.5,5,2.5],[12,4,3,5],[21.5,-9.5,6.5,2.5],[24,6,4,3],[44,-5,3.5,4.5],[48,6,6.5,2.5],[56,-11,3,3.5],[62,0,3,5]].forEach(([x,z,w,h],i)=>{R(x,z,w,h,'#2b2d50');R(x+A,z+A,w-A*2,h-A*2,i%2?'#3c4069':'#575c90');for(let q=0;q<w*h*5;q++)R(sn(x+A+rnd()*(w-A*4)),sn(z+A+rnd()*(h-A*4)),A,A,'rgba(20,20,50,.28)')});
- for(let i=0;i<6500;i++){const x=sn(-13+rnd()*96),z=sn(rnd()*31-15.5),d=rnd()<.55;R(x,z,A*(1+(rnd()*2|0)),A,d?'rgba(24,24,58,.34)':'rgba(170,176,226,.2)')}
- // cracks: one pixel wide, always stepping
- for(let i=0;i<44;i++){let x=sn(-12+rnd()*94),z=sn(rnd()*28-14),dx=rnd()<.5?1:-1,dz=rnd()<.5?1:-1;const n=10+rnd()*34;for(let j=0;j<n;j++){R(x,z,A,A,'#23254a');if(rnd()<.35)R(x,z+A,A,A,'rgba(150,156,210,.35)');if(rnd()<.62)x+=dx*A;else z+=dz*A;if(rnd()<.06)dz=-dz}}
- // drain covers and a manhole
- for(const[x,z]of[[30.6,-13.9],[1.5,13.6],[66,13.6]]){R(x,z,2,1.1,'#1c1e3c');for(let i=0;i<6;i++)R(x+.2+i*.3,z+.2,.15,.7,'#6c72a4')}
- // end zones: colour, diamond pattern, big letters
- const ez=(x,col,dark,word,rot)=>{R(x,-12.5,10,25,col);for(let i=0;i<20;i++)for(let j=0;j<50;j++)if((i+j)%2===0&&(i+3*j)%4<2)R(x+i*.5,-12.5+j*.5,.5,.5,dark);
-  R(x,-12.5,10,.5,dark);R(x,12,10,.5,dark);g.save();g.translate(X(x+5),Z(0));g.rotate(rot);const p=.92*k;block(g,word,-textW(word,p)/2,-3.5*p,p,PAPER,dark,'#0a0f2e');g.restore();
-  for(let i=0;i<900;i++)R(sn(x+rnd()*9.8),sn(rnd()*24.6-12.4),A*(1+(rnd()*2|0)),A,'rgba(30,30,70,.4)')}; // paint worn off by sneakers
- ez(-10,'#1c3cb4','#14247a','HOME',-PI/2);ez(70,'#b01c2c','#7a1020','AWAY',PI/2);
- // midfield badge, street paint
+ // a light, even grain
+ for(let i=0;i<2600;i++){const x=sn(-13+rnd()*96),z=sn(rnd()*31-15.5),d=rnd()<.55;R(x,z,A*(1+(rnd()*2|0)),A,d?'rgba(24,26,48,.2)':'rgba(170,176,210,.09)')}
+ // end zones: one flat colour, a darker edge, big letters
+ const ez=(x,col,dark,word,rot)=>{R(x,-12.5,10,25,col);
+  R(x,-12.5,10,.5,dark);R(x,12,10,.5,dark);g.save();g.translate(X(x+5),Z(0));g.rotate(rot);const p=.92*k;block(g,word,-textW(word,p)/2,-3.5*p,p,'#d5d8e6',null,dark);g.restore();};
+ ez(-10,'#2f3c6c','#263056','HOME',-PI/2);ez(70,'#6e3842','#562c38','AWAY',PI/2);
+ // midfield badge: a plain disc and the year
  const oct=(r,col)=>{g.fillStyle=col;for(let z=-r;z<r;z+=.25){const w=Math.round(Math.sqrt(Math.max(0,r*r-(z+.125)**2))*4)/4;g.fillRect(X(35-w),Z(z),w*2*k,.25*k+1)}};
- oct(4.6,'#1a0f3c');oct(4.25,'#ff5ac8');oct(3.85,'#42208a');for(let i=0;i<14;i++)for(let j=0;j<14;j++){const x=(i-7)*.5,z=(j-7)*.5;if((i+j)%2&&Math.hypot(x+.25,z+.25)<3.5)R(35+x,z,.5,.5,'#5a30b0')}
- {const p=.52*k;block(g,"94",X(35)-textW("94",p)/2,Z(0)-3.5*p,p,GOLD,'#1a0f3c','#1a0f3c')}
- for(const[x,l]of[[32.4,1.2],[34.2,.7],[36.6,1.5],[37.7,.6]])R(x,3.7,.25,l,'#ff5ac8'); // drips
+ oct(4.25,'#8d92b4');oct(3.95,'#383c5c');
+ {const p=.52*k;block(g,"94",X(35)-textW("94",p)/2,Z(0)-3.5*p,p,'#d9b95a',null,'#262a46')}
  // lines: bold, and never fainter than the asphalt
- const W=PAPER;R(-10.6,-13.1,91.2,.6,W);R(-10.6,12.5,91.2,.6,W);R(-10.6,-13.1,.6,26.2,W);R(80,-13.1,.6,26.2,W);
+ const W='#dcdfec';R(-10.6,-13.1,91.2,.6,W);R(-10.6,12.5,91.2,.6,W);R(-10.6,-13.1,.6,26.2,W);R(80,-13.1,.6,26.2,W);
  for(let x=0;x<=70;x+=5){const gl=x===0||x===70,w=gl?.5:x%10?.18:.25;if(x===35){R(x-w/2,-12.5,w,7.9,W);R(x-w/2,4.6,w,7.9,W)}else R(x-w/2,-12.5,w,25,W)}
- for(let x=1;x<70;x++)if(x%5)for(const z of[-12.4,-4.4,3.7,11.7])if(!(Math.abs(x-35)<4.5&&Math.abs(z)<5))R(x-.07,z,.14,.7,'rgba(244,246,255,.85)');
- const p=.44*k;for(let x=10;x<70;x+=10){const n=String(x<=35?x:70-x);for(const z of[-8.7,8.7])for(let i=0;i<2;i++){const px=X(x)+(i?.42*k:-.42*k-5*p);block(g,n[i],px,Z(z)-3.5*p,p,PAPER,null,'rgba(20,18,54,.8)')}
+ for(let x=1;x<70;x++)if(x%5)for(const z of[-12.4,-4.4,3.7,11.7])if(!(Math.abs(x-35)<4.5&&Math.abs(z)<5))R(x-.07,z,.14,.7,'rgba(220,223,236,.6)');
+ const p=.44*k;for(let x=10;x<70;x+=10){const n=String(x<=35?x:70-x);for(const z of[-8.7,8.7])for(let i=0;i<2;i++){const px=X(x)+(i?.42*k:-.42*k-5*p);block(g,n[i],px,Z(z)-3.5*p,p,W,null,'rgba(26,28,50,.55)')}
   // the little arrow that points at the nearer goal line
   if(x!==35)for(const z of[-8.7,8.7])for(let i=0;i<4;i++){const d=x<35?-1:1;R(x+d*(3+i*.22)-.11,z-.44+i*.11,.23,.88-i*.22,W)}}
  // bench box
  for(const x of[10,44])for(let i=0;i<32;i++)R(x+i*.5,-14.1,.25,.2,GOLD);
- // the light on top, in four dithered steps
+ // the light on top, faint, in four dithered steps
  g.globalCompositeOperation='lighter';const S=.25;POOLS.forEach(([px,pz,rx,rz,col,a])=>{for(let i=Math.floor(-rx/S);i<rx/S;i++)for(let j=Math.floor(-rz/S);j<rz/S;j++){const x=Math.round(px/S)*S+i*S,z=Math.round(pz/S)*S+j*S;if(x<FX0||x>=FX1||z<-FZ||z>=FZ)continue;
-  const d=Math.hypot(i*S/rx,j*S/rz);if(d>=1)continue;const b=(BAY[(Math.round(x/S)&3)+(Math.round(z/S)&3)*4]+.5)/16,l=Math.floor((1-d)*3.4+b);if(l>0)R(x,z,S,S,`rgba(${col},${(l*.13*a).toFixed(3)})`)}});
+  const d=Math.hypot(i*S/rx,j*S/rz);if(d>=1)continue;const b=(BAY[(Math.round(x/S)&3)+(Math.round(z/S)&3)*4]+.5)/16,l=Math.floor((1-d)*3.4+b);if(l>0)R(x,z,S,S,`rgba(${col},${(l*.045*a).toFixed(3)})`)}});
  g.globalCompositeOperation='source-over';fieldTex.needsUpdate=true}
 function lot(){
  const big=Math.min(4096,ren.capabilities.maxTextureSize),fw=FX1-FX0;fieldTex=cvs(big,Math.round(big*FZ*2/fw),()=>{});

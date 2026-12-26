@@ -33,7 +33,7 @@ function paintWorn(g,w,h){const k=w/(FX1-FX0);seed=23;g.fillStyle='#000';g.fillR
  for(let i=0;i<150;i++)b(2+rnd()*66,(rnd()+rnd()+rnd()-1.5)*7,.7+rnd()*2.4,.07+rnd()*.13,.5+rnd()*.5);
  for(const x of[5,20,35,50,65])for(let i=0;i<16;i++)b(x+(rnd()-.5)*4.5,(rnd()-.5)*4.5,.5+rnd()*1.5,.12+rnd()*.2,.7);
  for(let i=0;i<70;i++)b(-12+rnd()*94,-14.1-rnd()*1.4,.6+rnd()*1.6,.1+rnd()*.22,.5);g.globalCompositeOperation='source-over'}
-const GU={uNeon:{value:1}};
+const GU={uNeon:{value:1},uTime:{value:0}};
 function ground(){
  // tileable grass: thousands of short blades, light and dark. r: blades, g: big soft clumps
  const det=cvs(512,512,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);seed=9;g.lineCap='round';for(let i=0;i<17000;i++){const x=rnd()*w,y=rnd()*h,l=4+rnd()*10,a=-PI/2+(rnd()-.5)*1.7,v=rnd();g.strokeStyle=v<.5?`rgba(0,0,0,${.12+v*.5})`:`rgba(255,255,255,${(v-.42)*.6})`;g.lineWidth=.8+rnd()*1.3;for(const ox of[0,x<16?w:-w])for(const oy of[0,y<16?h:-h]){if(ox&&x>16&&x<w-16||oy&&y>16&&y<h-16)continue;g.beginPath();g.moveTo(x+ox,y+oy);g.lineTo(x+ox+Math.cos(a)*l,y+oy+Math.sin(a)*l);g.stroke()}}},1);det.colorSpace='';
@@ -41,7 +41,7 @@ function ground(){
  const fw=FX1-FX0,big=Math.min(4096,ren.capabilities.maxTextureSize);fieldTex=cvs(big,Math.round(big*FZ*2/fw),()=>{});fieldTex.premultiplyAlpha=true;
  const worn=cvs(1024,Math.round(1024*FZ*2/fw),paintWorn);worn.colorSpace='';
  const m=new T3.MeshLambertMaterial();m.onBeforeCompile=s=>{Object.assign(s.uniforms,GU,{uDet:{value:det},uCl:{value:cl},uLine:{value:fieldTex},uWorn:{value:worn}});s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vGr;').replace('#include <begin_vertex>','#include <begin_vertex>\nvGr=(modelMatrix*vec4(position,1.)).xyz;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vGr;uniform sampler2D uDet,uCl,uLine,uWorn;uniform float uNeon;\nfloat pool(vec2 c,vec2 r){vec2 q=(vGr.xz-c)*r;return exp(-dot(q,q));}').replace('#include <color_fragment>',`#include <color_fragment>
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vGr;uniform sampler2D uDet,uCl,uLine,uWorn;uniform float uNeon,uTime;\nfloat pool(vec2 c,vec2 r){vec2 q=(vGr.xz-c)*r;return exp(-dot(q,q));}').replace('#include <color_fragment>',`#include <color_fragment>
 vec2 gp=vGr.xz;float bl=texture2D(uDet,gp*.31).r*.6+texture2D(uDet,gp.yx*.83+.37).r*.4,c1=texture2D(uCl,gp*.043).r,c2=texture2D(uCl,gp.yx*.115+.2).r;
 vec2 fu=vec2((gp.x-(${FX0.toFixed(1)}))/${fw.toFixed(1)},.5-gp.y/${(FZ*2).toFixed(1)});float inF=step(abs(fu.x-.5),.5)*step(abs(fu.y-.5),.5);
 float st=smoothstep(-.12,.12,sin((gp.x+(c1-.5)*.7)*${(PI/5).toFixed(5)}))*2.-1.;float mown=smoothstep(20.5,19.5,abs(gp.y))*step(${ZF.toFixed(1)},gp.y);
@@ -53,11 +53,15 @@ gr=mix(gr,vec3(.052,.052,.055)*(.3+bl*1.3),smoothstep(.12,.42,wo)*.3);
 gr=mix(gr,vec3(.056,.052,.048)*(.3+bl*1.3),smoothstep(.40,.72,wo)*.35);
 vec4 pt=texture2D(uLine,fu)*inF;pt*=mix(.8,1.,smoothstep(.34,.52,bl));
 diffuseColor.rgb=gr*(1.-pt.a)+pt.rgb*(.7+bl*.4);
-// night: white floodlight in four overlapping pools, a little amber and neon along the fence, dark past the lines
+// night: white floodlight in four overlapping pools, amber and neon along the fence, dark past the lines
 float key=0.,sod=0.;for(int i=0;i<4;i++)key+=pool(vec2(-4.+float(i)*27.5,0.),vec2(.075,.078));for(int i=0;i<3;i++)sod+=pool(vec2(10.+float(i)*28.,-16.5),vec2(.1,.12));
 float teal=pool(vec2(51.,-17.),vec2(.085,.09))*uNeon+.7*pool(vec2(-4.,-17.),vec2(.1,.1)),rose=pool(vec2(24.,-17.),vec2(.1,.1))*uNeon;
+// party lights: five soft washes over the field, each drifting slowly between amber, teal and pink, never two neighbours alike
+vec3 wash=vec3(0.);for(int i=0;i<5;i++){float n=float(i),a=uTime*.35+n*2.1;vec3 w=max(vec3(0.),vec3(cos(a),cos(a-2.0944),cos(a+2.0944))+.35);w/=w.x+w.y+w.z;
+wash+=(vec3(1.,.50,.12)*w.x+vec3(.05,.80,.78)*w.y+vec3(.95,.14,.52)*w.z)*pool(vec2(-5.+n*20.+3.*sin(uTime*.17+n*1.7),(mod(n,2.)<.5?-6.:5.)+2.*cos(uTime*.13+n)),vec2(.085,.11));}
 diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),diffuseColor.rgb,1.1);
-diffuseColor.rgb*=(vec3(.22,.24,.28)+vec3(.62,.60,.54)*min(1.1,key)+vec3(.42,.27,.14)*sod+vec3(.03,.20,.20)*teal+vec3(.12,.04,.07)*rose)*(1.-.6*smoothstep(14.5,27.,abs(vGr.z)));`)};
+diffuseColor.rgb*=(vec3(.22,.24,.28)+vec3(.62,.60,.54)*min(1.1,key)+vec3(.80,.42,.13)*sod+vec3(.04,.60,.60)*teal+vec3(.50,.07,.26)*rose+wash*.85)*(1.-.6*smoothstep(14.5,27.,abs(vGr.z)));
+diffuseColor.rgb+=wash*.02*(.5+bl);`)};
  const f=new T3.Mesh(new T3.PlaneGeometry(260,130),m);f.rotation.x=-PI/2;f.position.set(35,0,18);f.receiveShadow=true;f.renderOrder=-2;scn.add(f);
  const dc=mk(2048,Math.round(2048*FZ*2/fw));wearTex=new T3.CanvasTexture(dc);wearTex.colorSpace=T3.SRGBColorSpace;const w=new T3.Mesh(new T3.PlaneGeometry(fw,FZ*2),new T3.MeshLambertMaterial({map:wearTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));w.rotation.x=-PI/2;w.position.set((FX0+FX1)/2,.008,0);w.receiveShadow=true;scn.add(w)}
 
@@ -186,5 +190,5 @@ window.WORLD={FX0,FX1,FZ,TOWERS,SUN,cvs,scuff,stampWear,wetAt,get sun(){return s
  init(r,s){ren=r;scn=s;lights();ground();blades();street();skyline();props();glows()},
  paint(){paintField();paintWalls()},
  // i: {phase, ballPos, td (someone just scored), cam}
- update(dt,time,i){fill.intensity=i.phase==='title'?2:1.5;buzz-=dt;if(buzz<-3-Math.random()*5)buzz=.22;const n=buzz>0?(Math.sin(buzz*110)>0?.35:1):i.td?.75+.35*Math.sin(time*16):1;GU.uNeon.value=n;neonM.material.opacity=Math.min(1,n);steam(dt,i.cam)}};
+ update(dt,time,i){fill.intensity=i.phase==='title'?2:1.5;buzz-=dt;if(buzz<-3-Math.random()*5)buzz=.22;const n=buzz>0?(Math.sin(buzz*110)>0?.35:1):i.td?.75+.35*Math.sin(time*16):1;GU.uNeon.value=n;GU.uTime.value=time;neonM.material.opacity=Math.min(1,n);steam(dt,i.cam)}};
 })();

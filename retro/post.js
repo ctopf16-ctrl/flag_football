@@ -13,6 +13,7 @@ const RAMPS=[
  '#4a3a56 #6a5064 #8a6a70 #b08c7c',                                                // asphalt under a streetlamp
  '#4a3470 #663f86 #86509c',                                                        // under pink neon
  '#2e4e7c #3a6a94 #5490b0',                                                        // under blue neon
+ '#24335a #2f4274 #3c528a #4e2634 #653040 #7c3e4e',                               // end zone paint, faded blue and faded red
  '#3e1c04 #7a4204 #b87808 #f0ae10 #ffd634 #fff08a',                                // gold
  '#1c0c08 #351a10 #56301c #7c4826 #a5673a #c98a56 #e8b080 #fbd3a8',                // skin and leather
  '#4a1a04 #8c3408 #d05a10 #ff8a24 #ffb45c',                                        // orange
