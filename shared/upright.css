@@ -1,0 +1,23 @@
+/* The QB view with the phone held upright. Shared by League Night, Flag Bowl '94, City Club and Low Tide, loaded after each one's own style.css.
+   Those size everything from the height of a phone on its side; here the width is what's short. */
+#upQB{font-size:1.15rem;padding:1rem 1.6rem;margin-top:.6rem}
+@media (orientation:portrait){
+html{font-size:clamp(12px,3.9vw,24px)}
+/* score and buttons on the top row, down and distance under the score */
+#down{left:var(--l);top:calc(var(--t) + 3.4rem);transform:none}
+html.qbview body #tip{top:auto;bottom:calc(var(--b) + 5.4rem)}
+/* plays: three rows you swipe sideways, two and a bit across */
+#cards{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,auto);grid-auto-columns:max-content;justify-content:start}
+.play{width:10.4rem}
+#big{top:17%;font-size:4.6rem}#big.w{font-size:3.6rem}#big.w.flag{font-size:4.2rem}
+#bBtns{bottom:calc(var(--b) + 14%)}
+/* title: the words sit low, where thumbs reach, and the players show above them */
+#title{background:linear-gradient(transparent 22%,rgba(6,9,14,.62) 48%,rgba(6,9,14,.92))}
+.tt{left:calc(var(--l) + .6rem);right:var(--r);top:auto;bottom:calc(var(--b) + 4.6rem);transform:none}
+#title h1{font-size:6.4rem}#title p{margin:1.2rem 0}
+#title a{right:auto;left:calc(var(--l) + .6rem)}
+#title #qbSeg{display:flex;width:max-content;margin:1rem 0 0}
+/* menu */
+.sh{padding:1.3rem 1.1rem}.keys{grid-template-columns:1fr}
+.row{gap:.5rem}.seg button{padding-left:.75rem;padding-right:.75rem}
+}

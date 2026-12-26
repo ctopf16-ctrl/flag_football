@@ -98,7 +98,7 @@ html.desktop .go:hover{--bg:#ffdc50}html.desktop .go.alt:hover,html.desktop .ib:
 
 #rotate{position:fixed;inset:0;background:var(--ink);display:none;place-items:center;align-content:center;gap:2rem;z-index:20;font:16px/1.4 var(--px)}
 #rotate i{width:44px;height:76px;border:5px solid var(--gold);animation:rot 1.8s infinite steps(3)}@keyframes rot{0%,30%{transform:none}65%,100%{transform:rotate(-90deg)}}
-@media (orientation:portrait){html.touch #rotate{display:grid}}
+@media (orientation:portrait){html.touch:not(.qbview) #rotate{display:grid}}
 #loader{position:fixed;inset:0;background:var(--ink);z-index:15;transition:opacity .3s steps(4);display:grid;place-items:center;align-content:center;gap:1.2rem;text-align:center;padding:2rem}#loader.off{opacity:0;pointer-events:none}#loader a{color:var(--gold)}
 @media (prefers-reduced-motion:reduce){#big span,#big.td span,#big.td>div,#score b.up,.logo>*,#start>b,.play.sel{animation:none}}
 
@@ -106,3 +106,18 @@ html.desktop .go:hover{--bg:#ffdc50}html.desktop .go.alt:hover,html.desktop .ib:
 #qbSeg{display:flex;gap:calc(var(--p)*3);margin-top:calc(var(--p)*7)}
 #qbSeg button{padding:calc(var(--p)*4) calc(var(--p)*7) calc(var(--p)*5);line-height:1;color:var(--dim);background:var(--navy2);box-shadow:var(--edge),inset var(--p) var(--p) 0 #2a3590,inset calc(var(--p)*-1) calc(var(--p)*-1) 0 var(--ink)}
 #qbSeg button.on{background:var(--paper);color:var(--ink);box-shadow:var(--edge),inset var(--p) var(--p) 0 #fff,inset calc(var(--p)*-1) calc(var(--p)*-1) 0 #c8a870}
+/* the QB view with the phone held upright (the others share ../shared/upright.css) */
+#upQB{line-height:1.5;margin-top:6px}
+@media (orientation:portrait){
+#down{left:var(--l);top:calc(var(--t) + var(--p)*21);transform:none}
+html.qbview body #tip{top:auto;bottom:calc(var(--b) + var(--p)*38)}
+#cards{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,auto);grid-auto-columns:max-content;justify-content:start}
+#tabs div button{padding-left:calc(var(--p)*7);padding-right:calc(var(--p)*7)}
+#big{top:19%;font-size:calc(var(--p)*19)}#big.w{font-size:calc(var(--p)*16)}#big.td{font-size:calc(var(--p)*21);top:18%}
+#bBtns{bottom:calc(var(--b) + 14%)}
+#title{background:linear-gradient(var(--ink),var(--ink)) 0 100%/100% 52% no-repeat}
+#title::before{inset:auto 0 calc(52% - 1px) 0;width:auto;height:4%}#title::after{display:none}
+.tt{left:calc(var(--l) + var(--p)*4);top:auto;bottom:calc(var(--b) + var(--p)*26);transform:none}
+#title a{right:auto;left:calc(var(--l) + var(--p)*4);padding-left:0}
+.keys{grid-template-columns:1fr}
+}

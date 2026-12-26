@@ -100,7 +100,7 @@ const aimView=L=>{if(!aim||G.phase!=='live')return null;const y=aimTarget(aim)[1
 const lineup=(asp,min)=>{const h=Math.max(min,WIDE,36/asp),w=h*asp*WK;return{x:line.L+w*(.5-LOSAT),h}}; // room behind the quarterback, open ground on the right
 const RUNH=25,runZ=(z,at,h)=>Math.min(nearZ(z,h),Math.max(z,at-3.6+FT*h)); // near sideline in view, unless that would cut off whoever has the ball on the far side
 function goal(){const ph=G.phase,asp=W2/H2,L=G.los,fit=(h,w)=>Math.max(h,w/asp/WK); // h, w: yards that must be visible down and across the screen. .72: a low camera sees less of the width
- if(ph==='title'){const off=asp>1.4?2.9:0;return{x:TT.x-Math.cos(TT.w)*off,z:TT.z+Math.sin(TT.w)*off,h:asp>1.4?25:32,p:.3,w:TT.w,y:1.75,r:9}}
+ if(ph==='title'){const off=asp>1.4?2.9:0;return{x:TT.x-Math.cos(TT.w)*off,z:TT.z+Math.sin(TT.w)*off,h:asp>1.4?25:32,p:.3,w:TT.w,y:asp>1.4?1.75:0,r:9}}
  if(ph==='call'||ph==='final'){line={L,lo:-6,hi:6};const l=lineup(asp,26),fin=ph==='final';F.x=fin?clamp(L-1,2,68):l.x;F.z=fin?-1.3:nearZ(2,l.h);F.h=fin?fit(19,30):l.h;return{x:F.x,z:F.z,h:F.h,p:PIT,r:2.8}}
  if(ph==='pre'||cut&&P&&QBP&&ph!=='dead'){const zs=IDS.map(i=>P.pos[i][0]-12.5);line={L,lo:Math.min(...zs,-6),hi:Math.max(...zs,6)};const l=lineup(asp,clamp(line.hi-line.lo+9,23,30));F.x=l.x;F.h=line.h=l.h;F.z=nearZ(Math.max((line.lo+line.hi)/2*.9-1.3,line.hi+2-F.h*NB),F.h);if(ph==='pre')return{x:F.x,z:F.z,h:F.h,p:PIT,r:2.8+clamp((Math.abs(C.x-F.x)-8)*.15,0,1.2)}}
  if(ph==='dead'){const t=time-deadAt;if(tdOn){const A=slot(carr()||'Q'),u=ss(.1,.6,t);F.x=A.x;F.z=clamp(A.z,-10.5,10.5)+.3;F.h=fit(18,17); // the scorer stands between the big word and the buttons

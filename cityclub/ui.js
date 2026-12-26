@@ -9,7 +9,7 @@ $('#gear').innerHTML=icon('menu');$('#chg').innerHTML=icon('back');$('#flip').in
 // ---- what the shared rules call
 window.ovOn=s=>{const e=$(s);return !!e&&e.classList.contains('on')};
 window.toggleFS=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else if(root.requestFullscreen)root.requestFullscreen().catch(()=>{})}catch(e){}};
-const mobileFS=()=>{if(IS_TOUCH)try{(root.requestFullscreen?root.requestFullscreen():Promise.reject()).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}};
+const mobileFS=()=>{if(IS_TOUCH)try{(root.requestFullscreen?root.requestFullscreen():Promise.reject()).then(()=>screen.orientation&&screen.orientation.lock&&!QBV.on&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}};
 window.pushHist=o=>{if(!o)MK.hist.push(JSON.stringify(DRAFT))}; // the other versions leave the defenders' history empty too, and the defense has to play the same here
 window.mkToast=window.renderVBar=window.closePick=window.sndLabels=window.syncTop=window.renderPanel=window.mkDraw=window.openSeason=window.openStudy=window.openMaker=window.closeMaker=()=>{};
 window.setSpeed=i=>{SPI=i;save('fb_speed',SPI)};

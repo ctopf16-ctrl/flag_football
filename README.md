@@ -16,6 +16,7 @@ Play any of the four night versions from behind the quarterback. Pick **QB VIEW*
 - **Aiming** works like a slingshot pointed downfield: pull down for distance, and left or right to aim the other way. A marker shows the spot and how many yards away it is, and the camera rises on deep throws.
 - **After the throw** the camera follows the ball downfield, then runs behind whoever has it.
 - **Controls turn with the camera.** Drag left or right to steer, flick left or right to juke, flick up to burst, push up to run with the QB. On a keyboard, ← and → steer and ↑ bursts.
+- **Hold the phone either way.** The QB view also plays upright, one-handed if you like: the camera stands farther back and higher, and the plays stack in three rows. Turn the phone whenever you want, even in the middle of a play. The field view still needs the phone on its side.
 
 ## Low Tide
 
