@@ -65,20 +65,20 @@ document.addEventListener('click',e=>{if(!e.detail)return;const p=panel(e),a=doc
 const TABS=[['PLAN','Plan'],['SHORT','Short'],['PASS','Pass'],['RUN','Run'],['MINE','Mine']];let tab='PLAN',sel=null,shown='',spot={};
 const list=()=>tab==='PLAN'?GP.concat(GP2):tab==='SHORT'?GP3:tab==='MINE'?MINE:book().filter(p=>(p.cat==='RUN')===(tab==='RUN'));
 const name=p=>nice(FLIPON&&!p.mine?flipText(p.name):p.name);
-// each diagram is a 70 x 46 pixel picture, plotted dot by dot
+// each diagram is a 70 x 46 pixel picture, plotted dot by dot. In the QB view it's 70 x 58 and points up the screen, like the field
 const DC=document.createElement('canvas');DC.width=70;DC.height=46;const DG=DC.getContext('2d');
-function diag(p){const X=d=>Math.round((d+5.5)*2.5),Y=a=>Math.round(a*1.84),g=DG,dot=(x,y,c,s)=>{g.fillStyle=c;g.fillRect(x,y,s||1,s||1)};
+function diag(p){const up=QBV.on,W_=70,H_=up?58:46,X=d=>Math.round((d+5.5)*2.5),V=d=>H_-1-Math.round((d+7)*2),at=(d,a)=>up?[clamp(Math.round(a*2.8),2,66),V(d)]:[X(d),clamp(Math.round(a*1.84),2,43)],g=DG,dot=(x,y,c,s)=>{g.fillStyle=c;g.fillRect(x,y,s||1,s||1)};
  const seg_=(a,b,f)=>{let[x,y]=a;const[x1,y1]=b,dx=Math.abs(x1-x),dy=-Math.abs(y1-y),sx=x<x1?1:-1,sy=y<y1?1:-1;let e=dx+dy;for(let n=0;n<200;n++){f(x,y);if(x===x1&&y===y1)break;const e2=2*e;if(e2>=dy){e+=dy;x+=sx}if(e2<=dx){e+=dx;y+=sy}}};
- for(let i=0;i<6;i++){g.fillStyle=i%2?'#3f436c':'#34385e';g.fillRect(X(-10+i*5+5)-26,0,13,46)}g.fillStyle='#34385e';for(let i=0;i<70;i+=26)g.fillRect(i,0,13,46);g.fillStyle='#3f436c';for(let i=13;i<70;i+=26)g.fillRect(i,0,13,46);
- g.fillStyle='#7076a6';for(const d of[5,10,15,20])for(let y=1;y<46;y+=4)g.fillRect(X(d),y,1,2);g.fillStyle='#e8f0ff';g.fillRect(X(0),0,1,46);
- for(const shade of[1,0])IDS.forEach(i=>{const a=p.paths[i];if(!a||!a.pts.length)return;let q=[p.pos[i]].concat(a.pts);if(!a.stop)q=extend(q.map(z=>z.slice()),2.5,20.5);q=q.map(z=>[X(Math.min(20.5,z[1])),clamp(Y(z[0]),2,43)]);const c=shade?'#12142e':COLORS[i],f=(x,y)=>dot(x+shade,y+shade,c,2);
+ DC.width=W_;DC.height=H_;for(let i=0;i<6;i++){g.fillStyle=i%2?'#3f436c':'#34385e';if(up)g.fillRect(0,V(i*5-5),W_,10);else g.fillRect(i*13,0,13,H_)}
+ g.fillStyle='#7076a6';for(const d of[5,10,15,20])for(let n=1;n<(up?W_:H_);n+=4)up?g.fillRect(n,V(d),2,1):g.fillRect(X(d),n,1,2);g.fillStyle='#e8f0ff';up?g.fillRect(0,V(0),W_,1):g.fillRect(X(0),0,1,H_);
+ for(const shade of[1,0])IDS.forEach(i=>{const a=p.paths[i];if(!a||!a.pts.length)return;let q=[p.pos[i]].concat(a.pts);if(!a.stop)q=extend(q.map(z=>z.slice()),2.5,20.5);q=q.map(z=>at(Math.min(20.5,z[1]),z[0]));const c=shade?'#12142e':COLORS[i],f=(x,y)=>dot(x+shade,y+shade,c,2);
   for(let k=1;k<q.length;k++)seg_(q[k-1],q[k],f);
   const b=q[q.length-1],z=q[q.length-2],an=Math.atan2(b[1]-z[1],b[0]-z[0]),r=(t,l)=>[Math.round(b[0]+Math.cos(an+t)*l),Math.round(b[1]+Math.sin(an+t)*l)];
   if(a.stop)seg_(r(1.57,3),r(-1.57,3),f);else{seg_(r(2.4,5),b,f);seg_(r(-2.4,5),b,f)}});
- IDS.concat('Q').forEach(i=>{const q=p.pos[i],x=X(q[1])-2,y=Y(q[0])-2,c=i==='Q'?'#fff':COLORS[i];g.fillStyle='#05071c';g.fillRect(x-1,y,7,5);g.fillRect(x,y-1,5,7);g.fillStyle=c;g.fillRect(x,y,5,5);dot(x+1,y+1,'#ffffff',1)});
+ IDS.concat('Q').forEach(i=>{const q=at(p.pos[i][1],p.pos[i][0]),x=q[0]-2,y=q[1]-2,c=i==='Q'?'#fff':COLORS[i];g.fillStyle='#05071c';g.fillRect(x-1,y,7,5);g.fillRect(x,y-1,5,7);g.fillStyle=c;g.fillRect(x,y,5,5);dot(x+1,y+1,'#ffffff',1)});
  return`<img src="${DC.toDataURL()}" alt="" draggable="false">`}
 window.toCall=()=>{G.phase='call';hideBanner();on('#preBar',0);if(tab==='MINE'&&!MINE.length)tab='PLAN';const L=list();if(!L.some(p=>p.id===sel))sel=(L.find(p=>p.id===last)||L[0]||{}).id;
- const key=[tab,FLIPON,L.map(p=>p.id).join(),JSON.stringify(VSEL)].join('|'),C=$('#cards');
+ const key=[tab,QBV.on,FLIPON,L.map(p=>p.id).join(),JSON.stringify(VSEL)].join('|'),C=$('#cards');
  $('#tabs').innerHTML='<div>'+TABS.filter(t=>t[0]!=='MINE'||MINE.length).map(([k,t])=>`<button data-t="${k}" class="${k===tab?'on':''}">${t}</button>`).join('')+`</div><button class="ib${FLIPON?' on':''}" data-f="1" aria-label="Flip plays">${icon('flip')}</button>`;
  if(key!==shown){shown=key;C.innerHTML=L.map(p=>`<button class="play" data-p="${esc(p.id)}">${diag(withVars(p))}<b${name(p).length>16?' class="long"':''}>${esc(name(p))}</b></button>`).join('')}
  on('#call',1);C.scrollLeft=spot[tab]||0;mark(true)};

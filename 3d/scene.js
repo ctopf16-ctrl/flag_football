@@ -235,7 +235,7 @@ const CALM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').mat
 const C={x:8,z:0,y:1,d:46,p:.72,w:0,fov:30,sh:0};
 function camGoal(){
  const ph=G.phase,asp=W2/H2,need=(w,extra)=>Math.max(39*(1+(extra||0)),w/(2*Math.tan(C.fov*PI/360)*asp)); // distance that shows w yards across and the whole width of the field
- if(ph==='title')return{x:34.6+Math.sin(time*.13)*.35,z:2.6,y:1.42,d:asp>1.5?8.6:10,p:.03+Math.sin(time*.17)*.01,w:.3+Math.sin(time*.11)*.07,r:2.2};
+ if(ph==='title')return{x:34.6+Math.sin(time*.13)*.35,z:2.6,y:1.42,d:asp>1.5?8.6:asp<1?20:10,p:.03+Math.sin(time*.17)*.01,w:.3+Math.sin(time*.11)*.07,r:2.2};
  if(ph==='season'||ph==='maker')return{x:35+Math.sin(time*.06)*12,z:-6,y:2,d:44,p:.3,w:Math.sin(time*.05)*.35,r:1.4};
  if(ph==='call'||(ph==='final'))return{x:G.los+2,z:-1,y:1,d:42,p:.52,w:.14+Math.sin(time*.12)*.06,r:2.6};
  const L=G.los,edge=x=>clamp(x,-4,74);
@@ -252,7 +252,7 @@ let camCut=true,lastPh='';
 function moveCam(dt){const g=camGoal(),k=camCut?1:1-Math.exp(-g.r*dt);camCut=false;for(const q of['x','z','y','d','p','w']){C[q]+=(g[q]-C[q])*k;if(!isFinite(C[q]))C[q]={x:20,d:46,p:.72}[q]||0}
  if(shake>0){if(!CALM)C.sh=Math.max(C.sh,shake*.045);shake=0}C.sh*=Math.exp(-7*dt);
  const cp=Math.cos(C.p)*C.d,sx=Math.sin(time*61)*C.sh,sy=Math.cos(time*53)*C.sh;cam.position.set(C.x+Math.sin(C.w)*cp+sx,C.y+Math.sin(C.p)*C.d+sy,C.z+Math.cos(C.w)*cp);cam.lookAt(C.x+sx*.6,C.y+sy*.6,C.z);
- if(G.phase==='title'){cam.setViewOffset(W2,H2,-W2*.2,0,W2,H2)}else if(cam.view&&cam.view.enabled)cam.clearViewOffset();
+ if(G.phase==='title'){H2>W2?cam.setViewOffset(W2,H2,0,H2*.2,W2,H2):cam.setViewOffset(W2,H2,-W2*.2,0,W2,H2)}else if(cam.view&&cam.view.enabled)cam.clearViewOffset();
  const fx=C.x+(G.phase==='title'?-4:0);sun.target.position.set(fx,0,0);sun.position.set(fx+sunDir.x*60,sunDir.y*60,sunDir.z*60);const e=G.phase==='title'?14:clamp(C.d*.72,24,40);if(Math.abs(sun.shadow.camera.right-e)>3){const s=sun.shadow.camera;s.left=-e;s.right=e;s.top=e*.75;s.bottom=-e*.75;s.updateProjectionMatrix()}}
 
 // ===== every frame: game state -> players =====

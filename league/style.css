@@ -73,6 +73,6 @@ html.desktop .go:hover{background:#ffd437}html.desktop .ib:not(.on):hover{backgr
 
 #rotate{position:fixed;inset:0;background:#0b0f10;display:none;place-items:center;align-content:center;gap:1.8rem;z-index:20;font-size:1.8rem}
 #rotate i{width:3.2rem;height:5.4rem;border:.3rem solid var(--paper);border-radius:.5rem;animation:rot 1.8s infinite}@keyframes rot{0%,30%{transform:none}65%,100%{transform:rotate(-90deg)}}
-@media (orientation:portrait){html.touch:not(.qbview) #rotate{display:grid}}
+@media (orientation:portrait){html.touch:not(.qbview):not(.titled) #rotate{display:grid}}
 #loader{position:fixed;inset:0;background:#0b0f10;z-index:15;transition:opacity .35s;display:grid;place-items:center;align-content:center;gap:1.2rem;text-align:center;padding:2rem}#loader.off{opacity:0;pointer-events:none}#loader a{color:var(--flag)}
 @media (prefers-reduced-motion:reduce){#big.on>*,#score b.up{animation:none}}

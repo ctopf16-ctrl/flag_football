@@ -51,6 +51,7 @@ html.desktop .go:hover{--bg:#ffdc50}html.desktop .go.alt:hover,html.desktop .ib:
 #cards{display:flex;gap:calc(var(--p)*5);overflow-x:auto;padding:calc(var(--p)*2) var(--r) calc(var(--p)*2) var(--l);scrollbar-width:none;touch-action:pan-x;overscroll-behavior:contain}#cards::-webkit-scrollbar{display:none}
 .play{flex:none;width:calc(var(--p)*78);text-align:left;padding:calc(var(--p)*4) calc(var(--p)*4) calc(var(--p)*4)}
 .play img{display:block;width:calc(var(--p)*70);height:calc(var(--p)*46);image-rendering:pixelated;pointer-events:none;box-shadow:0 0 0 var(--p) var(--ink)}
+html.qbview .play img{height:calc(var(--p)*58)}
 .play b{display:block;font-weight:400;font-size:calc(var(--p)*11);line-height:1;padding-top:calc(var(--p)*4);white-space:nowrap;overflow:hidden}
 .play b.long{letter-spacing:-.02em;font-size:calc(var(--p)*7.8);line-height:calc(var(--p)*11)}
 .play:active,.play.sel{--bg:var(--home);--bl:#fff;--bd:var(--home2)}.play.sel{box-shadow:0 0 0 var(--p) var(--gold),inset var(--p) var(--p) 0 #7ea0ff,inset calc(var(--p)*-1) calc(var(--p)*-1) 0 var(--home2);animation:cur .5s steps(1) infinite}@keyframes cur{50%{box-shadow:0 0 0 var(--p) #fff,inset var(--p) var(--p) 0 #7ea0ff,inset calc(var(--p)*-1) calc(var(--p)*-1) 0 var(--home2)}}
@@ -98,7 +99,7 @@ html.desktop .go:hover{--bg:#ffdc50}html.desktop .go.alt:hover,html.desktop .ib:
 
 #rotate{position:fixed;inset:0;background:var(--ink);display:none;place-items:center;align-content:center;gap:2rem;z-index:20;font:16px/1.4 var(--px)}
 #rotate i{width:44px;height:76px;border:5px solid var(--gold);animation:rot 1.8s infinite steps(3)}@keyframes rot{0%,30%{transform:none}65%,100%{transform:rotate(-90deg)}}
-@media (orientation:portrait){html.touch:not(.qbview) #rotate{display:grid}}
+@media (orientation:portrait){html.touch:not(.qbview):not(.titled) #rotate{display:grid}}
 #loader{position:fixed;inset:0;background:var(--ink);z-index:15;transition:opacity .3s steps(4);display:grid;place-items:center;align-content:center;gap:1.2rem;text-align:center;padding:2rem}#loader.off{opacity:0;pointer-events:none}#loader a{color:var(--gold)}
 @media (prefers-reduced-motion:reduce){#big span,#big.td span,#big.td>div,#score b.up,.logo>*,#start>b,.play.sel{animation:none}}
 

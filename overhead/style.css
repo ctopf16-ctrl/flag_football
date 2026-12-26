@@ -67,6 +67,13 @@ html.desktop .go:hover,html.desktop .ib:hover{transform:scale(1.05)}
 
 #rotate{position:fixed;inset:0;background:#4c9160;display:none;place-items:center;align-content:center;gap:1.8rem;z-index:20;font-size:1.3rem}
 #rotate i{width:3.2rem;height:5.4rem;border:.35rem solid var(--paper);border-radius:.8rem;animation:rot 1.8s infinite}@keyframes rot{0%,30%{transform:none}65%,100%{transform:rotate(-90deg)}}
-@media (orientation:portrait){html.touch #rotate{display:grid}}
+@media (orientation:portrait){html.touch:not(.titled) #rotate{display:grid}}
+/* the title screen with the phone held upright: the words sit low, the players run above them */
+@media (orientation:portrait){html{font-size:clamp(12px,3.9vw,24px)}
+#title{background:linear-gradient(transparent 45%,rgba(20,60,38,.55))}
+#title h1{top:auto;bottom:calc(var(--b) + 12.4rem);transform:none;left:calc(var(--l) + .6rem)}
+#title .go{top:auto;bottom:calc(var(--b) + 5.4rem);margin:0;left:calc(var(--l) + .6rem)}
+#title a{right:auto;left:calc(var(--l) + .6rem);bottom:calc(var(--b) + .8rem)}
+.sh{padding:1.4rem 1.2rem}.keys{grid-template-columns:1fr}.row{gap:.5rem}.seg button{padding:.65rem .7rem}}
 #loader{position:fixed;inset:0;background:#4c9160;z-index:15;transition:opacity .35s;display:grid;place-items:center;align-content:center;gap:1.2rem;text-align:center;padding:2rem}#loader.off{opacity:0;pointer-events:none}#loader a{color:var(--flag)}
 @media (prefers-reduced-motion:reduce){#big.on>*,#call.on,#score b.up{animation:none}}

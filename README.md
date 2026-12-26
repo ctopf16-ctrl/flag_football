@@ -16,7 +16,8 @@ Play any of the four night versions from behind the quarterback. Pick **QB VIEW*
 - **Aiming** works like a slingshot pointed downfield: pull down for distance, and left or right to aim the other way. A marker shows the spot and how many yards away it is, and the camera rises on deep throws.
 - **After the throw** the camera follows the ball downfield, then runs behind whoever has it.
 - **Controls turn with the camera.** Drag left or right to steer, flick left or right to juke, flick up to burst, push up to run with the QB. On a keyboard, ← and → steer and ↑ bursts.
-- **Hold the phone either way.** The QB view also plays upright, one-handed if you like: the camera stands farther back and higher, and the plays stack in three rows. Turn the phone whenever you want, even in the middle of a play. The field view still needs the phone on its side.
+- **Hold the phone either way.** The QB view also plays upright, one-handed if you like: the camera stands farther back and higher, and the plays stack in three rows. Turn the phone whenever you want, even in the middle of a play. Playing in the field view still needs the phone on its side.
+- **Plays point the way you're facing.** On the play cards the routes run up the screen, like they do on the field. In the field view they run left to right.
 
 ## Playing defense
 
@@ -84,7 +85,7 @@ Tap **OTHER VERSIONS**, then **3D** on the title screen, or go straight to https
 
 ## On your phone
 
-Open the link and turn your phone sideways. For the best experience, add it to your home screen so it opens full screen like an app:
+Open the link with your phone held any way you like: the title screens work upright and sideways. Turn it sideways to play in the field view (the game asks you to), or pick **QB VIEW** in one of the night versions to play either way up. For the best experience, add it to your home screen so it opens full screen like an app:
 
 - **iPhone (Safari):** Share button → *Add to Home Screen*
 - **Android (Chrome):** ⋮ menu → *Add to Home screen* / *Install app*

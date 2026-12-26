@@ -161,7 +161,7 @@ input{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
 #rotate{position:fixed;inset:0;background:#05070d;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:9;text-align:center;font-size:14px;line-height:2;padding:20px}
 #rotate .ph{width:40px;height:66px;border:4px solid #ffd23f;border-radius:6px;margin:20px auto;animation:rot 1.6s infinite}
 @keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
-@media (orientation:portrait){html.touch:not(.picking) #rotate{display:flex}}
+@media (orientation:portrait){html.touch:not(.titled) #rotate{display:flex}}
 /* desktop extras: mouse cursor, hover feedback, and the right set of control hints */
 html.desktop #cv{cursor:crosshair}
 html.desktop .btn:hover,html.desktop .vchip:hover,html.desktop .lchip:hover{filter:brightness(1.12)}
@@ -184,7 +184,7 @@ html.in-mouse .tHint,html.in-touch .dHint{display:none}
 #title .small{font-size:calc(var(--u)*6.5);padding:calc(var(--u)*4.5) calc(var(--u)*7);margin:0}
 #camV{display:flex;justify-content:center;align-items:center;gap:calc(var(--u)*7);margin:0 0 calc(var(--u)*5)}#camV .sm{margin:0}
 #title .others{display:flex;justify-content:center;align-items:center;gap:calc(var(--u)*7);margin:calc(var(--u)*2) 0 calc(var(--u)*5)}#title .others .goNew{margin:0}
-@media (orientation:portrait){html.touch #title .panel{max-width:96%;padding-left:calc(var(--u)*7);padding-right:calc(var(--u)*7)}html.touch .goNew.main{display:grid;grid-template-columns:1fr 1fr}html.touch .goNew.main img{width:100%;height:auto;aspect-ratio:3/2}html.touch #camV{flex-wrap:wrap}html.touch #camV .sm{width:100%}}
+@media (orientation:portrait){html.touch #title .panel{max-width:96%;padding-left:calc(var(--u)*7);padding-right:calc(var(--u)*7)}html.touch .goNew.main{display:grid;grid-template-columns:1fr 1fr}html.touch .goNew.main img{width:100%;height:auto;aspect-ratio:3/2}html.touch #camV{flex-wrap:wrap}html.touch #camV .sm{width:100%}html.touch #goRow{white-space:normal}html.touch #classic .others,html.touch #classic .goNew{gap:calc(var(--u)*5)}html.touch #classic .others .small{white-space:nowrap;padding-left:calc(var(--u)*5);padding-right:calc(var(--u)*5)}html.touch #classic .goNew a{padding-left:calc(var(--u)*5);padding-right:calc(var(--u)*5);font-size:calc(var(--u)*8)}}
 #title #classic,#title.more #picks{display:none}#title.more #classic{display:block}
 #season{background:#05070d;justify-content:flex-start;align-items:stretch;padding:calc(var(--u)*5) calc(var(--u)*6);gap:calc(var(--u)*4)}
 #snTop{display:flex;align-items:center;gap:calc(var(--u)*3);flex-wrap:wrap}
@@ -1315,8 +1315,8 @@ $('#startMk').onclick=()=>{unlockAudio();$('#title').classList.remove('on');newG
 function mobileFS(){if(!IS_TOUCH)return;try{const el=document.documentElement;(el.requestFullscreen?el.requestFullscreen():Promise.reject()).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}}
 // field view or behind the quarterback: the four night versions read the same setting
 {const cam=v=>{save('fb_view',v==='qb'?1:0);show()},show=()=>{const q=!!load('fb_view',0);document.querySelectorAll('#camV button').forEach(b=>{const s=(b.dataset.v==='qb')===q;b.classList.toggle('alt',!s);b.classList.toggle('sel',s);b.setAttribute('aria-pressed',s)})};document.querySelectorAll('#camV button').forEach(b=>b.onclick=()=>cam(b.dataset.v));show();window.addEventListener('pageshow',show)}
-// choosing a version works upright too, because the QB view does; the classic game itself still needs the phone on its side
-{const t=$('#title'),f=()=>document.documentElement.classList.toggle('picking',t.classList.contains('on')&&!t.classList.contains('more'));new MutationObserver(f).observe(t,{attributes:true,attributeFilter:['class']});f()}
+// the title screen works any way up, and lets a full-screen phone turn again; playing needs it on its side
+{const t=$('#title'),f=()=>{const r=document.documentElement,on=t.classList.contains('on');if(on===r.classList.contains('titled'))return;r.classList.toggle('titled',on);if(on)try{if(IS_TOUCH&&document.fullscreenElement&&screen.orientation)screen.orientation.unlock()}catch(e){}};new MutationObserver(f).observe(t,{attributes:true,attributeFilter:['class']});f()}
 $('#moreV').onclick=$('#lessV').onclick=()=>{const on=$('#title').classList.toggle('more');$(on?'#lessV':'#goTop').focus({preventScroll:true})};if(location.hash==='#classic')$('#title').classList.add('more');
 $('#start').onclick=()=>{unlockAudio();mobileFS();$('#title').classList.remove('on');newGame()};
 function showMsg(t){msg=t;msgT=1.1}

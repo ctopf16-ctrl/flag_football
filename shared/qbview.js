@@ -29,11 +29,11 @@ function ui(){const g=document.querySelector('#start');seg=document.createElemen
  btn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()});btn.addEventListener('click',e=>{e.stopPropagation();unlockAudio();beep(620,.04);set(!on);btn.blur()});
  mark=document.createElement('div');mark.id='qbAim';mark.innerHTML='<b></b>';mark.style.cssText='position:absolute;left:0;top:0;width:3px;margin-left:-1.5px;pointer-events:none;display:none;background:linear-gradient(transparent,rgba(255,255,255,.95));border-radius:2px';mark.firstChild.style.cssText='position:absolute;left:50%;top:0;transform:translate(-50%,-100%);white-space:nowrap;font-size:1.05em;line-height:1;padding:.28em .5em;border-radius:.25em;background:rgba(8,11,16,.8);color:#fff';
  document.querySelector('#lay').after(mark);const uq=document.querySelector('#upQB');if(uq)uq.addEventListener('click',()=>{unlockAudio();set(true)});
- const st=document.createElement('style');st.textContent='html.qbview #tip{top:calc(var(--t) + 3.6rem);bottom:auto}';document.head.appendChild(st);show()}
+ const st=document.createElement('style');st.textContent='html.qbview #tip{top:calc(var(--t) + 3.6rem);bottom:auto}html.qbview #flip svg,html.qbview [data-f] svg{transform:rotate(90deg)}';document.head.appendChild(st);show()}
 function show(){root.classList.toggle('qbview',on);if(!seg)return;seg.querySelectorAll('button').forEach(b=>{const s=(b.dataset.v==='1')===on;b.classList.toggle('on',s);b.setAttribute('aria-pressed',s)});btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',on)}
 let snapTo=true,was=null;
-function set(v){v=!!v;if(v===on)return;on=v;save('fb_view',on?1:0);PTRS.clear();aim=null;aimHold=0;steer=0;snapTo=true;for(const k in held){KEYS[held[k]]=false;delete held[k]}MOVE_KEYS.forEach(k=>KEYS[k]=false);show();if(window.SCENE&&SCENE.dbg&&SCENE.dbg.cut)SCENE.dbg.cut();
- try{const so=screen.orientation;if(document.fullscreenElement&&root.classList.contains('touch')&&so){if(on)so.unlock();else if(so.lock)so.lock('landscape').catch(()=>{})}}catch(e){}} // only the field view needs the phone on its side
+function set(v){v=!!v;if(v===on)return;on=v;save('fb_view',on?1:0);PTRS.clear();aim=null;aimHold=0;steer=0;snapTo=true;for(const k in held){KEYS[held[k]]=false;delete held[k]}MOVE_KEYS.forEach(k=>KEYS[k]=false);show();if(G.phase==='call')toCall();if(window.SCENE&&SCENE.dbg&&SCENE.dbg.cut)SCENE.dbg.cut();
+ try{const so=screen.orientation;if(document.fullscreenElement&&root.classList.contains('touch')&&so){if(on||G.phase==='title')so.unlock();else if(so.lock)so.lock('landscape').catch(()=>{})}}catch(e){}} // only playing in the field view needs the phone on its side
 
 // ---- the camera
 // on defense: whoever you're playing as

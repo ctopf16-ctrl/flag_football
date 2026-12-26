@@ -86,7 +86,7 @@ html.desktop .play:not(.sel):hover{--c:var(--mute)}
 
 #rotate{position:fixed;inset:0;background:#0b0c10;display:none;place-items:center;align-content:center;gap:1.8rem;z-index:20;font:800 3rem/1 var(--head)}
 #rotate i{width:3.2rem;height:5.4rem;border:.3rem solid var(--chalk);border-radius:.6rem;animation:rot 1.8s infinite}@keyframes rot{0%,30%{transform:none}65%,100%{transform:rotate(-90deg)}}
-@media (orientation:portrait){html.touch:not(.qbview) #rotate{display:grid}}
+@media (orientation:portrait){html.touch:not(.qbview):not(.titled) #rotate{display:grid}}
 #loader{position:fixed;inset:0;background:#0b0c10;z-index:15;transition:opacity .35s;display:grid;place-items:center;align-content:center;gap:1.2rem;text-align:center;padding:2rem}#loader.off{opacity:0;pointer-events:none}#loader a{color:var(--pick)}
 @media (prefers-reduced-motion:reduce){#big.on>div,#bBtns .go,#score b.up{animation:none}.go,.ib,.play{transition:none}}
 /* field view or behind the quarterback */

@@ -60,13 +60,14 @@ document.addEventListener('click',e=>{if(!e.detail)return;const p=panel(e),a=doc
 const TABS=[['PLAN','Plan'],['SHORT','Short'],['PASS','Pass'],['RUN','Run'],['MINE','Mine']];let tab='PLAN',sel=null,shown='',spot={};
 const list=()=>tab==='PLAN'?GP.concat(GP2):tab==='SHORT'?GP3:tab==='MINE'?MINE:book().filter(p=>(p.cat==='RUN')===(tab==='RUN'));
 const name=p=>nice(FLIPON&&!p.mine?flipText(p.name):p.name);
-function diag(p){const k=10,x0=-6,w=(22-x0)*k,X=d=>((d-x0)*k).toFixed(1),Y=a=>(a*k*.76).toFixed(1),h=25*k*.76;
- let s=`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><rect width="${w}" height="${h}" fill="#12171a"/><path d="M${X(0)} 0V${h}" stroke="#fff" stroke-opacity=".28" stroke-width="3"/><g fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">`;
- IDS.forEach(i=>{const a=p.paths[i];if(!a||!a.pts.length)return;let q=[p.pos[i]].concat(a.pts);if(!a.stop)q=extend(q.map(z=>z.slice()),2.5,20.5);q=q.map(z=>[Math.min(21,z[1]),z[0]]);const b=q[q.length-1],c=q[q.length-2],an=Math.atan2((b[1]-c[1])*.76,b[0]-c[0]),r=(t,l)=>`${(+X(b[0])+Math.cos(an+t)*l).toFixed(1)} ${(+Y(b[1])+Math.sin(an+t)*l).toFixed(1)}`;
-  s+=`<g stroke="${COLORS[i]}"><path d="M${q.map(z=>X(z[0])+' '+Y(z[1])).join('L')}"/><path d="${a.stop?`M${r(1.57,9)}L${r(-1.57,9)}`:`M${r(2.5,14)}L${r(0,0)}L${r(-2.5,14)}`}"/></g>`});
- s+='</g>';IDS.concat('Q').forEach(i=>{const q=p.pos[i];s+=`<circle cx="${X(q[1])}" cy="${Y(q[0])}" r="9.5" fill="${i==='Q'?'#fff':COLORS[i]}"/>`});return s+'</svg>'}
+// drawn the way the field looks: left to right in the field view, up the screen in the QB view
+function diag(p){const up=QBV.on,k=10,x0=up?-7.5:-6,w=up?25*k:(22-x0)*k,h=up?(22-x0)*k*.7:25*k*.76,at=(d,a)=>up?[a*k,h-(d-x0)*k*.7]:[(d-x0)*k,a*k*.76],S=q=>q[0].toFixed(1)+' '+q[1].toFixed(1);
+ let s=`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><rect width="${w}" height="${h}" fill="#12171a"/><path d="${up?`M0 ${S(at(0,0)).split(' ')[1]}H${w}`:`M${S(at(0,0))}V${h}`}" stroke="#fff" stroke-opacity=".28" stroke-width="3"/><g fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">`;
+ IDS.forEach(i=>{const a=p.paths[i];if(!a||!a.pts.length)return;let q=[p.pos[i]].concat(a.pts);if(!a.stop)q=extend(q.map(z=>z.slice()),2.5,20.5);q=q.map(z=>at(Math.min(21,z[1]),z[0]));const b=q[q.length-1],c=q[q.length-2],an=Math.atan2(b[1]-c[1],b[0]-c[0]),r=(t,l)=>S([b[0]+Math.cos(an+t)*l,b[1]+Math.sin(an+t)*l]);
+  s+=`<g stroke="${COLORS[i]}"><path d="M${q.map(S).join('L')}"/><path d="${a.stop?`M${r(1.57,9)}L${r(-1.57,9)}`:`M${r(2.5,14)}L${r(0,0)}L${r(-2.5,14)}`}"/></g>`});
+ s+='</g>';IDS.concat('Q').forEach(i=>{const[x,y]=at(p.pos[i][1],p.pos[i][0]);s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9.5" fill="${i==='Q'?'#fff':COLORS[i]}"/>`});return s+'</svg>'}
 window.toCall=()=>{G.phase='call';hideBanner();on('#preBar',0);if(tab==='MINE'&&!MINE.length)tab='PLAN';const L=list();if(!L.some(p=>p.id===sel))sel=(L.find(p=>p.id===last)||L[0]||{}).id;
- const key=[tab,FLIPON,L.map(p=>p.id).join(),JSON.stringify(VSEL)].join('|'),C=$('#cards');
+ const key=[tab,QBV.on,FLIPON,L.map(p=>p.id).join(),JSON.stringify(VSEL)].join('|'),C=$('#cards');
  $('#tabs').innerHTML='<div>'+TABS.filter(t=>t[0]!=='MINE'||MINE.length).map(([k,t])=>`<button data-t="${k}" class="${k===tab?'on':''}">${t}</button>`).join('')+`</div><button class="ib${FLIPON?' on':''}" data-f="1" aria-label="Flip plays">${icon('flip')}</button>`;
  if(key!==shown){shown=key;C.innerHTML=L.map(p=>`<button class="play" data-p="${esc(p.id)}">${diag(withVars(p))}<b>${esc(name(p))}</b></button>`).join('')}
  on('#call',1);C.scrollLeft=spot[tab]||0;mark(true)};
