@@ -2,7 +2,7 @@
 // inked seams) that draws everyone in a few draw calls. motion.js decides the poses; this file only turns a pose into
 // something on screen. The body is modelled in metres and drawn SCALE times bigger.
 (function(){
-const T=THREE,{Vector3:V3,Quaternion:Q4}=T,SCALE=1.62,MAX=40,BW=72;
+const T=THREE,{Vector3:V3,Quaternion:Q4}=T,SCALE=1.88,MAX=40,BW=72;
 const D=window.PLAYERS,J=D.joints,NB=D.bones.length;
 const un=(s,C)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new C(u.buffer)};
 const X=new V3(1,0,0),Y=new V3(0,1,0),Z=new V3(0,0,1);

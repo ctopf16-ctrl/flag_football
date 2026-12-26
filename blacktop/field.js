@@ -106,9 +106,9 @@ const holdIn=(a,lo,hi)=>lo>hi?(lo+hi)/2:clamp(a,lo,hi);
 const lineup=(asp,min)=>{const h=Math.max(min,33/asp);return{x:line.L+h*asp*.5-Math.max(11.6,h*asp*.27),h}}; // the offense on the left, open ground on the right
 function goal(){const ph=G.phase,asp=W2/H2,L=G.los,fit=(h,w)=>Math.max(h,w/asp); // h, w: yards that must be visible down and across the screen
  if(ph==='title'){const off=asp>1.4?1.8:0;return{x:TT.x-Math.cos(TT.w)*off,z:TT.z+Math.sin(TT.w)*off,h:asp>1.4?19:25,p:.27,w:TT.w}}
- if(ph==='call'||ph==='final'){line={L,lo:-6,hi:6};const l=lineup(asp,22);F.x=ph==='final'?clamp(L+6,2,68):l.x;F.z=2.8;F.h=l.h;return{x:F.x,z:F.z,h:F.h,p:ph==='final'?.7:PIT,r:2.6}}
+ if(ph==='call'||ph==='final'){line={L,lo:-6,hi:6};const l=lineup(asp,22);F.x=ph==='final'?clamp(L-1,2,68):l.x;F.z=ph==='final'?-1.2:2.8;F.h=ph==='final'?fit(17.5,28):l.h;return{x:F.x,z:F.z,h:F.h,p:ph==='final'?.7:PIT,r:2.6}}
  if(ph==='pre'||cut&&P&&QBP&&ph!=='dead'){const zs=IDS.map(i=>P.pos[i][0]-12.5);line={L,lo:Math.min(...zs,-5.5),hi:Math.max(...zs,5.5)};const l=lineup(asp,clamp(line.hi-line.lo+6.5,19.5,27));F.x=l.x;F.h=l.h;F.z=(line.lo+line.hi)/2*.92-.1;if(ph==='pre')return{x:F.x,z:F.z,h:F.h,p:PIT,r:2.6+clamp((Math.abs(C.x-F.x)-8)*.15,0,1.2)}}
- const c=CARRIER&&carrierObj().pos,front=h=>h*asp*.14,back=h=>h*asp*.5-6.4; // how far the camera may sit ahead of the runner
+ const c=CARRIER&&carrierObj().pos,front=h=>h*asp*.14,back=h=>h*asp*.5-7.6; // how far the camera may sit ahead of the runner
  if(ph==='dead'){const t=time-deadAt,b=loose&&loose.spot||ballPos;
   if(tdOn){const A=carr()&&act.get(carr()),q=A||ballPos,s=q.z>0?-1:1,w=CALM?0:s*Math.min(.8,Math.max(0,t-.25)*.24);F.h=fit(14.5,19);F.x=q.x;F.z=clamp(q.z,-10.5,10);return{x:F.x-Math.sin(w)*1.1,z:F.z-Math.cos(w)*1.1,h:F.h,p:.58,w,r:2}} // he stays between the big word and the buttons
   F.h=fit(16.5,23);F.x=holdIn(F.x,b.x-2,b.x+3);F.z=clamp(holdIn(F.z,b.z*.88-1,b.z*.88+.6),-9.5,9.5);return{x:F.x,z:F.z,h:F.h,p:PIT-.06,r:1.7}}
@@ -224,7 +224,7 @@ function players(al,dt){
  const ring=(A,c,s,pulse)=>{if(nr>=16)return;const q=s*(pulse?1+Math.sin(time*10)*.09:1);m4.makeScale(q,1,q);m4.setPosition(A.x,.035,A.z);ringM.setMatrixAt(nr,m4);ringM.setColorAt(nr,tc.set(c));nr++};
  watchBall(dt);if(ph==='title')title(dt);
  else if(!eng){ // between plays: they jog back and catch their breath
-  const hx=clamp(L-6,-7,66),w=G.home-G.away;['Q','X','Y','Z','C'].forEach((k,i)=>{const A=slot(k),a=i/5*2*PI+.5;A.dead=0;if(Math.hypot(A.x-hx,A.z)>22){A.x=hx-4;A.z=Math.sin(a)*3}walk(A,hx+Math.cos(a)*1.4,Math.sin(a)*1.4,dt,5.6);const inn=Math.atan2(hx-A.x,-A.z);put(A,A.sp>1?Math.atan2(A.vx,A.vz):inn,{pose:ph==='final'?w>0?'cele'+(k==='Q'?1:1+i%4):w<0?'sad':'hips':A.sp>.7?'stand':k==='Q'?'idle1':idle(A,i,.6)||'huddle',ct:time+i*.4,look:k==='Q'||ph==='final'?null:M(slot('Q').x,1.6,slot('Q').z)},dt)});
+  const hx=clamp(L-6,-7,66),w=G.home-G.away;['Q','X','Y','Z','C'].forEach((k,i)=>{const A=slot(k),a=i/5*2*PI+.5;A.dead=0;if(Math.hypot(A.x-hx,A.z)>22){A.x=hx-4;A.z=Math.sin(a)*3}const won=ph==='final'&&w>0,rr=won?2.7:1.5;walk(A,hx+Math.cos(a)*rr,Math.sin(a)*rr,dt,5.6);const inn=won?.3:Math.atan2(hx-A.x,-A.z);put(A,A.sp>1?Math.atan2(A.vx,A.vz):inn,{pose:ph==='final'?w>0?'cele'+(k==='Q'?1:1+i%4):w<0?'sad':'hips':A.sp>.7?'stand':k==='Q'?'idle1':idle(A,i,.6)||'huddle',ct:time+i*.4,look:k==='Q'||ph==='final'?null:M(slot('Q').x,1.6,slot('Q').z)},dt)});
   for(let i=0;i<5;i++){const k='D'+i,A=slot(k);relay(A,k);A.dead=0;const x=clamp(L+6,4,78)+Math.sin(i*2.1)*1.3,z=-8+i*4;if(Math.hypot(A.x-x,A.z-z)>22){A.x=x+4;A.z=z}walk(A,x,z,dt,6);put(A,A.sp>1?Math.atan2(A.vx,A.vz):-PI/2,{pose:ph==='final'&&w<0?'cele'+(1+i%4):ph==='final'&&w>0?'sad':A.b.gas>.22&&i%2===0?'gassed':idle(A,i+2,.62)||['hips','breathe','fold'][i%3],ct:time+i*.5},dt)}}
  else{
   const dead=ph==='dead',t=time-deadAt,bad=dead&&/int|sack|safety/.test(how),qA=slot('Q'),cA=carr()?slot(carr()):null,bl=M(ballPos.x,ballPos.y,ballPos.z,look);

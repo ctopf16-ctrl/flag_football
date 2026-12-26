@@ -94,12 +94,12 @@ const keepIn=(a,lo,hi)=>lo>hi?(lo+hi)/2:clamp(a,lo,hi);
 const lineup=(asp,min)=>{const h=Math.max(min,33/asp);return{x:line.L+h*asp*.5-Math.max(9.5,h*asp*.24),h}};
 function goal(){const ph=G.phase,asp=W2/H2*.72,L=G.los,fit=(h,w)=>Math.max(h,w/asp); // h, w: yards that must be visible down and across the screen. .72: a low camera sees less of the width
  if(ph==='title'){const off=asp>1?2.9:0;return{x:TT.x-Math.cos(TT.w)*off,z:TT.z+Math.sin(TT.w)*off,h:asp>1?25:32,p:.3,w:TT.w,y:1.75,r:9}}
- if(ph==='call'||ph==='final'){line={L,lo:-6,hi:6};const l=lineup(asp,26),fin=ph==='final';F.x=fin?clamp(L-5,2,68):l.x;F.z=fin?1:3.4;F.h=fin?fit(19,30):l.h;return{x:F.x,z:F.z,h:F.h,p:PIT,r:2.8}}
+ if(ph==='call'||ph==='final'){line={L,lo:-6,hi:6};const l=lineup(asp,26),fin=ph==='final';F.x=fin?clamp(L-1,2,68):l.x;F.z=fin?-1.3:3.4;F.h=fin?fit(19,30):l.h;return{x:F.x,z:F.z,h:F.h,p:PIT,r:2.8}}
  if(ph==='pre'||cut&&P&&QBP&&ph!=='dead'){const zs=IDS.map(i=>P.pos[i][0]-12.5);line={L,lo:Math.min(...zs,-6),hi:Math.max(...zs,6)};const l=lineup(asp,clamp(line.hi-line.lo+9,23,30));F.x=l.x;F.h=l.h;F.z=Math.max((line.lo+line.hi)/2*.9-1.3,line.hi+2-F.h*.41);if(ph==='pre')return{x:F.x,z:F.z,h:F.h,p:PIT,r:2.8+clamp((Math.abs(C.x-F.x)-8)*.15,0,1.2)}}
  if(ph==='dead'){const t=time-deadAt;if(tdOn){const A=slot(carr()||'Q'),u=ss(.1,.6,t);F.x=A.x;F.z=clamp(A.z,-10.5,10.5)+.3;F.h=fit(18,17); // the scorer stands between the big word and the buttons
    return{x:F.x,z:F.z,h:F.h,p:lerp(PIT,.52,u),w:.34*u*(A.z>0?-1:1)+Math.sin(t*.4)*.07*u,y:2.9*u,r:3}}
   const s=loose&&loose.spot||ballPos;F.h=fit(18.5,22);F.x=keepIn(F.x,s.x-2,s.x+3);F.z=clamp(keepIn(F.z,s.z*.88-.8,s.z*.88+.8),-10,10);return{x:F.x,z:F.z,h:F.h,p:PIT-.05,y:.5,r:1.9}}
- const front=h=>h*asp*.16,back=h=>h*asp*.5-5; // how far the camera may sit ahead of the runner
+ const front=h=>h*asp*.16,back=h=>h*asp*.5-7; // how far the camera may sit ahead of the runner
  if(CARRIER){const c=carrierObj().pos,h=fit(22.5,27.5),x=L+c[1],z=(c[0]-12.5)*.74;F.h=h;F.x=keepIn(F.x,x+front(h),x+back(h));F.z=clamp(keepIn(F.z,z-1.6,z+1.6),-7,7);return{x:F.x,z:F.z,h,p:PIT,r:2.9,rz:2.2}}
  if(BALL.st==='air'){if(F.ball!==BALL){F.ball=BALL;F.x0=F.x;F.z0=F.z;F.h0=F.h} // slide over to where a runner would be framed, so the catch itself changes nothing
   const f=ss(0,.85,clamp((T-BALL.t0)/BALL.T,0,1)),h=lerp(F.h0,Math.min(F.h0,fit(22.5,27.5)),f),x=L+BALL.to[1],z=(BALL.to[0]-12.5)*.74;F.x=lerp(F.x0,keepIn(F.x0,x+front(h),x+back(h)),f);F.z=lerp(F.z0,clamp(keepIn(F.z0,z-1.6,z+1.6),-7,7),f);return{x:F.x,z:F.z,h,p:PIT,r:2.9}}
@@ -319,7 +319,7 @@ window.SCENE={
  pickGround(nx,ny){ray.setFromCamera(new T3.Vector2(nx*H2/W2*2-1,1-ny*2),cam);const h=ray.ray.intersectPlane(plane,tv)||tv;return[h.z+12.5,h.x-G.los]}, // measured near the waist, because people tap bodies
  render(rdt,gdt,al){if(!ready)return;const ph=G.phase;
   if(ph==='dead'&&wasPh!=='dead'){deadAt=time;const p=pending;how=p?p.type:'';loose=null;pulled=null;if(flash>0){tdOn=true;flash=0;shake=6;stop=.12;conf=3.2;if(!CARRIER)scorer=IDS.slice().sort((a,b)=>dist(OFF[a].pos,BALL.to)-dist(OFF[b].pos,BALL.to))[0];const c=OFF[carr()]?OFF[carr()].pos:QBP.pos;crumb(G.los+c[1],c[0]-12.5,5,0,16,5);puff(G.los+c[1],c[0]-12.5,3,0,.8,8);star(G.los+c[1],2.6,c[0]-12.5,3.2,'#ffd800');burstFx(G.los+c[1],2.4,c[0]-12.5,18,14,['#ffd800','#ffffff','#ff8a1e'])}
-   celeAt=.5;if(wasPh==='air'||wasPh==='live'&&how==='inc'){landed();if(how==='inc'){drop();FX.length=0}}else grab=null;if(p&&!tdOn&&(p.type==='gain'||p.type==='sack')){const A=act.get(carr()||'Q');if(A){stop=.07;shake=Math.max(shake,p.type==='sack'?4:2.4);star(A.x,1.9,A.z,2.6,'#ffd800');burstFx(A.x,1.9,A.z,9,10,['#ffd800','#ffffff']);puff(A.x,A.z,0,0,.6,4)}}if(window.LSND&&act.get(carr()||'Q'))LSND.breath(.5+act.get(carr()||'Q').b.gas,.7);if(p)try{if(IS_TOUCH&&navigator.vibrate)navigator.vibrate(p.type==='gain'?18:[25,40,25])}catch(e){}}
+   celeAt=.5;if(wasPh==='air'||wasPh==='live'&&how==='inc'){landed();if(how==='inc'){drop();FX.length=0}}else grab=null;if(p&&!tdOn&&(p.type==='gain'||p.type==='sack')){const A=act.get(carr()||'Q');if(A){stop=.07;shake=Math.max(shake,p.type==='sack'?4:2.4);star(A.x+.9,3.1,A.z-.6,1.3,'#ffd800');burstFx(A.x+.5,2.4,A.z-.4,7,8,['#ffd800','#ffffff']);puff(A.x,A.z,0,0,.6,4)}}if(window.LSND&&act.get(carr()||'Q'))LSND.breath(.5+act.get(carr()||'Q').b.gas,.7);if(p)try{if(IS_TOUCH&&navigator.vibrate)navigator.vibrate(p.type==='gain'?18:[25,40,25])}catch(e){}}
   if(ph==='run'&&wasPh==='air')landed();
   if(ph!=='dead'){if(ph!=='call')loose=null;tdOn=false;scorer=null;how=''}
   if(ph==='live'&&wasPh==='pre')snapAt=time;if(ph==='air'&&wasPh==='live'){thrT=0;thrTo=BALL.to} // a quick catch replaces BALL while he is still following through
