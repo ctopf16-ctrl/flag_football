@@ -6,6 +6,24 @@ A retro flag football game where you play quarterback. Run your own playbook aga
 
 It's built for phones first and also works on a computer. The game checks what device you're on and sets up the controls to match.
 
+## Flag Bowl '94
+
+Tap **FLAG BOWL '94** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/retro/. It looks like a lost 16-bit cartridge game, but it moves like a modern one:
+
+- **Big, chunky players** drawn in hard pixels, with squash and stretch, big arm pumps and coloured trails on a burst.
+- **New moves.** A juke can be a cut, a spin or a hurdle, depending on where the defender is. Touchdowns get a spike and a team celebration.
+- **A night stadium** with a full crowd, a pixel scoreboard and a 16-bit band.
+
+## Blacktop
+
+Tap **BLACKTOP** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/blacktop/. It's street football on a fenced lot at night, drawn like an inked comic:
+
+- **Tall, loose players** in baggy shorts and high-tops, with long strides, low crossovers, spins and hurdles.
+- **A moving camera** that leans into the run and swings round on a touchdown.
+- **Wet asphalt, murals and a boom-bap beat.**
+
+Both have the same plays, rules, controls and difficulty levels as League Night, and your saved plays and route tweaks show up in them too. The new moves change how a juke looks, not what it does. Season mode, study mode and the play maker are only in the classic and 3D versions.
+
 ## League Night
 
 Tap **PLAY LEAGUE NIGHT** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/league/. It's a grown-up rec league game on a worn turf field under the lights, seen from above:
@@ -159,5 +177,19 @@ League Night is in [`league/`](league/). It started from the overhead version an
 ```
 node tools/build-league-players.mjs
 ```
+
+### Flag Bowl '94 and Blacktop
+
+They're in [`retro/`](retro/) and [`blacktop/`](blacktop/). Both started from League Night and use the same shared rules, sound setup and three.js file. Each folder has the same parts:
+
+- `cast.js`: who plays, uniforms and head styles
+- `figure.js`: draws the players
+- `motion.js`: how they run, cut, spin, hurdle and celebrate
+- `field.js`: who does what, camera, ball and effects
+- `world.js`: the field and everything around it
+- `post.js`: turns the 3D picture into pixels ('94) or ink (Blacktop)
+- `ui.js`, `style.css`, `sound.js`, `main.js`: menus, sound and the main loop
+
+`players.js` is generated in both. Change the shapes in `tools/build-retro-players.mjs` or `tools/build-blacktop-players.mjs` and run that file with `node`.
 
 Licenses for three.js and the fonts are in `3d/vendor/LICENSES.txt` and `overhead/vendor/LICENSES.txt`, and League Night's font license is in `league/LICENSE-barlow.txt`.
