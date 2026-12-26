@@ -6,15 +6,25 @@ A retro flag football game where you play quarterback. Run your own playbook aga
 
 It's built for phones first and also works on a computer. The game checks what device you're on and sets up the controls to match.
 
+## League Night
+
+Tap **PLAY LEAGUE NIGHT** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/league/. It's a grown-up rec league game on a worn turf field under the lights, seen from above:
+
+- **Smaller, faster players.** They're close to real size on the field, so a sprint looks like a sprint. The game also runs about 12% faster than the other versions. Slow it down with **Speed** in the menu.
+- **It gets rough.** Cuts tear up the turf and the marks stay all game. Shirts pick up sweat and dirt, and tired players put their hands on their knees.
+- **Its own sound.** Footsteps, breathing and a heavier beat.
+
+The plays, rules, controls and difficulty levels are the same as in the other versions, and your saved plays and route tweaks show up here too. Season mode, study mode and the play maker are only in the classic and 3D versions.
+
 ## Flag Bowl Overhead
 
-Tap **PLAY OVERHEAD** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/overhead/. It's the quick version: the camera looks almost straight down, the screen shows only the score, the clock and the down, and each play runs straight into the next one.
+Tap **OVERHEAD** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/overhead/. It's the quick version: the camera looks almost straight down, the screen shows only the score, the clock and the down, and each play runs straight into the next one.
 
 The plays, rules, controls and difficulty are the same as in the other versions, and your saved plays and route tweaks show up here too. Season mode, study mode and the play maker are only in the other versions.
 
 ## Flag Bowl 3D
 
-Tap **PLAY 3D** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/3d/. It's the same game in a 3D stadium, with redesigned menus. The plays, rules, controls and difficulty are the same, and both versions share your saved plays, settings and seasons, so you can switch at any time.
+Tap **3D** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/3d/. It's the same game in a 3D stadium, with redesigned menus. The plays, rules, controls and difficulty are the same, and both versions share your saved plays, settings and seasons, so you can switch at any time.
 
 ## On your phone
 
@@ -134,4 +144,20 @@ node tools/build-players.mjs    # rebuild overhead/players.js
 
 How they move (running, planting their feet, throwing, catching, diving) is worked out live in `overhead/motion.js`.
 
-Licenses for three.js and the fonts are in `3d/vendor/LICENSES.txt` and `overhead/vendor/LICENSES.txt`.
+### League Night
+
+League Night is in [`league/`](league/). It started from the overhead version and uses the same shared rules (`3d/engine.js`), sound setup (`3d/audio.js`) and three.js file (`overhead/vendor/three.js`).
+
+- `field.js`: turf, lights, sideline, camera and who does what
+- `motion.js`: how the players run, cut, reach and catch their breath
+- `figure.js`: draws the players, including sweat, dirt and beards
+- `sound.js`: footsteps, breathing and the beat
+- `main.js`: `PACE` sets how much faster it runs
+
+`league/players.js` is generated. Change the shapes in `tools/build-league-players.mjs` and run:
+
+```
+node tools/build-league-players.mjs
+```
+
+Licenses for three.js and the fonts are in `3d/vendor/LICENSES.txt` and `overhead/vendor/LICENSES.txt`, and League Night's font license is in `league/LICENSE-barlow.txt`.
