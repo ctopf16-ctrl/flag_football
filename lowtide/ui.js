@@ -47,10 +47,10 @@ window.banner=(t,s,btns)=>{if(G.phase!=='dead'&&G.phase!=='final')return;
  else if(DEF.banner(t,s)){const d=DEF.banner(t,s);big(d[0],d[1]);wait=d[2]}
  else if(/ BALL$/.test(t)){const m=s.match(/\+(\d)/);big(`<small>Away ball</small>${m?'+'+m[1]:/INTERCEPTED/.test(s)?'Picked off':'Stopped'}`,m?'':'w');wait=1.15}
  else if(/^HALF/.test(t)){big('Halftime','w');wait=1}
- else wait=/^DIVING/.test(t)?1:/^INCOMPLETE/.test(t)?.6:.35; // long enough to see him come up with it, or see the ball hit the turf
+ else wait=(/^DIVING/.test(t)?1:/^INCOMPLETE/.test(t)?.6:.35)+(DEF.on?DEF.hold:0); // long enough to see him come up with it, or see the ball hit the turf
  btns.forEach(([l,f],i)=>{const b=document.createElement('button');b.className='go btn';b.textContent=labels[i];b.onclick=e=>{e.stopPropagation();unlockAudio();autoT=0;hush();f()};box.appendChild(b)});
  B.className='on'+(wait?' quiet':'');autoT=wait};
-$('#banner').addEventListener('click',()=>{if(autoT>0){unlockAudio();next()}}); // a tap skips ahead
+$('#banner').addEventListener('click',()=>{if(autoT>0&&DEF.skip()){unlockAudio();next()}}); // a tap skips ahead
 // a press only counts on the panel it started on, not on one that opened under the finger. Clicks from the keyboard have detail 0
 const panel=e=>e.target.closest&&e.target.closest('#call,#banner');let pressed=null;
 document.addEventListener('pointerdown',e=>pressed=panel(e),true);

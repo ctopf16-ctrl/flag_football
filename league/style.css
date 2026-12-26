@@ -55,13 +55,13 @@ html.desktop .go:hover{background:#ffd437}html.desktop .ib:not(.on):hover{backgr
 #banner.on{position:absolute;inset:0;display:block}#banner.quiet #bBtns{visibility:hidden}
 #bBtns{position:absolute;left:0;right:0;bottom:calc(var(--b) + 12%);display:flex;justify-content:center;gap:.8rem}
 
-#title{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(5,8,9,.88) 12%,rgba(5,8,9,.5) 42%,transparent 66%)}#title .go,#title #qbSeg,#title a{pointer-events:auto}
+#title{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(5,8,9,.88) 12%,rgba(5,8,9,.5) 42%,transparent 66%)}#title .go,#title :is(#qbSeg,#defSeg),#title a{pointer-events:auto}
 .tt{position:absolute;left:calc(var(--l) + 2.2rem);top:50%;transform:translateY(-50%)}
 #title h1{font-weight:800;font-size:9.4rem;line-height:.78;letter-spacing:-.015em;margin-left:-.03em}
 #title p{font-size:1.5rem;font-weight:500;color:#c9cdc8;margin:2.5rem 0 1.6rem}
 #title .go{font-size:2.3rem;padding:.9rem 3.6rem 1rem}
-#qbSeg{display:inline-flex;gap:.25rem;margin:1rem 0 0 .8rem;vertical-align:bottom;padding:.25rem;border-radius:.3rem;background:var(--plate);pointer-events:auto;font-size:1.2rem}
-#qbSeg button{padding:.55rem 1.05rem;border-radius:.2rem;color:var(--dim)}#qbSeg button.on{background:var(--paper);color:var(--ink)}
+:is(#qbSeg,#defSeg){display:inline-flex;gap:.25rem;margin:1rem 0 0 .8rem;vertical-align:bottom;padding:.25rem;border-radius:.3rem;background:var(--plate);pointer-events:auto;font-size:1.2rem}
+:is(#qbSeg,#defSeg) button{padding:.55rem 1.05rem;border-radius:.2rem;color:var(--dim)}:is(#qbSeg,#defSeg) button.on{background:var(--paper);color:var(--ink)}
 #title a{position:absolute;right:var(--r);bottom:var(--b);color:var(--dim);text-decoration:none;font-size:1.2rem;padding:.6rem 0}html.desktop #title a:hover{color:var(--paper)}
 
 #sheet.on{position:absolute;inset:0;display:grid;place-items:center;background:rgba(5,8,9,.66);z-index:5;padding:var(--t) var(--r) var(--b) var(--l)}

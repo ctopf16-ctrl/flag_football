@@ -57,13 +57,13 @@ html.desktop .go:hover{background:#ffc25c}html.desktop .ib:not(.on):hover{backgr
 #banner.on{position:absolute;inset:0;display:block}#banner.quiet #bBtns{visibility:hidden}
 #bBtns{position:absolute;left:0;right:0;bottom:calc(var(--b) + 12%);display:flex;justify-content:center;gap:.8rem}
 
-#title{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(6,17,33,.78),rgba(6,17,33,.4) 34%,transparent 58%)}#title .go,#title a,#qbSeg{pointer-events:auto}
+#title{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(6,17,33,.78),rgba(6,17,33,.4) 34%,transparent 58%)}#title .go,#title a,:is(#qbSeg,#defSeg){pointer-events:auto}
 .tt{position:absolute;left:calc(var(--l) + 2rem);top:50%;transform:translateY(-50%)}
 #title h1{font:900 5.9rem/.93 var(--head);letter-spacing:-.045em;margin-left:-.04em;color:var(--sand)}
 #title p{font-size:1.5rem;color:#d4e0e6;margin:1.3rem 0 1.3rem}
 #title .go{font-size:1.6rem;padding:1.05rem 3.4rem 1.1rem}
-#qbSeg{display:flex;width:max-content;margin-top:1rem;background:var(--plate);border-radius:99rem;padding:.25rem;gap:.2rem;font-size:1.2rem}
-#qbSeg button{padding:.6rem 1.15rem;border-radius:99rem;color:var(--dim);white-space:nowrap}#qbSeg button.on{background:var(--sand);color:var(--ink)}
+:is(#qbSeg,#defSeg){display:flex;width:max-content;margin-top:1rem;background:var(--plate);border-radius:99rem;padding:.25rem;gap:.2rem;font-size:1.2rem}
+:is(#qbSeg,#defSeg) button{padding:.6rem 1.15rem;border-radius:99rem;color:var(--dim);white-space:nowrap}:is(#qbSeg,#defSeg) button.on{background:var(--sand);color:var(--ink)}
 #title a{position:absolute;right:var(--r);bottom:var(--b);color:var(--sand);text-decoration:none;font-size:1.25rem;padding:.6rem 0;text-shadow:0 0 .5rem #06111f}html.desktop #title a:hover{color:var(--glow)}
 
 #sheet.on{position:absolute;inset:0;display:grid;place-items:center;background:rgba(6,17,31,.6);z-index:5;padding:var(--t) var(--r) var(--b) var(--l)}
@@ -79,3 +79,5 @@ html.desktop .go:hover{background:#ffc25c}html.desktop .ib:not(.on):hover{backgr
 #loader{position:fixed;inset:0;background:#0a1424;z-index:15;transition:opacity .35s;display:grid;place-items:center;align-content:center;gap:1.2rem;text-align:center;padding:2rem}#loader.off{opacity:0;pointer-events:none}#loader a{color:var(--fire)}
 @media (prefers-reduced-motion:reduce){#big.on>*,#score b.up{animation:none}}
 @media (orientation:portrait){html #big{font-size:3.8rem}html #big.w{font-size:2.8rem}html #big.w.flag{font-size:3.1rem}} /* Unbounded is a wide face */
+/* on its side a phone has width to spare but no height: both switches share a row */
+@media (orientation:landscape){.tt{width:max-content}#title :is(#qbSeg,#defSeg){display:inline-flex;vertical-align:top}#title :is(#qbSeg,#defSeg){margin-left:.8rem}}

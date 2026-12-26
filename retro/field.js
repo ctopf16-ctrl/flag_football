@@ -173,7 +173,7 @@ function coast(A,o,dt){if(!A.dead){A.dead=1;const s=Math.min(1,8/(len(o.vel)||1)
 function put(A,h,c,dt,fixed){let px=0,pz=0;const over=G.phase==='dead',near=over?1.7:1.35,cap=over?1.9:.55;if(!fixed&&!c.prone)act.forEach(B=>{if(B===A||B.fr<frame-1)return;const dx=A.x-B.x,dz=A.z-B.z,d=Math.hypot(dx,dz),R0=B.b.prone>.5&&over?2.3:near;if(d<R0&&d>.01){const k=(R0-d)*(over?1:.55)/d;px+=dx*k;pz+=dz*k}});const m=Math.hypot(px,pz);if(m>cap){px*=cap/m;pz*=cap/m}A.px=damp(A.px||0,px,7,dt);A.pz=damp(A.pz||0,pz,7,dt);
  A.fr=frame;A.h=h;A.b.step(A.x+A.px,A.z+A.pz,h,c,dt);A.on=1;FIGURE.add(A.b.f);floodShadow(A);used++;const f=A.b.f;f.sweat=Math.min(1,f.sweat+dt*A.b.gas*.035);if(c.prone&&G.phase!=='title')f.dirt=Math.min(1,f.dirt+dt*.5)}
 // ---- moves: the rules only say he juked, stuttered or burst. Which move that looks like depends on who is near
-const MV={juke:.34,spin:.52,hurdle:.58,stutter:.36,burst:.5,leap:.62},GCOL={juke:'#4f8dff',spin:'#35e0ff',hurdle:'#ffd23f',burst:'#ffb52e',leap:'#7fb2ff',dive:'#7fb2ff',lunge:'#ff4b3e',hot:'#ff8a2a'};
+const MV={juke:.38,spin:.52,hurdle:.58,stutter:.36,burst:.5,leap:.62},GCOL={juke:'#4f8dff',spin:'#35e0ff',hurdle:'#ffd23f',burst:'#ffb52e',leap:'#7fb2ff',dive:'#7fb2ff',lunge:'#ff4b3e',hot:'#ff8a2a'};
 let jk0=0,st0=0,bu0=0,trick=0;const GH=[];
 const start=(A,n,d)=>{A.mv={n,t:0,d:d<0?-1:1};if(n==='juke')FEET.start(A,'chop',d);else A.ft=null},foes=(A,f)=>{for(const o of DEFS.concat(RUSH.active?[RUSH]:[])){const dx=G.los+o.pos[1]-A.x,dz=o.pos[0]-12.5-A.z;f(o,dx,dz,Math.hypot(dx,dz))}};
 function moves(A,dt){ // the ball carrier

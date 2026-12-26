@@ -31,7 +31,7 @@ In the four night versions you play both ways. When the other team has the ball,
 | Switch to another defender | **Switch** button | E or Tab |
 | Pick a defender before the snap | Tap them | E or Tab |
 
-Run into the ball carrier to pull the flag. Get to a pass first and you can knock it down or pick it off. Pick the rusher before the snap to go after the quarterback yourself. Would you rather only play offense? Set **Defense** to **Skip it** in the menu.
+Run into the ball carrier to pull the flag. Get to a pass first and you can knock it down or pick it off. Pick the rusher before the snap to go after the quarterback yourself. Would you rather only play offense? Pick **OFFENSE ONLY** on the title screen, or set **Defense** to **Skip it** in the menu during a game. If they have the ball when you switch, the rest of their drive is played out for you.
 
 ## Low Tide
 
@@ -57,7 +57,7 @@ Tap **CITY CLUB** on the title screen, or go straight to https://ctopf16-ctrl.gi
 
 This version used to be called Blacktop. Old links still work.
 
-Flag Bowl '94 and City Club have the same plays, rules, controls and difficulty levels as League Night, and your saved plays and route tweaks show up in them too. The moves change how a juke looks, not what it does: League Night stabs a foot in the ground and goes the other way, Flag Bowl '94 chops its feet, City Club crosses over, and Low Tide hops out of the sand. Season mode, study mode and the play maker are only in the classic and 3D versions.
+Flag Bowl '94 and City Club have the same plays, rules, controls and difficulty levels as League Night, and your saved plays and route tweaks show up in them too. The moves change how a juke looks, not what it does: League Night plants a foot and shoves off it, Flag Bowl '94 chops its feet first, City Club crosses over, and Low Tide hops into the sand and drives out of it. Season mode, study mode and the play maker are only in the classic and 3D versions.
 
 ## League Night
 

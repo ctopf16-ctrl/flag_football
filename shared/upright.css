@@ -16,7 +16,7 @@ html.qbview body #tip{top:auto;bottom:calc(var(--b) + 5.4rem)}
 .tt{left:calc(var(--l) + .6rem);right:var(--r);top:auto;bottom:calc(var(--b) + 4.6rem);transform:none}
 #title h1{font-size:6.4rem}#title p{margin:1.2rem 0}
 #title a{right:auto;left:calc(var(--l) + .6rem)}
-#title #qbSeg{display:flex;width:max-content;margin:1rem 0 0}
+#title :is(#qbSeg,#defSeg){display:flex;width:max-content;margin:1rem 0 0}
 /* menu */
 .sh{padding:1.3rem 1.1rem}.keys{grid-template-columns:1fr}
 .row{gap:.5rem}.seg button{padding-left:.75rem;padding-right:.75rem}

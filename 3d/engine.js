@@ -658,7 +658,7 @@ function screenStep(r,d){const c=carrierObj();const u=unit(sub(c.pos,d.pos));see
 function stepCarrier(c){
  // dragging him somewhere makes him run harder: forward most of all, a little when he's pulled to the side. Dragging back holds him up
  const top=(c.id==='Q'?6.8:7.5)*(burst>0?1.18:1)*(1+0.07*Math.max(0,runPush)+0.03*Math.abs(steer));
- let lat=steer*6.2;if(juke>0)lat=jukeDir*7.6;
+ let lat=steer*6.2;if(juke>0)lat=jukeDir*8.8;
  let fw=Math.sqrt(Math.max(9,top*top-Math.min(lat*lat,top*top-9)));
  if(juke>0)fw=Math.max(fw,4.2);else if(runPush<0)fw=Math.max(3,fw*(1+0.4*runPush)); // a juke is a quick step to the side and he keeps coming
  if(stutter>0){fw=1.2;lat*=0.25}else if(brakeArm&&kLeft()){fw=Math.min(fw,2.4)}
@@ -1120,6 +1120,8 @@ function up(e){const p=PTRS.get(e.pointerId);if(!p)return;PTRS.delete(e.pointerI
 cv.addEventListener('pointerup',up);
 cv.addEventListener('pointercancel',e=>{const p=PTRS.get(e.pointerId);PTRS.delete(e.pointerId);if(aim===p){aim=null;aimHold=0}if(p&&p.role)steer=runPush=0});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('touchstart',e=>{if(e.cancelable&&e.target.closest&&e.target.closest('canvas,#bul,#dsw'))e.preventDefault()},{passive:false});
+document.addEventListener('selectstart',e=>{if(!/^(INPUT|TEXTAREA)$/.test(e.target.tagName||''))e.preventDefault()});
 let nextBullet=false;
 function toggleBullet(){
  if(!(G.phase==='pre'||(G.phase==='live'&&BALL.st==='qb')))return false;
@@ -1207,7 +1209,7 @@ function keyThrow(id){
  aim=null;aimHold=0;handBuf=0;throwBall(to,b,id);
 }
 function wantMove(dir){if(jukeCD<=0)dir?doJuke(dir):doStutter();else if(!jukeQ||jukeQ.dir!==dir)jukeQ={dir,t:T+0.22}}
-function doJuke(dir){juke=0.19;jukeCD=0.27;stutter=0;jukeDir=dir||1;SFX.squeak();if(CARRIER)dust(carrierObj().pos,3)}
+function doJuke(dir){juke=0.22;jukeCD=0.31;stutter=0;jukeDir=dir||1;SFX.squeak();if(CARRIER)dust(carrierObj().pos,3)}
 function doStutter(){stutter=0.24;jukeCD=0.3;juke=0;SFX.stutter();if(CARRIER)dust(carrierObj().pos,2)}
 function doBurst(){burst=0.42;burstCD=1.5;stutter=0;SFX.burst();if(CARRIER){dust(carrierObj().pos,4);pop(carrierObj().pos,'BURST','#9fe0ff')}}
 function awayDir(){const c=carrierObj();let best=null,bd=1e9;DEFS.concat(RUSH.active?[RUSH]:[]).forEach(d=>{const dd=dist(d.pos,c.pos);if(dd<bd){bd=dd;best=d}});return best&&Math.abs(best.pos[0]-c.pos[0])>0.2?Math.sign(c.pos[0]-best.pos[0]):(Math.random()<.5?-1:1)}

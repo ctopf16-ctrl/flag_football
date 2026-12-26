@@ -91,5 +91,7 @@ html.desktop .play:not(.sel):hover{--c:var(--mute)}
 @media (prefers-reduced-motion:reduce){#big.on>div,#bBtns .go,#score b.up{animation:none}.go,.ib,.play{transition:none}}
 /* field view or behind the quarterback */
 #view{position:absolute;right:calc(var(--r) + 3.4rem);top:var(--t);pointer-events:auto}
-#qbSeg{display:flex;gap:.35rem;margin:1.1rem 0 0 -.1rem;pointer-events:auto}
-#qbSeg button{font:800 1.35rem/1 var(--head);letter-spacing:.02em;padding:.5rem 1rem;border-radius:var(--rad);color:#cfcabb}#qbSeg button.on{background:var(--chalk);color:var(--ink)}html.desktop #qbSeg button:not(.on):hover{color:#fff}
+:is(#qbSeg,#defSeg){display:flex;gap:.35rem;margin:1.1rem 0 0 -.1rem;pointer-events:auto}
+:is(#qbSeg,#defSeg) button{font:800 1.35rem/1 var(--head);letter-spacing:.02em;padding:.5rem 1rem;border-radius:var(--rad);color:#cfcabb}:is(#qbSeg,#defSeg) button.on{background:var(--chalk);color:var(--ink)}html.desktop :is(#qbSeg,#defSeg) button:not(.on):hover{color:#fff}
+/* on its side a phone has width to spare but no height: both switches share a row */
+@media (orientation:landscape){.tt{width:max-content}#title :is(#qbSeg,#defSeg){display:inline-flex;vertical-align:top}#title :is(#qbSeg,#defSeg){margin-left:.8rem;padding:.2rem;border-radius:var(--rad);background:rgba(9,11,15,.72)}}

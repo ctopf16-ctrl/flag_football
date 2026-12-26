@@ -9,7 +9,7 @@ const TEAM=[{dsp:[6.8,7.3],rush:2.7,acc:22,lungeR:1.9,downT:.65,lag:.85,smart:tr
  {dsp:[6.4,6.9],rush:3.2,acc:19,lungeR:1.7,downT:.8,lag:1.15,smart:true,eyes:false,bite:1.15,pr:.3,rushP:.65,intM:.9}].map((t,i)=>Object.assign({},DIFF[i],t,{cov:null}));
 const FOE=[{first:1.35,read:.6,err:2.3,open:2.7,juke:.08,legs:-.32},{first:1.1,read:.48,err:1.7,open:2.3,juke:.14,legs:-.18},{first:.9,read:.38,err:1.15,open:2,juke:.22,legs:-.05}];
 const MINE=[{top:7.7,rush:7.4},{top:7.5,rush:7.1},{top:7.3,rush:6.9}]; // how fast you are, and how fast when you rush the passer
-const PLAYING=['pre','live','air','run'],D=window.DEF={on:false,me:null,stick:[0,0],get play(){return load('fb_playd',1)!==0},set play(v){save('fb_playd',v?1:0)}};
+const PLAYING=['pre','live','air','run'],D=window.DEF={on:false,hold:.45,skip:()=>!(D.on&&pending),me:null,stick:[0,0],get play(){return load('fb_playd',1)!==0},set play(v){save('fb_playd',v?1:0)}};
 let ptr=null,wait=0,boost=0,boostCD=0,qb=null,run=null,why='',swat=false,stats0=null,keptR=false,kbOn=false,swapped=false,sfx0=null;
 const isR=()=>D.me===RUSH,behind=()=>BALL.st==='qb'&&!CARRIER,mates=()=>DEFS.concat(RUSH&&RUSH.active?[RUSH]:[]);
 D.key=o=>{o=o||D.me;return o===RUSH?'R':'D'+DEFS.indexOf(o)};
@@ -31,12 +31,16 @@ const cpu0=window.cpuDrive;window.cpuDrive=pre=>{if(!D.play||G.practice||G.seaso
  G.mode='normal';G.los=5;G.down=1;G.line=35;SFX.whistle(1);banner('DEFENSE',pre||'',[['DEFENSE ▶',()=>{tune(true);line(true)}]])};
 function leave(){if(!D.on)return;D.on=false;D.me=null;drop();tune(false);if(stats0)G.stats=stats0;stats0=null;TUNE=DIFF[DIFFI];steer=0;runPush=0;D.stick=[0,0]}
 const drop=()=>{ptr=null;D.stick=[0,0];kbOn=false};
+// Defense was switched off in the menu while they had the ball: the rest of the drive is played out for you
+function sim(){if(G.mode==='pat'){if(Math.random()<.6)G.away+=G.patPts;G.mode='normal';return over('',useClock(8))}
+ leave();swap(false);pending=null;G.phase='dead';cpu0()}
 function line(first){ // they pick a play and line up. They go when they're set, or as soon as you tap Space
+ if(!D.play)return sim();
  hideBanner();swap(true);TUNE=TEAM[DIFFI];swat=false;D.pick=false;boost=boostCD=0;const wantRun=Math.random()<(G.mode==='pat'?.2:G.down===4?.12:.3);
  const L=ALLGP.concat(PLAYS).filter(p=>(p.cat==='RUN')===wantRun&&(wantRun?p.runners.length:p.prog.length)),p=pick(L),a=VSEL,b=FLIPON;VSEL={};FLIPON=Math.random()<.5;const q=withVars(p);VSEL=a;FLIPON=b;setupPlay(q);
  const f=FOE[DIFFI];qb={next:f.first*rand(.85,1.25),i:0,cool:rand(0,.5)};run={t:0,to:0,cd:.5};
  let best=null,bd=1e9;DEFS.forEach(d=>{const s=Math.abs(d.pos[0]-12.5)*.6+Math.abs(d.pos[1]-6);if(s<bd){bd=s;best=d}});D.me=keptR&&RUSH.active?RUSH:best;
- wait=first?2.9:2.2;$('#call').classList.remove('on');$('#preBar').classList.remove('on');G.phase='pre'}
+ wait=first?3.4:2.85;$('#call').classList.remove('on');$('#preBar').classList.remove('on');G.phase='pre'}
 const next0=window.nextPlay;window.nextPlay=()=>{if(!D.on)return next0();hideBanner();const p=pending;pending=null;if(!p)return line();const live=Math.round(T);let c;
  if(p.type==='td'){G.mode='pat';G.patPts=Math.random()<.7?1:2;G.los=G.patPts===1?65:58;G.down=1;G.line=70;return line()}
  if(G.mode==='pat'){if(p.type==='patgood')G.away+=G.patPts;G.mode='normal';return over(p.type==='patgood'?'':'No good',useClock(8))}
@@ -133,12 +137,18 @@ window.addEventListener('keydown',e=>{if(!live()||e.ctrlKey||e.metaKey||e.altKey
  if(MOVE_KEYS.includes(c))KEYS[c]=true;else if(!e.repeat){unlockAudio();if(c==='Space'||c==='Enter'||c==='KeyJ')G.phase==='pre'?snap():dive();else if(c==='Tab'||c==='KeyE')change();else if(c==='KeyB'||/^Shift/.test(c))dash()}
  e.preventDefault();e.stopImmediatePropagation();setInput('mouse')},true);
 let sw=null;window.addEventListener('DOMContentLoaded',()=>{const t0=UI.showTitle;UI.showTitle=()=>{leave();swap(false);t0()};
+ const seg=document.createElement('div'),show=()=>seg.querySelectorAll('button').forEach(b=>{const s=(b.dataset.v==='1')===D.play;b.classList.toggle('on',s);b.setAttribute('aria-pressed',s)}),t1=UI.showTitle;
+ seg.id='defSeg';seg.setAttribute('role','group');seg.setAttribute('aria-label','Defense');seg.innerHTML='<button data-v="1">Play defense</button><button data-v="0">Offense only</button>';($('#qbSeg')||$('#start')).after(seg);show();
+ seg.addEventListener('click',e=>{const b=e.target.closest('button');if(b){unlockAudio();D.play=b.dataset.v==='1';beep(600,.04);show()}});UI.showTitle=()=>{t1();show()};$('#sheet').addEventListener('click',show); // the menu has the same switch
+ // after the whistle the results panel lies over the field, so a finger that comes down again lands there. No magnifying glass there either
+ const bn=$('#banner');let bt=null;bn.addEventListener('touchstart',e=>{if(e.target!==bn)return;if(e.cancelable)e.preventDefault();const t=e.changedTouches[0];bt=[t.clientX,t.clientY,performance.now()]},{passive:false});
+ bn.addEventListener('touchend',e=>{const p=bt,t=e.changedTouches[0];bt=null;if(p&&e.target===bn&&performance.now()-p[2]<400&&Math.hypot(t.clientX-p[0],t.clientY-p[1])<14)bn.click()});
  const st=document.createElement('style');st.textContent='#dsw{position:absolute;left:var(--l);bottom:var(--b);width:auto;height:3.7rem;padding:0 1.1rem;pointer-events:auto}';document.head.appendChild(st);
  sw=document.createElement('button');sw.id='dsw';sw.className='ib';sw.hidden=true;sw.innerHTML='<span>Switch</span>';sw.setAttribute('aria-label','Switch defender');$('#hud').appendChild(sw);
  sw.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();unlockAudio();if(live())change()})});
 
 // ---- what the menus and the field ask for
-D.hud=()=>{if(sw)sw.hidden=!(live()&&INPUT==='touch')};
+D.hud=()=>{if(D.on&&!D.play&&G.phase==='pre'&&!UI.paused){G.phase='dead';sim()}if(sw)sw.hidden=!(live()&&INPUT==='touch')};
 D.tip=(M,first)=>{const ph=G.phase;if(!first)return'';if(ph==='pre')return M?'You have the marked defender. E to switch':'You have the marked defender. Tap another to switch';
  return ph==='live'||ph==='air'||ph==='run'?M?'Arrows to move, Space to dive':'Drag to move, tap to dive':''};
 D.keys=M=>M?[['Move','Arrows, or drag'],['Dive','Space, or click'],['Burst','Shift'],['Switch','E'],['Fullscreen','F'],['Camera','V']]:[['Move','Drag'],['Stop','Let go'],['Dive for the flag','Tap'],['Burst','Quick flick'],['Switch','Switch button'],['Pick a defender','Tap one before the snap']];

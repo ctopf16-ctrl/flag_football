@@ -182,7 +182,7 @@ function sideline(dt){ // the ref follows the ball. The crew along the fence fol
   put(S,Math.atan2(ballPos.x-S.x,ballPos.z-S.z),{pose:up?'cele'+(1+i%4):pose,ct:time-(S.upT||0)+i*.13,look:M(ballPos.x,1,ballPos.z,V)},dt,1)})}
 
 // ----- moves. The rules only know a juke, a stutter and a burst; how each one looks is picked here, by who is in the way
-let jk0=0,st0=0,bu0=0,lastMv='',hypeT=-9,catchOf=null,catchMode='two',ghosts=[],gT=0;const DUR={juke:.34,spin:.5,hurdle:.56,stutter:.38,burst:.52,leap:.62},TINT={spin:LIME,burst:LIME,hurdle:LIME,juke:'#ff7a1f',leap:'#ff7a1f'};
+let jk0=0,st0=0,bu0=0,lastMv='',hypeT=-9,catchOf=null,catchMode='two',ghosts=[],gT=0;const DUR={juke:.42,spin:.5,hurdle:.56,stutter:.38,burst:.52,leap:.62},TINT={spin:LIME,burst:LIME,hurdle:LIME,juke:'#ff7a1f',leap:'#ff7a1f'};
 function move(A,n,md){A.mv={n,t:0,dur:DUR[n]||.5,md:md<0?-1:1};if(n==='juke')FEET.start(A,'cross',md);else A.ft=null;if((n==='spin'||n==='hurdle')&&G.phase==='run'){hypeT=time;if(window.ooh)ooh(1)}}
 function moving(A,c,dt){FEET.tick(A,c,dt);const m=A.mv;if(!m)return;m.t+=dt;if(m.t>=m.dur){A.mv=null;return}c.move=m.n;c.mt=m.t/m.dur;c.md=m.md}
 const foes=A=>DEFS.map((o,i)=>[o,'D'+i]).concat(RUSH&&RUSH.active?[[RUSH,'R']]:[]).map(([o,k])=>{const B=slot(k),dx=B.x-A.x,dz=B.z-A.z;return{B,dx,dz,d:Math.hypot(dx,dz),low:o.state==='lunge'||o.state==='down'}}).sort((a,b)=>a.d-b.d);

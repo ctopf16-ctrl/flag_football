@@ -51,7 +51,7 @@ class Body{
   const dh=wrap(face-this.h),oh=this.h;this.h=wrap(this.h+dh*(1-Math.exp(-(c.turn||13)*dt)));this.hw=ease(this.hw,dt>0?wrap(this.h-oh)/dt:0,12,dt);
   const h=this.h,sh=Math.sin(h),ch=Math.cos(h),fwd=(this.vx*sh+this.vz*ch)/(sp||1),lat=(this.vx*ch-this.vz*sh)/(sp||1);
   // lean into speed and cuts
-  let LX=this.ax*.038+this.vx*.046,LZ=this.az*.038+this.vz*.046;LZ*=1-.72*this.ck;const lm=Math.hypot(LX,LZ),mx=.8;if(lm>mx){LX*=mx/lm;LZ*=mx/lm}LX*=up;LZ*=up;spr(this,'lx',LX,15,.75,dt);spr(this,'lz',LZ,15,.75,dt);
+  let LX=this.ax*.038+this.vx*.046,LZ=this.az*.038+this.vz*.046;LZ=LZ*(1-.72*this.ck)+(cut?cut.lean:0);const lm=Math.hypot(LX,LZ),mx=.8;if(lm>mx){LX*=mx/lm;LZ*=mx/lm}LX*=up;LZ*=up;spr(this,'lx',LX,15,.75,dt);spr(this,'lz',LZ,cut?21:15,.75,dt);
 
   // ---- feet
   const freq=lerp(1.1,2.45,ss(.4,6.2,sp)),reach=lerp(.34,1.04,ss(.3,5,sp)),duty=cl(reach*freq/Math.max(sp,.3),.25,.66),Tst=duty/freq,Tsw=(1-duty)/freq,go=sp>.42&&up>.5;
@@ -126,7 +126,7 @@ class Body{
   for(const o of this.feet){const s=o.s,i=s>0?10:13;f.p[i].copy(s>0?O.hipL:O.hipR).applyQuaternion(pq).add(pel);
    t1.copy(o.p);if(pr>.01){t2.set(s*.13,-.74-(s>0?.05:-.02)+rk*(s>0?.2:.34),-.03-(c.down?(s>0?.0:.16):.05)*(1-rk)+rk*(s>0?.2:.34)).applyQuaternion(pq).add(pel);t2.y=Math.max(.08,t2.y);t1.lerp(t2,ss(0,1,pr))}
    t3.set(sh+ch*s*.16,.12,ch-sh*s*.16);if(pr>.01){t4.set(s*.3,0,1).applyQuaternion(pq);t3.lerp(t4,pr)}f.reach(i,t1,t3,LEN.TH,LEN.SH,1,1);
-   qy(o.yaw+s*.12,qa);qb.setFromAxisAngle(X,o.pitch);qa.multiply(qb);if(pr>.01){qb.copy(f.q[i+1]);qc.setFromAxisAngle(X,.9);qb.multiply(qc);qa.slerp(qb,pr)}f.q[i+2].copy(qa)}
+   qy(o.yaw+s*.12,qa);qb.setFromAxisAngle(X,o.pitch);qa.multiply(qb);if(cutting&&o.edge){qb.setFromAxisAngle(Z,o.edge);qa.multiply(qb)}if(pr>.01){qb.copy(f.q[i+1]);qc.setFromAxisAngle(X,.9);qb.multiply(qc);qa.slerp(qb,pr)}f.q[i+2].copy(qa)}
   this.cloth(dt)}
  // the two flags: little chains that hang from the belt and stream behind him
  cloth(dt){for(const F of this.flags){if(F.gone)continue;t1.set(F.s*.17,.03,-.015).applyQuaternion(this.f.q[0]).add(this.f.p[0]);chain(F,t1,this.vx,this.vz,this.f.p[0],this.time,dt)}}

@@ -83,7 +83,7 @@ class Body{
   // lean into speed and cuts
   let LX=this.ax*.046+this.vx*(.042+W.burst*.05),LZ=this.az*.046+this.vz*.042;
   // a cut: shoulders sell it one way, then the whole body pours the other way
-  if(W.juke){const u=U.juke,k=W.juke;LZ=LZ*(1-.82*this.ck)+md*k*(-.08*bell(u/.42)+.12*ss(.2,.6,u))}if(W.spin)LZ+=md*.3*W.spin;if(W.stutter){LX*=1-.8*W.stutter}if(W.highstep){LX-=.12*W.highstep}
+  LZ=LZ*(1-.75*this.ck)+(cut?cut.lean:0);if(W.spin)LZ+=md*.3*W.spin;if(W.stutter){LX*=1-.8*W.stutter}if(W.highstep){LX-=.12*W.highstep}
   const lm=Math.hypot(LX,LZ),mx=.6-W.juke*.06;if(lm>mx){LX*=mx/lm;LZ*=mx/lm}LX*=up;LZ*=up;const lw=12+W.juke*11;spr(this,'lx',LX,lw,.68,dt);spr(this,'lz',LZ,lw,.68,dt);
 
   // ---- feet
@@ -176,7 +176,7 @@ class Body{
    else if(o.plant&&go)this.lead=-s;
    if(pr>.01){t2.set(s*.13,-.74-(s>0?.05:-.02)+rk*(s>0?.2:.34),-.03-(c.down?(s>0?.0:.16):.05)*(1-rk)+rk*(s>0?.2:.34)).applyQuaternion(pq).add(pel);t2.y=Math.max(.08,t2.y);t1.lerp(t2,ss(0,1,pr))}
    t3.set(sh+ch*s*.16,.12,ch-sh*s*.16);if(pr>.01){t4.set(s*.3,0,1).applyQuaternion(pq);t3.lerp(t4,pr)}f.reach(i,t1,t3,LEN.TH,LEN.SH,1,1);
-   qy(o.yaw+s*.12,qa);qb.setFromAxisAngle(X,pit);qa.multiply(qb);if(pr>.01){qb.copy(f.q[i+1]);qc.setFromAxisAngle(X,.9);qb.multiply(qc);qa.slerp(qb,pr)}f.q[i+2].copy(qa)}
+   qy(o.yaw+s*.12,qa);qb.setFromAxisAngle(X,pit);qa.multiply(qb);if(cutting&&o.edge){qb.setFromAxisAngle(Z,o.edge);qa.multiply(qb)}if(pr>.01){qb.copy(f.q[i+1]);qc.setFromAxisAngle(X,.9);qb.multiply(qc);qa.slerp(qb,pr)}f.q[i+2].copy(qa)}
   this.cloth(dt)}
  // the two flags: little chains that hang from the belt and stream behind him
  cloth(dt){for(const F of this.flags){if(F.gone)continue;t1.set(F.s*.17,.03,-.015).applyQuaternion(this.f.q[0]).add(this.f.p[0]);chain(F,t1,this.vx,this.vz,this.f.p[0],this.time,dt)}}

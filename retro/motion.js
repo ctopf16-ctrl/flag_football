@@ -97,8 +97,8 @@ class Body{
   // lean into speed and cuts, and swing past upright when he stops
   const fake=wJu*(mu<.32?-ss(0,.2,mu)*.9:lerp(-.9,1.15,ss(.32,.6,mu))*(1-.5*ss(.8,1,mu)));
   let LX=(this.ax*.024+this.vx*.05)*VK,LZ=(this.az*.03+this.vz*.05)*VK;const lm=Math.hypot(LX,LZ),mx=.5;if(lm>mx){LX*=mx/lm;LZ*=mx/lm}
-  LX+=sh*(wBu*.22-wHi*.42-wSt*.3-wHu*.2);LZ+=ch*(wBu*.22-wHi*.42-wSt*.3-wHu*.2);LZ=LZ*(1-.65*this.ck)+md*(fake*.1+wSp*.24);
-  const rl=ev('roll');LX+=ch*rl;LZ-=sh*rl;LX*=up;LZ*=up;spr(this,'lx',LX,15,.6,dt);spr(this,'lz',LZ,15,.6,dt);
+  LX+=sh*(wBu*.22-wHi*.42-wSt*.3-wHu*.2);LZ+=ch*(wBu*.22-wHi*.42-wSt*.3-wHu*.2);LZ=LZ*(1-.65*this.ck)+(cut?cut.lean:0)+md*wSp*.24;
+  const rl=ev('roll');LX+=ch*rl;LZ-=sh*rl;LX*=up;LZ*=up;spr(this,'lx',LX,15,.6,dt);spr(this,'lz',LZ,cut?21:15,.6,dt);
 
   if(yaw){h+=yaw;sh=Math.sin(h);ch=Math.cos(h)}
 
@@ -194,7 +194,7 @@ class Body{
    if(chop&&up>.6){const l=.055*up1(cw*s)*(c.pose==='gun'?.35:1);t1.y+=l;pt+=l*4}
    if(pr>.01){t2.set(s*.13,(-.74-(s>0?.05:-.02)+rk*(s>0?.2:.34))*K,-.03-(c.down?(s>0?.0:.16):.05)*(1-rk)+rk*(s>0?.2:.34)*K).applyQuaternion(pq).add(pel);t2.y=Math.max(.08*K,t2.y);t1.lerp(t2,ss(0,1,pr))}
    t3.set(sh+ch*s*.16,.12,ch-sh*s*.16);if(pr>.01){t4.set(s*.3,0,1).applyQuaternion(pq);t3.lerp(t4,pr)}f.reach(i,t1,t3,LEN.TH,LEN.SH,1,1);
-   qy(o.yaw+s*.14,qa);qb.setFromAxisAngle(X,pt);qa.multiply(qb);if(pr>.01){qb.copy(f.q[i+1]);qc.setFromAxisAngle(X,.9);qb.multiply(qc);qa.slerp(qb,pr)}f.q[i+2].copy(qa)}
+   qy(o.yaw+s*.14,qa);qb.setFromAxisAngle(X,pt);qa.multiply(qb);if(cutting&&o.edge){qb.setFromAxisAngle(Z,o.edge);qa.multiply(qb)}if(pr>.01){qb.copy(f.q[i+1]);qc.setFromAxisAngle(X,.9);qb.multiply(qc);qa.slerp(qb,pr)}f.q[i+2].copy(qa)}
   this.cloth(dt)}
  // the two flags: little chains that hang from the belt and stream behind him
  cloth(dt){for(const F of this.flags){if(F.gone)continue;t1.set(F.s*.17,.03,-.015).applyQuaternion(this.f.q[0]).add(this.f.p[0]);chain(F,t1,this.vx,this.vz,this.f.p[0],this.time,dt)}}
