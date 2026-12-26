@@ -61,7 +61,11 @@ function shore(){
    float al=vn(g*vec2(.11,.09));float edge=-1.6+1.5*sin(uT*.42+al*5.)+al*1.2;float o=sd-edge; // o>0: under water right now
    float wet=smoothstep(-5.5,-1.2,o)*(1.-step(0.,o));
    float rp=vn(g*vec2(.9,2.3)+vn(g*.7)*2.),gr=vn(g*9.),bl=vn(g*.16);
-   float tex=.74+.2*bl+.2*(rp-.5)*lod+.22*(gr-.5)*lod+.12;diffuseColor.rgb*=tex*(1.-.62*wet);
+   float tex=.74+.2*bl+.2*(rp-.5)*lod+.22*(gr-.5)*lod+.12;
+   // the trampled, raked sand of the field carries on past the lines and thins out into the beach
+   vec2 co=max(abs(g-vec2(35.,0.))-vec2(44.,13.),0.);float ct=smoothstep(21.,1.,length(co)+(vn(g*.33)-.5)*9.);ct*=ct*(3.-2.*ct);
+   float rk=vn(vec2(g.x*2.6+g.y*.9+vn(g*.5)*2.,g.y*.8-g.x*.3)),ft=smoothstep(.8,.92,vn(g*2.1+7.))*.22;
+   diffuseColor.rgb=mix(diffuseColor.rgb*tex,vec3(.55,.425,.255)*(.8+.16*bl+(.3*(rk-.5)+.2*(gr-.5)-ft)*lod+.12),ct)*(1.-.62*wet);
   `).replace('#include <opaque_fragment>',`
    vec3 vd=normalize(vW-cameraPosition);float dk=smoothstep(60.,215.,far_);
    float fq=1./(1.+far_*.018);vec2 w=vec2(0.);
