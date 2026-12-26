@@ -25,8 +25,8 @@ function buildRoutes(){routeP=P;routeAt=time;RT.forEach(m=>{routeG.remove(m);m.g
  IDS.forEach(id=>mk(fullPath(P,id,3,99),COLORS[id],P.runners.includes(id)&&P.cat!=='PASS',P.paths[id].stop))}
 const RIB=12;
 function marks(){
-  const stroke=cvs(64,1024,(g,w,h)=>{let r=11;const rn=()=>(r=r*16807%2147483647)/2147483647;g.fillStyle='#fff';for(let y=0;y<h;y+=2){const e=6+Math.sin(y*.05)*3+rn()*6,f=6+Math.sin(y*.037+2)*3+rn()*6;g.globalAlpha=.72+rn()*.28;g.fillRect(e+6,y,w-e-f-12,2.4)}g.globalAlpha=1;for(let i=0;i<260;i++)g.fillRect(rn()*w,rn()*h,1+rn()*2,1+rn()*3);g.globalCompositeOperation='destination-out';for(let i=0;i<240;i++){g.globalAlpha=rn()*.7;g.fillRect(12+rn()*40,rn()*h,1+rn()*2,6+rn()*40)}});
- losM=flat('#f3efe4',.9,.4,25,.02);losM.material.map=stroke;ltgM=flat(LIME,1,.55,25,.022);ltgM.material.map=stroke;routeG=new T3.Group();routeG.position.y=.04;scn.add(routeG);
+
+ losM=flat('#f3efe4',.9,.26,25,.02);ltgM=flat('#d5dd6e',.85,.32,25,.022);routeG=new T3.Group();routeG.position.y=.04;scn.add(routeG);
  
  // a ring in one turn of the brush
  const ring=cvs(256,256,(g,w)=>{let r=5;const rn=()=>(r=r*16807%2147483647)/2147483647;g.lineCap='butt';for(let k=0;k<26;k++){const R0=94+k*.95,dry=rn(),a0=.5+rn()*.12,len=5.35+rn()*.5+(dry<.4?.35:0);for(let i=0;i<120;i++){const u=i/120,a=a0+u*len,edge=Math.abs(k-13)/13,wd=1-.55*u*u;if(edge>wd||u>.55&&rn()<(u-.5)*1.15*dry)continue;g.strokeStyle='#fff';g.globalAlpha=.95;g.lineWidth=1.5;g.beginPath();g.arc(w/2,w/2,R0+Math.sin(a*2+1)*1.6,a,a+len/120*1.15);g.stroke()}}for(let i=0;i<34;i++){const a=.4+rn()*6,q=94+rn()*30;g.globalAlpha=.9;g.beginPath();g.arc(w/2+Math.cos(a)*q,w/2+Math.sin(a)*q,.6+rn()*1.7,0,7);g.fillStyle='#fff';g.fill()}});
@@ -293,9 +293,9 @@ function aiming(){const on=!!(aim&&G.phase==='live'&&BALL.st==='qb');dotM.visibl
 // ===== the letters over the receivers =====
 const proj=(x,y,z)=>{tv.set(x,y,z).project(cam);return[(tv.x+1)/2*W2,(1-tv.y)/2*H2]};let tagA=0;
 function overlay(dt){lx.setTransform(DPR,0,0,DPR,0,0);lx.clearRect(0,0,W2,H2);const ph=G.phase,on=P&&QBP&&(ph==='pre'||ph==='live'&&BALL.st==='qb');tagA=damp(tagA,on?1:0,on?9:14,dt);if(!P||!QBP||tagA<.02||!['pre','live','air','run'].includes(ph))return;
- // stickers slapped on over each receiver
- const r=clamp(H2/37,10.5,18);IDS.forEach((id,i)=>{const A=slot(id),[x0,y0]=proj(A.x-1.05,1.7,A.z),x=clamp(x0-r*.7,r*1.3,W2-r*1.3),y=clamp(y0,r*1.3,H2-r*1.3),k=.7+.3*tagA;lx.save();lx.globalAlpha=tagA;lx.translate(x,y);lx.rotate([-.1,.07,-.05,.09][i%4]);lx.transform(k,0,-.2*k,k,0,0);const box=(e,c,ox)=>{lx.fillStyle=c;lx.fillRect(-r*.86-e+(ox||0),-r-e+(ox||0),r*1.72+e*2,r*2+e*2)};
-  box(r*.2,'rgba(4,6,9,.75)',r*.2);box(r*.2,'#f6f2e6');box(0,COLORS[id]);lx.fillStyle='#0a0c10';lx.font=`400 ${r*1.7}px Knewave,"Barlow Condensed",sans-serif`;lx.textAlign='center';lx.textBaseline='middle';lx.fillText(DL(id),0,r*.08);lx.restore()});lx.globalAlpha=1}
+ // a small square with his letter over each receiver
+ const r=clamp(H2/37,10.5,18);IDS.forEach(id=>{const A=slot(id),[x0,y0]=proj(A.x-1.05,1.7,A.z),x=clamp(x0-r*.7,r*1.3,W2-r*1.3),y=clamp(y0,r*1.3,H2-r*1.3),k=.7+.3*tagA;lx.save();lx.globalAlpha=tagA;lx.translate(x,y);lx.scale(k,k);const box=(e,c)=>{lx.fillStyle=c;lx.beginPath();lx[lx.roundRect?'roundRect':'rect'](-r*.86-e,-r-e,r*1.72+e*2,r*2+e*2,r*.3+e);lx.fill()};
+  box(r*.16,'rgba(8,10,13,.85)');box(0,COLORS[id]);lx.fillStyle='#0a0c10';lx.font=`900 ${r*1.75}px "Big Shoulders Display","Barlow Condensed",sans-serif`;lx.textAlign='center';lx.textBaseline='middle';lx.fillText(DL(id),0,r*.1);lx.restore()});lx.globalAlpha=1}
 
 // ===== frame =====
 let perfN=0,perfT=0,q=0,qPrev=0,qHold=false;const QS=[1,.75,.58];
