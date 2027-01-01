@@ -1,4 +1,4 @@
-// Low Tide's own sound: surf, soft steps in the sand and a slow, warm beat in place of the arcade tunes. It plugs into the
+// Beach Bowl's own sound: surf, soft steps in the sand and a slow, warm beat in place of the arcade tunes. It plugs into the
 // shared sound code in ../3d/engine.js and ../3d/audio.js, and the rest of the effects (whistle, throw, catch, flag) are theirs.
 (function(){
 const now=()=>AC&&AC.state==='running'?AC.currentTime:0;let lastStep=0;

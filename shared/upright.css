@@ -1,4 +1,4 @@
-/* The QB view with the phone held upright. Shared by League Night, Flag Bowl '94, City Club and Low Tide, loaded after each one's own style.css.
+/* The QB view with the phone held upright. Shared by League Night, Flag Bowl '94, City Club and Beach Bowl, loaded after each one's own style.css.
    Those size everything from the height of a phone on its side; here the width is what's short. */
 #upQB{font-size:1.15rem;padding:1rem 1.6rem;margin-top:.6rem}
 @media (orientation:portrait){

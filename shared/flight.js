@@ -1,4 +1,4 @@
-// How a pass flies on screen, for League Night, Flag Bowl '94, City Club and Low Tide. The rules only know the spot on the ground the
+// How a pass flies on screen, for League Night, Flag Bowl '94, City Club and Beach Bowl. The rules only know the spot on the ground the
 // ball comes down on. The receiver may have to stretch for it, so its last few yards used to bend over to his hands, and the trail bent
 // with it. Here the ball is thrown to where his hands are going to be: one straight line from the passer's hand to the catch, seen from
 // above, with the trail drawn along that same line. World units are yards: x = downfield, z = across, y = up.

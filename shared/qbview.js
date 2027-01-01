@@ -1,5 +1,5 @@
 // The QB view: the camera stands behind the quarterback, over his shoulder, and everything turns with it. Shared by League Night,
-// Flag Bowl '94, City Club and Low Tide. The rules in ../3d/engine.js are never touched: they still think the field runs left to right,
+// Flag Bowl '94, City Club and Beach Bowl. The rules in ../3d/engine.js are never touched: they still think the field runs left to right,
 // so drags and arrow keys are turned a quarter before they get there. World units are yards: x = downfield, z = across (+ is right), y = up.
 (function(){
 const root=document.documentElement,CALM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;

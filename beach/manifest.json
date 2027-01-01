@@ -1,6 +1,6 @@
 {
-  "name": "Flag Bowl Low Tide",
-  "short_name": "Low Tide",
+  "name": "Beach Bowl",
+  "short_name": "Beach Bowl",
   "description": "Barefoot flag football on the beach at night, by moonlight and bonfires.",
   "start_url": "./",
   "scope": "../",

@@ -1,4 +1,4 @@
-// The footwork of a juke, for League Night, Flag Bowl '94, City Club and Low Tide. The rules only slide the runner sideways. Here every
+// The footwork of a juke, for League Night, Flag Bowl '94, City Club and Beach Bowl. The rules only slide the runner sideways. Here every
 // step of the cut is really taken: a foot swings to its spot and sticks. The outside one lands wide and shoves: that leg straightens
 // out sideways while hips and shoulders lean away from it. Each version cuts its own way, and the next cut can start before one ends.
 // A step: [which foot, leaves the ground at, lands at, how far to the side he's going, how far ahead, how high]. 'o' is the outside
@@ -12,7 +12,7 @@ const S={
  chop:{dur:.38,low:.15,lean:.46,at:.13,tw:.28,steps:[['i',0,.04,.14,.05,.08],['o',.02,.07,-.4,.12,.08],['i',.095,.18,.4,.18,.15],['o',.19,.27,.06,.36,.17],['i',.255,.33,.2,.4,.17],['o',.32,.38,-.02,.4,.15]]},
  // City Club: a crossover. He drives off the outside foot, then it swings across in front of the other one, which unwinds behind it
  cross:{dur:.42,low:.23,lean:.52,at:.11,tw:.36,steps:[['o',0,.06,-.36,.12,.05],['i',.07,.16,.3,.1,.1],['o',.165,.285,.36,.42,.14],['i',.29,.42,.14,.55,.18]]},
- // Low Tide: a little hop to land on both feet at once, wide in the sand, then a long shove off the outside one
+ // Beach Bowl: a little hop to land on both feet at once, wide in the sand, then a long shove off the outside one
  hop:{dur:.42,low:.2,lean:.48,at:.15,tw:.22,air:.07,steps:[['o',0,.085,-.42,.12,.13],['i',.012,.085,.26,.12,.13],['i',.115,.215,.44,.22,.13],['o',.225,.325,.08,.48,.18],['i',.31,.42,.12,.55,.2]]},
  // stutter steps, for the two that have none of their own
  patter:{dur:.27,low:.1,at:.13,tw:0,steps:[['o',0,.045,-.2,.16,.09],['i',.045,.09,.2,.16,.09],['o',.09,.135,-.2,.16,.09],['i',.135,.18,.2,.16,.09],['o',.18,.225,-.2,.2,.1],['i',.215,.27,.12,.36,.12]]}};

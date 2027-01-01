@@ -1,4 +1,4 @@
-/* Flag Bowl Low Tide. Deep-water blue panels with rounded, shell-smooth corners, warm sand text, one lantern orange for the thing to press and
+/* Beach Bowl. Deep-water blue panels with rounded, shell-smooth corners, warm sand text, one lantern orange for the thing to press and
    one plankton green for what's picked. Big words in Unbounded, everything you have to read quickly in Barlow Condensed. */
 @font-face{font-family:"Barlow Condensed";src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:"Barlow Condensed";src:url(barlow-800.woff2) format("woff2");font-weight:800;font-display:swap}
@@ -64,7 +64,7 @@ html.desktop .go:hover{background:#ffc25c}html.desktop .ib:not(.on):hover{backgr
 #title .go{font-size:1.6rem;padding:1.05rem 3.4rem 1.1rem}
 :is(#qbSeg,#defSeg){display:flex;width:max-content;margin-top:1rem;background:var(--plate);border-radius:99rem;padding:.25rem;gap:.2rem;font-size:1.2rem}
 :is(#qbSeg,#defSeg) button{padding:.6rem 1.15rem;border-radius:99rem;color:var(--dim);white-space:nowrap}:is(#qbSeg,#defSeg) button.on{background:var(--sand);color:var(--ink)}
-#title a{position:absolute;right:var(--r);bottom:var(--b);color:var(--sand);text-decoration:none;font-size:1.25rem;padding:.6rem 0;text-shadow:0 0 .5rem #06111f}html.desktop #title a:hover{color:var(--glow)}
+#title a{position:absolute;right:var(--r);bottom:var(--b);color:var(--sand);text-decoration:none;font-size:1.25rem;line-height:1;padding:.8rem 1.3rem .85rem;border-radius:99rem;background:var(--plate)}#title a:active{background:var(--plate2)}html.desktop #title a:hover{background:var(--plate2)}
 
 #sheet.on{position:absolute;inset:0;display:grid;place-items:center;background:rgba(6,17,31,.6);z-index:5;padding:var(--t) var(--r) var(--b) var(--l)}
 .sh{background:#0f2740;border-radius:1.2rem;padding:1.4rem 1.7rem;display:grid;gap:1rem;width:min(36rem,100%);max-height:100%;overflow-y:auto;touch-action:pan-y}
@@ -83,3 +83,4 @@ html.desktop .go:hover{background:#ffc25c}html.desktop .ib:not(.on):hover{backgr
 @media (orientation:landscape){.tt{width:max-content}#title :is(#qbSeg,#defSeg){display:inline-flex;vertical-align:top}#title :is(#qbSeg,#defSeg){margin-left:.8rem}}
 /* the menu's last row stays on the screen of a short phone */
 @media (orientation:landscape) and (max-height:380px){.sh{gap:.5rem;padding:.8rem 1.7rem}.seg button{padding:.35rem 1rem}.keys{gap:.25rem 1.8rem;padding-top:.6rem}.sh .go{padding:.65rem 1.7rem .7rem}}
+@media (orientation:portrait){html #title h1{font-size:5.2rem}}

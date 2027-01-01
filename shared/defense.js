@@ -1,4 +1,4 @@
-// Playing defense, for League Night, Flag Bowl '94, City Club and Low Tide. When the other team gets the ball they really play their
+// Playing defense, for League Night, Flag Bowl '94, City Club and Beach Bowl. When the other team gets the ball they really play their
 // drive: their quarterback reads the field, throws, hands off and scrambles, and you run one of the five defenders. Drag to move him,
 // let go and he stands still. Everybody else is played by the shared rules in ../3d/engine.js; this file only steps in while DEF.on is
 // true. Positions are the rules' own: [across the field, downfield from the line of scrimmage].

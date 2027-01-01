@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Beach Bowl is the main game. This page opens on it, and keeps the other versions (#versions) and the classic game (#classic) -->
+<script>if(!/^#(versions|classic)$/.test(location.hash))location.replace('beach/'+location.search);</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -179,12 +181,13 @@ html.in-mouse .tHint,html.in-touch .dHint{display:none}
 .goNew #go3d{background:#3a6ea5;text-shadow:calc(var(--u)*1) calc(var(--u)*1) 0 #10294a;box-shadow:inset calc(var(--u)*-2) calc(var(--u)*-2) 0 #234a78,inset calc(var(--u)*2) calc(var(--u)*2) 0 #6f9fd2,0 0 0 calc(var(--u)*2) #000}
 #goRetro{background:#2b3fd0!important;box-shadow:inset calc(var(--u)*-2) calc(var(--u)*-2) 0 #18237c,inset calc(var(--u)*2) calc(var(--u)*2) 0 #6c7df5,0 0 0 calc(var(--u)*2) #000!important}#goCity{background:#2f8f4e!important;box-shadow:inset calc(var(--u)*-2) calc(var(--u)*-2) 0 #175c31,inset calc(var(--u)*2) calc(var(--u)*2) 0 #8fdc7c,0 0 0 calc(var(--u)*2) #000!important}
 .goNew b{border-left:calc(var(--u)*7) solid #fff;border-top:calc(var(--u)*4.5) solid transparent;border-bottom:calc(var(--u)*4.5) solid transparent}
+.goNew #goBeach{text-shadow:none;color:#1b2430;background:#ffb02e;box-shadow:inset calc(var(--u)*-2) calc(var(--u)*-2) 0 #c47d10,inset calc(var(--u)*2) calc(var(--u)*2) 0 #ffd080,0 0 0 calc(var(--u)*2) #000}.goNew #goBeach i{border-right:calc(var(--u)*7) solid #1b2430;border-top:calc(var(--u)*4.5) solid transparent;border-bottom:calc(var(--u)*4.5) solid transparent}
 .goNew a:focus-visible{outline:calc(var(--u)*2) solid #fff;outline-offset:calc(var(--u)*2)}html.desktop .goNew a:hover{filter:brightness(1.1)}
 .goNew.main{gap:calc(var(--u)*7);margin:calc(var(--u)*2) calc(var(--u)*3) calc(var(--u)*7)}.goNew.main a{flex:1 1 0;flex-direction:column;gap:0;padding:0;font-size:calc(var(--u)*7);white-space:nowrap}.goNew.main img{display:block;width:calc(var(--u)*96);height:calc(var(--u)*64);object-fit:cover}.goNew.main span{padding:calc(var(--u)*7) 0 calc(var(--u)*6)}
 #title .small{font-size:calc(var(--u)*6.5);padding:calc(var(--u)*4.5) calc(var(--u)*7);margin:0}
 #camV{display:flex;justify-content:center;align-items:center;gap:calc(var(--u)*7);margin:0 0 calc(var(--u)*5)}#camV .sm{margin:0}
 #title .others{display:flex;justify-content:center;align-items:center;gap:calc(var(--u)*7);margin:calc(var(--u)*2) 0 calc(var(--u)*5)}#title .others .goNew{margin:0}
-@media (orientation:portrait){html.touch #title .panel{max-width:96%;padding-left:calc(var(--u)*7);padding-right:calc(var(--u)*7)}html.touch .goNew.main{display:grid;grid-template-columns:1fr 1fr}html.touch .goNew.main img{width:100%;height:auto;aspect-ratio:3/2}html.touch #camV{flex-wrap:wrap}html.touch #camV .sm{width:100%}html.touch #goRow{white-space:normal}html.touch #classic .others,html.touch #classic .goNew{gap:calc(var(--u)*5)}html.touch #classic .others .small{white-space:nowrap;padding-left:calc(var(--u)*5);padding-right:calc(var(--u)*5)}html.touch #classic .goNew a{padding-left:calc(var(--u)*5);padding-right:calc(var(--u)*5);font-size:calc(var(--u)*8)}}
+@media (orientation:portrait){html.touch #title .panel{max-width:96%;padding-left:calc(var(--u)*7);padding-right:calc(var(--u)*7)}html.touch .goNew.main{display:grid;grid-template-columns:1fr 1fr}html.touch .goNew.main img{width:100%;height:auto;aspect-ratio:3/2}html.touch .goNew.main a:last-child{grid-column:1/-1;justify-self:center;width:calc(50% - var(--u)*3.5)}html.touch #camV{flex-wrap:wrap}html.touch #camV .sm{width:100%}html.touch #goRow{white-space:normal}html.touch #classic .others,html.touch #classic .goNew{gap:calc(var(--u)*5)}html.touch #classic .others .small{white-space:nowrap;padding-left:calc(var(--u)*5);padding-right:calc(var(--u)*5)}html.touch #classic .goNew a{padding-left:calc(var(--u)*5);padding-right:calc(var(--u)*5);font-size:calc(var(--u)*8)}}
 #title #classic,#title.more #picks{display:none}#title.more #classic{display:block}
 #season{background:#05070d;justify-content:flex-start;align-items:stretch;padding:calc(var(--u)*5) calc(var(--u)*6);gap:calc(var(--u)*4)}
 #snTop{display:flex;align-items:center;gap:calc(var(--u)*3);flex-wrap:wrap}
@@ -238,10 +241,10 @@ td:last-child{text-align:right;color:#ffd23f}
  <div class="ov on" id="title"><button class="btn alt sndB" id="sndBtnT" style="position:absolute;bottom:calc(var(--u)*5);right:calc(var(--u)*5);font-size:calc(var(--u)*6);padding:calc(var(--u)*4) calc(var(--u)*6)">♪ SOUND: ON</button><div class="panel">
   <h1>FLAG BOWL</h1><div class="sm" style="margin-bottom:calc(var(--u)*4)">QB EDITION · YOUR PLAYBOOK</div>
   <div id="picks">
-   <div class="goNew main"><a id="goTop" href="league/"><img src="icons/pick-league.jpg" alt=""><span>LEAGUE NIGHT</span></a><a id="goRetro" href="retro/"><img src="icons/pick-retro.jpg" alt=""><span>FLAG BOWL '94</span></a><a id="goCity" href="cityclub/"><img src="icons/pick-city.jpg" alt=""><span>CITY CLUB</span></a><a id="goTide" href="lowtide/"><img src="icons/pick-tide.jpg" alt=""><span>LOW TIDE</span></a></div>
+   <div class="goNew main"><a id="goTop" href="league/"><img src="icons/pick-league.jpg" alt=""><span>LEAGUE NIGHT</span></a><a id="goRetro" href="retro/"><img src="icons/pick-retro.jpg" alt=""><span>FLAG BOWL '94</span></a><a id="goCity" href="cityclub/"><img src="icons/pick-city.jpg" alt=""><span>CITY CLUB</span></a></div>
    <div id="camV" role="group" aria-label="Camera"><span class="sm">CAMERA</span><button class="btn small" data-v="field">FIELD VIEW</button><button class="btn small" data-v="qb">QB VIEW</button></div>
-   <div class="others"><button class="btn alt small" id="moreV">OTHER VERSIONS ▶</button></div>
-   <div class="sm mut">CLASSIC WITH SEASON MODE + PLAY MAKER · OVERHEAD · 3D</div>
+   <div class="others"><span class="goNew"><a id="goBeach" href="beach/"><i></i>BEACH BOWL</a></span><button class="btn alt small" id="moreV">CLASSIC, OVERHEAD, 3D ▶</button></div>
+   <div class="sm mut">CLASSIC HAS SEASON MODE + THE PLAY MAKER</div>
   </div>
   <div id="classic">
   <div class="others"><button class="btn alt small" id="lessV">◀ BACK</button><span class="goNew"><a id="goOver" href="overhead/">OVERHEAD<b></b></a><a id="go3d" href="3d/">3D<b></b></a></span></div>

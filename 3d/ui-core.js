@@ -123,7 +123,7 @@ UI.title=()=>{const p=curPlayer();
   <div class="tRow"><button class="btn quiet" id="startMk">${icon('pen')}Play maker</button><button class="btn quiet" id="startStudy">${icon('book')}Study</button></div></div>
   <div class="tR"><div class="tSet"><span>Difficulty</span><div class="seg" id="diffs">${['Rookie','Pro','All-Pro'].map((n,i)=>`<button data-d="${i}" class="${i===DIFFI?'on':''}">${n}</button>`).join('')}</div>
   <span>Speed</span><div class="seg" id="speeds">${['Normal','Slow','Slower'].map((n,i)=>`<button data-s="${i}" class="${i===SPI?'on':''}">${n}</button>`).join('')}</div></div>
-  <div class="tLinks"><button class="btn ghost" id="howBtn">${icon('help')}Controls</button><button class="btn ghost sndB" data-long="1"></button><a class="btn ghost" href="../" style="text-decoration:none">Classic version</a></div></div>`;
+  <div class="tLinks"><button class="btn ghost" id="howBtn">${icon('help')}Controls</button><button class="btn ghost sndB" data-long="1"></button><a class="btn ghost" href="../#classic" style="text-decoration:none">Classic version</a></div></div>`;
  sndLabels();
  $('#startSeason').onclick=()=>{unlockAudio();mobileFS();openSeason()};
  $('#start').onclick=()=>{unlockAudio();mobileFS();$('#title').classList.remove('on');newGame()};

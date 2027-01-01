@@ -209,7 +209,7 @@ async function open(name, url, storage) {
   await ctx.route('**/3d/scene.js', r => r.fulfill({ contentType: 'text/javascript', body: SCENE })); await ctx.route('**/3d/vendor/*', r => r.fulfill({ contentType: 'text/javascript', body: '' }));
   await ctx.addInitScript(early); if (storage) await ctx.addInitScript(s => { if (!localStorage.length) for (const k in s) localStorage.setItem(k, s[k]) }, storage);
   const p = await ctx.newPage(); p.on('pageerror', e => errs[name].push(e.message)); await p.goto(base + url, { waitUntil: 'load' }); await p.evaluate(install); return p }
-let [A, B] = await Promise.all([open('classic', '/index.html'), open('3d', '/3d/index.html')]);
+let [A, B] = await Promise.all([open('classic', '/index.html#classic'), open('3d', '/3d/index.html')]);
 const both = (fn, arg) => Promise.all([A.evaluate(fn, arg), B.evaluate(fn, arg)]);
 const firstDiff = (a, b) => { for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) return `at ${i}:\n       classic ${String(a[i]).slice(0, 400)}\n       3d      ${String(b[i]).slice(0, 400)}`; return '' };
 
@@ -241,9 +241,9 @@ for (const [fn, name] of [['tweaks', 'every route tweak, both ways'], ['maker', 
 
 { const [a, b] = await both(() => HX.store()); const ks = [...new Set(Object.keys(a).concat(Object.keys(b)))], bad = ks.filter(k => a[k] !== b[k]); ok(!bad.length, 'both saved exactly the same data', ks.join(' ') + (bad.length ? '  DIFFERENT: ' + bad.join(' ') : '')) }
 // stop a season in the middle of a game, move the save to the other version, and finish the game in both
-for (const [from, to, url, src] of [['classic', '3d', '/3d/index.html', A], ['3d', 'classic', '/index.html', B]]) {
+for (const [from, to, url, src] of [['classic', '3d', '/3d/index.html', A], ['3d', 'classic', '/index.html#classic', B]]) {
   await src.evaluate(() => { HX.season(21, 'win', 1, 3); VSEL.g_levels = { X: 2, Q: 1 }; save('fb_vsel', VSEL); setIdea('i_smash', 'acc') });
-  const st = await src.evaluate(() => HX.store()), other = await open(to, url, st), same = await open(from, from === 'classic' ? '/index.html' : '/3d/index.html', st);
+  const st = await src.evaluate(() => HX.store()), other = await open(to, url, st), same = await open(from, from === 'classic' ? '/index.html#classic' : '/3d/index.html', st);
   const [m1, m2] = await Promise.all([same, other].map(p => p.evaluate(() => HX.memory()))), [r1, r2] = await Promise.all([same, other].map(p => p.evaluate(() => { const x = HX.resume(8); return { h: x.h, log: x.log } })));
   ok(m1 === m2 && r1.h === r2.h && r1.log.some(l => /^end/.test(l)), `a season saved mid-game in ${from} carries on in ${to}`, firstDiff(r1.log, r2.log)); await same.context().close(); await other.context().close() }
 

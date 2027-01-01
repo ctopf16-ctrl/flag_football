@@ -6,7 +6,15 @@ A retro flag football game where you play quarterback. Run your own playbook aga
 
 It's built for phones first and also works on a computer. The game checks what device you're on and sets up the controls to match.
 
-The title screen starts with four versions, all at night: **League Night**, **Flag Bowl '94**, **City Club** and **Low Tide**. Pick **FIELD VIEW** or **QB VIEW** under them to choose the camera. Tap **OTHER VERSIONS** for the classic game (season mode, play maker and study mode), **Overhead** and **3D**.
+The game opens on **Beach Bowl**, flag football on the beach at night. Tap **Other versions** on its title screen for **League Night**, **Flag Bowl '94** and **City Club**, and from there **CLASSIC, OVERHEAD, 3D** for the classic game (season mode, play maker and study mode), **Overhead** and **3D**. The links https://ctopf16-ctrl.github.io/flag_football/#versions and https://ctopf16-ctrl.github.io/flag_football/#classic go straight to those two screens.
+
+## Beach Bowl
+
+The main game. It's flag football on the beach under a full moon: barefoot players, sand that kicks up and keeps footprints, bonfires along the sideline, and a pier with a ferris wheel past the far end zone. Same plays, rules, controls and difficulty levels as the others.
+
+Score a touchdown and the runner does one simple thing: spikes the ball, holds it up, drops it and spreads their arms, jumps with a fist in the air, high-fives a teammate or points at the quarterback who threw it. It's never the same one twice in a row.
+
+This version used to be called Low Tide. Old links still work.
 
 ## QB view
 
@@ -33,13 +41,9 @@ In the four night versions you play both ways. When the other team has the ball,
 
 Run into the ball carrier to pull the flag. Get to a pass first and you can knock it down or pick it off. Pick the rusher before the snap to go after the quarterback yourself. Would you rather only play offense? Pick **OFFENSE ONLY** on the title screen, or set **Defense** to **Skip it** in the menu during a game. If they have the ball when you switch, the rest of their drive is played out for you.
 
-## Low Tide
-
-Tap **LOW TIDE** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/lowtide/. It's flag football on the beach under a full moon: barefoot players, sand that kicks up and keeps footprints, bonfires along the sideline, and a pier with a ferris wheel past the far end zone. Same plays, rules, controls and difficulty levels as the others.
-
 ## Flag Bowl '94
 
-Tap **FLAG BOWL '94** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/retro/. It looks like a lost 16-bit cartridge game, but it moves like a modern one:
+Tap **FLAG BOWL '94** under **Other versions**, or go straight to https://ctopf16-ctrl.github.io/flag_football/retro/. It looks like a lost 16-bit cartridge game, but it moves like a modern one:
 
 - **Small, quick players** drawn in hard pixels, with squash and stretch, big arm pumps and coloured trails on a burst. The game runs about 20% faster than the classic version. Slow it down with **Speed** in the menu.
 - **New moves.** A juke can be a cut, a spin or a hurdle, depending on where the defender is. Touchdowns get a spike and a team celebration.
@@ -47,7 +51,7 @@ Tap **FLAG BOWL '94** on the title screen, or go straight to https://ctopf16-ctr
 
 ## City Club
 
-Tap **CITY CLUB** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/cityclub/. It's a casual club team playing on a field of black grass on a city block at night, with floodlights, brick walls and a neon sign:
+Tap **CITY CLUB** under **Other versions**, or go straight to https://ctopf16-ctrl.github.io/flag_football/cityclub/. It's a casual club team playing on a field of black grass on a city block at night, with floodlights, brick walls and a neon sign:
 
 - **A simple field.** Clean chalk lines and numbers on black grass, dark clay and slate end zones, and plain block lettering. The routes are the bright part: they go down like brush strokes.
 - **Inked players.** Bold outlines, two-tone shading and comic dots, in cream and orange against teal.
@@ -57,11 +61,11 @@ Tap **CITY CLUB** on the title screen, or go straight to https://ctopf16-ctrl.gi
 
 This version used to be called Blacktop. Old links still work.
 
-Flag Bowl '94 and City Club have the same plays, rules, controls and difficulty levels as League Night, and your saved plays and route tweaks show up in them too. The moves change how a juke looks, not what it does: League Night plants a foot and shoves off it, Flag Bowl '94 chops its feet first, City Club crosses over, and Low Tide hops into the sand and drives out of it. Season mode, study mode and the play maker are only in the classic and 3D versions.
+Flag Bowl '94 and City Club have the same plays, rules, controls and difficulty levels as League Night, and your saved plays and route tweaks show up in them too. The moves change how a juke looks, not what it does: League Night plants a foot and shoves off it, Flag Bowl '94 chops its feet first, City Club crosses over, and Beach Bowl hops into the sand and drives out of it. Season mode, study mode and the play maker are only in the classic and 3D versions.
 
 ## League Night
 
-Tap **LEAGUE NIGHT** on the title screen, or go straight to https://ctopf16-ctrl.github.io/flag_football/league/. It's a grown-up rec league game on a worn turf field under the lights, seen from the side and a little above, with mist drifting through the floodlights:
+Tap **LEAGUE NIGHT** under **Other versions**, or go straight to https://ctopf16-ctrl.github.io/flag_football/league/. It's a grown-up rec league game on a worn turf field under the lights, seen from the side and a little above, with mist drifting through the floodlights:
 
 - **Smaller, faster players.** They're close to real size on the field, so a sprint looks like a sprint. The game also runs about 12% faster than the classic version. Slow it down with **Speed** in the menu.
 - **It gets rough.** Cuts tear up the turf and the marks stay all game. Shirts pick up sweat and dirt, and tired players put their hands on their knees.

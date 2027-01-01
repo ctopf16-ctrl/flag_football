@@ -24,7 +24,9 @@ const P={
  gassed:{grip:'knee',py:.17,tx:1.02,hx:-.25,w:.2,st:.05,L:[.98,.14,.15,.22],R:[.98,.14,.15,.22]},   // hands on knees
  huddle:{grip:'knee',py:.16,tx:.86,hx:-.3,w:.2,st:.06,L:[.84,.18,.15,.32],R:[.84,.18,.15,.32]},
  sad:{grip:'hip',py:.03,tx:.1,hx:.42,w:.13,st:.04,L:[-.35,.62,-.5,1.75],R:[-.35,.62,-.5,1.75]},      // hands on hips, looking at the turf
- party:{py:.08,tx:.06,hx:-.18,w:.17,st:.1,L:[.35,.3,.3,1.5],R:[2.0,.25,.1,1.5]},          // a fist pump, not a dance
+ up:{py:.02,tx:-.03,hx:-.2,w:.17,st:.06,L:[.05,.2,.2,.3],R:[2.9,.1,0,.1]},               // one arm straight up (the left one with c.mir)
+ arms:{py:.02,tx:-.05,hx:-.22,w:.17,st:.06,L:[2.7,.38,0,.16],R:[2.7,.38,0,.16]},        // both arms up in a V
+ wide:{py:.03,tx:-.1,hx:-.3,w:.2,st:.05,L:[.25,1.42,0,.12],R:[.25,1.42,0,.12]},           // arms out, chin up
  ref:{grip:'knee',py:.1,tx:.6,hx:-.45,w:.18,st:.05,L:[.72,.2,.2,.35],R:[.72,.2,.2,.35]},
  fold:{grip:'fold',py:.02,tx:.04,hx:.04,w:.14,st:.04,L:[.55,.12,1.05,1.75],R:[.45,.12,1.05,1.75]},
  td:{py:.01,tx:-.04,hx:-.12,w:.14,st:.02,L:[2.95,.12,0,.05],R:[2.95,.12,0,.05]},
@@ -37,6 +39,7 @@ class Body{
   this.flags=[1,-1].map(s=>({s,p:Array.from({length:6},()=>v()),o:Array.from({length:6},()=>v()),init:0}))}
  // where he is this frame (yards), which way he faces, and what he's doing
  // c: {pose, look:V3|null (metres), aim: chest direction|null, hands:'chest'|'cock'|'throw'|'catch'|'meet'|'hug'|'carry'|'give'|null, ball:V3, prone:0..1, reach:V3, dt}
+ // c.jump lifts him off the ground, c.mir swaps the pose's arms. 'clap' is just that.
  // 'meet' puts both hands around c.pt, a point in the world. 'hug' puts them around c.at, a point measured from the chest.
  // A dive sets how far he has tipped over itself (c.pr) and can roll him off his stomach (c.roll).
  step(px,pz,face,c,dt){face=FEET.face(face,c);const cut=c.ft?FEET.body(c.ft):null;this.ck=ease(this.ck||0,cut?1:0,cut?40:7,dt); // cut: he's in the middle of a juke
@@ -73,9 +76,8 @@ class Body{
 
   // ---- body
   const a=2*PI*this.ph,mid=a-PI*duty,br=Math.sin((this.bt=(this.bt||0)+dt*(2+this.gas*5.2))+this.seed)*(1+this.gas*3.4),bn=c.pose==='dready'&&!go?Math.sin(this.time*8+this.seed)*.012:0;
-  const hop=c.pose==='party'&&up>.6?Math.max(0,Math.sin(this.time*8.5+this.seed)):0;
   spr(this,'py',lerp(po.py,.05+run*.05,mv)+(c.low||0)+(cut?cut.low:0)+Math.min(.17,Math.hypot(this.ax,this.az)*.0085)*(1-.7*this.ck),cut?26:17,.8,dt);
-  const bob=-Math.cos(2*mid)*lerp(.012,.042,run)*mv*(go?1:0),y0=HIP-this.py+bob*(1-this.ck)+bn+(cut?cut.air:0);
+  const bob=-Math.cos(2*mid)*lerp(.012,.042,run)*mv*(go?1:0),y0=HIP-this.py+bob*(1-this.ck)+bn+(cut?cut.air:0)+(c.jump||0);
   spr(this,'tx',lerp(po.tx,.06+run*.16*Math.max(0,fwd),mv*(c.keep?.25:1))+(c.bend||0),16,.62,dt);
   let ay=c.aim!=null?cl(wrap(c.aim-h),-1.75,1.5):0;spr(this,'ty',ay+(c.twist||0)-(cut?cut.tw*c.ft.d*sh:0),c.hands==='throw'?34:cut?28:17,.62,dt);
   const leanA=Math.hypot(this.lx,this.lz);t1.set(this.lz,0,-this.lx);qa.identity();if(leanA>1e-4)qa.setFromAxisAngle(t1.divideScalar(leanA),leanA*.8);
@@ -94,9 +96,8 @@ class Body{
 
   // ---- arms
   const amp=cyc*(.34+run*.92),sw=Math.cos(a-PI*duty*.6);this.thr+=dt;const carry=c.hands==='carry';
-  for(const side of[1,-1]){const k=side>0?'L':'R',i=side>0?4:7,J=this.J[k],b=po[k],m=cyc*(c.keep?.3:1),swing=-side*sw*amp,hold=carry&&side===this.side;
+  for(const side of[1,-1]){const k=side>0?'L':'R',i=side>0?4:7,J=this.J[k],b=po[c.mir?side>0?'R':'L':k],m=cyc*(c.keep?.3:1),swing=-side*sw*amp,hold=carry&&side===this.side;
    let g=[lerp(b[0],.12+run*.05,m)+swing,lerp(b[1],.16+run*.06,m),lerp(b[2],.42+Math.max(0,swing)*.35,m),lerp(b[3],.55+run*1.2+swing*.34,m)];
-   if(c.pose==='party'&&side<0)g=[2.05-hop*.5,.24,.1,1.75-hop*.35];
    if(pr>.01){const d=c.down?[2.35+side*.25,.55,0,.5]:[2.85,.16,0,.12];g=g.map((n,j)=>lerp(n,d[j],pr))}
    const r=c.snappy?26:lerp(15,34,m);for(let j=0;j<4;j++)J[j]=ease(J[j],g[j],r,dt);
    qa.setFromAxisAngle(X,-J[0]);qb.setFromAxisAngle(Z,side*J[1]);qa.multiply(qb);qy(-side*J[2],qb);qa.multiply(qb);
@@ -110,6 +111,7 @@ class Body{
    else if((H==='catch'||H==='give')&&c.ball&&(H==='catch'||side===(c.gs||-1))){t4.copy(f.p[i]);tg.copy(c.ball);tg.x+=ch*side*.05;tg.z-=sh*side*.05;want=1;const d=tg.distanceTo(t4);if(d>.52){tg.sub(t4).multiplyScalar(.52/d).add(t4)}}
    else if(H==='meet'&&c.pt){t4.copy(f.p[i]);tg.set(side*.085,0,0).applyQuaternion(cq).add(c.pt);want=1;const d=tg.distanceTo(t4);if(d>.53)tg.sub(t4).multiplyScalar(.53/d).add(t4)}
    else if(H==='hug'){loc(side*.085,c.at.y,c.at.z);if(tg.y<.09)tg.y=.09;t4.copy(f.p[i]);const d=tg.distanceTo(t4);if(d>.53)tg.sub(t4).multiplyScalar(.53/d).add(t4)}
+   else if(H==='clap')loc(side*(.03+.12*Math.abs(Math.sin(this.time*6.5+this.seed))),.06,.34);
    else if(H==='pocket')loc(side*.05,side===this.side?-.1:.1,.2);
    else if(hold)loc(side*.27,-.1,.2);
    else if(c.reach&&(c.reachSide||-1)===side){tg.copy(c.reach);want=1}
@@ -124,9 +126,9 @@ class Body{
 
   // ---- legs
   for(const o of this.feet){const s=o.s,i=s>0?10:13;f.p[i].copy(s>0?O.hipL:O.hipR).applyQuaternion(pq).add(pel);
-   t1.copy(o.p).add(o.ez);if(pr>.01){t2.set(s*.13,-.74-(s>0?.05:-.02)+rk*(s>0?.2:.34),-.03-(c.down?(s>0?.0:.16):.05)*(1-rk)+rk*(s>0?.2:.34)).applyQuaternion(pq).add(pel);t2.y=Math.max(.08,t2.y);t1.lerp(t2,ss(0,1,pr))}
+   t1.copy(o.p).add(o.ez);if(c.jump)t1.y+=c.jump*.86;if(pr>.01){t2.set(s*.13,-.74-(s>0?.05:-.02)+rk*(s>0?.2:.34),-.03-(c.down?(s>0?.0:.16):.05)*(1-rk)+rk*(s>0?.2:.34)).applyQuaternion(pq).add(pel);t2.y=Math.max(.08,t2.y);t1.lerp(t2,ss(0,1,pr))}
    t3.set(sh+ch*s*.16,.12,ch-sh*s*.16);if(pr>.01){t4.set(s*.3,0,1).applyQuaternion(pq);t3.lerp(t4,pr)}f.reach(i,t1,t3,LEN.TH,LEN.SH,1,1);
-   qy(o.yaw+s*.12,qa);qb.setFromAxisAngle(X,o.pitch);qa.multiply(qb);if(cutting&&o.edge){qb.setFromAxisAngle(Z,o.edge);qa.multiply(qb)}if(pr>.01){qb.copy(f.q[i+1]);qc.setFromAxisAngle(X,.9);qb.multiply(qc);qa.slerp(qb,pr)}f.q[i+2].copy(qa)}
+   qy(o.yaw+s*.12,qa);qb.setFromAxisAngle(X,o.pitch+Math.min(.7,(c.jump||0)*3));qa.multiply(qb);if(cutting&&o.edge){qb.setFromAxisAngle(Z,o.edge);qa.multiply(qb)}if(pr>.01){qb.copy(f.q[i+1]);qc.setFromAxisAngle(X,.9);qb.multiply(qc);qa.slerp(qb,pr)}f.q[i+2].copy(qa)}
   this.cloth(dt)}
  // the two flags: little chains that hang from the belt and stream behind him
  cloth(dt){for(const F of this.flags){if(F.gone)continue;t1.set(F.s*.17,.03,-.015).applyQuaternion(this.f.q[0]).add(this.f.p[0]);chain(F,t1,this.vx,this.vz,this.f.p[0],this.time,dt)}}
