@@ -3,16 +3,16 @@
 // The body is modelled in metres and drawn SCALE times bigger. True to life would be 1.09 yards per metre, so these are close
 // to real size: that's what makes 7 yards a second look like a sprint.
 (function(){
-const T=THREE,{Vector3:V3,Quaternion:Q4}=T,SCALE=1.36,MAX=20,BW=64;
-const D=window.PLAYERS,J=D.joints,NB=D.bones.length;
+const T=THREE,{Vector3:V3,Quaternion:Q4}=T,SCALE=1.36,MAX=20,BW=72;
+const D=window.PLAYERS,J=D.joints,NB=D.bones.length+2,PC=NB*3;
 const un=(s,C)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new C(u.buffer)};
 const X=new V3(1,0,0),Y=new V3(0,1,0),Z=new V3(0,0,1);
 const v3=a=>new V3(a[0],a[1],a[2]),flip=a=>new V3(-a[0],a[1],a[2]);
 
 // ---- skeleton at rest
-const REST=[v3(J.hips),v3(J.spine),v3(J.chest),v3(J.head),v3(J.uarm),v3(J.fore),v3(J.hand),flip(J.uarm),flip(J.fore),flip(J.hand),v3(J.thigh),v3(J.shin),v3(J.foot),flip(J.thigh),flip(J.shin),flip(J.foot)];
+const REST=[v3(J.hips),v3(J.spine),v3(J.chest),v3(J.head),v3(J.uarm),v3(J.fore),v3(J.hand),flip(J.uarm),flip(J.fore),flip(J.hand),v3(J.thigh),v3(J.shin),v3(J.foot),flip(J.thigh),flip(J.shin),flip(J.foot)],TOE=[.104,.018,.118];REST.push(v3(TOE),flip(TOE)); // the last two aren't in the mesh file: build() gives the front of each foot its own joint
 const aq=s=>new Q4().setFromAxisAngle(Z,s*(Math.PI/2-D.armAngle)).invert(),RQ=REST.map((_,i)=>i>=4&&i<=6?aq(1):i>=7&&i<=9?aq(-1):new Q4());
-const rel=(a,b)=>REST[a].clone().sub(REST[b]),O={spine:rel(1,0),chest:rel(2,1),head:rel(3,2),shL:rel(4,2),shR:rel(7,2),hipL:rel(10,0),hipR:rel(13,0)};
+const rel=(a,b)=>REST[a].clone().sub(REST[b]),O={spine:rel(1,0),chest:rel(2,1),head:rel(3,2),shL:rel(4,2),shR:rel(7,2),hipL:rel(10,0),hipR:rel(13,0),toe:REST[16].clone().sub(REST[12])};
 const UA=REST[4].distanceTo(REST[5]),FA=REST[5].distanceTo(REST[6]),TH=REST[10].distanceTo(REST[11]),SH=REST[11].distanceTo(REST[12]),HAND=.07;
 
 const data=new Float32Array(BW*MAX*4),tex=new T.DataTexture(data,BW,MAX,T.RGBAFormat,T.FloatType);tex.needsUpdate=true;
@@ -35,7 +35,7 @@ class Figure{
  palm(side,out){const i=side>0?6:9;return out.set(0,-HAND,.03).applyQuaternion(this.q[i]).add(this.p[i])}
  write(row){let o=row*BW*4;for(let i=0;i<NB;i++){tq.copy(this.q[i]).multiply(RQ[i]);tp.copy(REST[i]).applyQuaternion(tq);mm.makeRotationFromQuaternion(tq);const m=mm.elements,p=this.p[i],S=SCALE;
    data[o]=m[0]*S;data[o+1]=m[4]*S;data[o+2]=m[8]*S;data[o+3]=(p.x-tp.x)*S;data[o+4]=m[1]*S;data[o+5]=m[5]*S;data[o+6]=m[9]*S;data[o+7]=(p.y-tp.y)*S;data[o+8]=m[2]*S;data[o+9]=m[6]*S;data[o+10]=m[10]*S;data[o+11]=(p.z-tp.z)*S;o+=12}
-  PAL.forEach((k,i)=>{const c=color(this.col[k]||(BARE[k]?this.col.skin:'#ffffff')),j=(row*BW+48+i)*4;data[j]=c.r;data[j+1]=c.g;data[j+2]=c.b;data[j+3]=k==='numc'?this.num:k==='jersey'?this.sweat:k==='grime'?this.dirt:k==='trim'?(this.stripe?1:0):k==='beard'?this.stubble:this.col[k]?1:0})}
+  PAL.forEach((k,i)=>{const c=color(this.col[k]||(BARE[k]?this.col.skin:'#ffffff')),j=(row*BW+PC+i)*4;data[j]=c.r;data[j+1]=c.g;data[j+2]=c.b;data[j+3]=k==='numc'?this.num:k==='jersey'?this.sweat:k==='grime'?this.dirt:k==='trim'?(this.stripe?1:0):k==='beard'?this.stubble:this.col[k]?1:0})}
 }
 Figure.n=new V3();Figure.t=new V3();Figure.x=new V3();Figure.y=new V3();Figure.z=new V3();
 const F5=v=>v.toFixed(5);
@@ -52,7 +52,7 @@ function bodyMat(){const m=new T.MeshLambertMaterial();m.onBeforeCompile=s=>{Obj
   .replace('#include <begin_vertex>','vec3 transformed=(sk*vec4(position,1.)).xyz;');
  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 uniform sampler2D uB,uN;uniform vec3 uRim;uniform float uRimK;varying vec3 vB;varying vec3 vBN;varying float vAo;flat varying float vL;flat varying int vId;
-vec4 pal(int i){return texelFetch(uB,ivec2(48+i,vId),0);}
+vec4 pal(int i){return texelFetch(uB,ivec2(${PC}+i,vId),0);}
 float ln(float d){float w=fwidth(d)*.75+.0004;return smoothstep(w,-w,d);}
 float oval(vec2 p,vec2 c,vec2 r){return (length((p-c)/r)-1.)*min(r.x,r.y);}
 float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
@@ -106,7 +106,11 @@ function build(scn){const mat=bodyMat(),dep=depthMat();
  const add=(o,head)=>{const g=new T.InstancedBufferGeometry(),n=o.pos.length?un(o.pos,Int16Array):0,N=n.length/3,p=new Float32Array(n.length);for(let i=0;i<n.length;i++)p[i]=n[i]/16000;
   g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(un(o.nor,Int8Array),3,true));const ao=un(o.ao,Uint8Array),ly=un(head?o.part:o.layer,Uint8Array),al=new Float32Array(N*2);for(let i=0;i<N;i++){al[i*2]=ao[i]/255;al[i*2+1]=ly[i]+(head?8:0)}g.setAttribute('aAL',new T.BufferAttribute(al,2));
   if(head){const a=new Uint8Array(N*4),w=new Uint8Array(N*4);for(let i=0;i<N;i++){a[i*4]=3;w[i*4]=255}g.setAttribute('aSi',new T.BufferAttribute(a,4));g.setAttribute('aSw',new T.BufferAttribute(w,4,true))}
-  else{g.setAttribute('aSi',new T.BufferAttribute(un(o.si,Uint8Array),4));g.setAttribute('aSw',new T.BufferAttribute(un(o.sw,Uint8Array),4,true))}
+  else{const si=un(o.si,Uint8Array),sw=un(o.sw,Uint8Array);
+   for(let i=0;i<N;i++){const x=p[i*3],y=p[i*3+1],z=p[i*3+2],l=ly[i];
+    if((l===0||l===3)&&y<.14&&z>.09){const t=Math.min(1,Math.max(0,(z-.1)/.04)),F=x>=0?12:15;let a=-1,b=-1;for(let k=0;k<4;k++)if(si[i*4+k]===F&&sw[i*4+k])a=i*4+k;else if(!sw[i*4+k])b=i*4+k;if(a>=0&&b>=0){const w=Math.round(sw[a]*t);sw[a]-=w;sw[b]=w;si[b]=x>=0?16:17}} // toes
+    if(l===0&&y>.56&&y<.84&&Math.abs(x)<.22){const k=1-.24*Math.min(1,(y-.56)/.05),c=x>=0?.096:-.096;p[i*3]=c+(x-c)*k;p[i*3+2]=.004+(z-.004)*k}} // thighs under the shorts are a little slimmer, so they never come through the cloth
+   g.setAttribute('aSi',new T.BufferAttribute(si,4));g.setAttribute('aSw',new T.BufferAttribute(sw,4,true))}
   g.setIndex(new T.BufferAttribute(un(o.idx,Uint16Array),1));const id=new T.InstancedBufferAttribute(new Float32Array(MAX),1);id.setUsage(T.DynamicDrawUsage);g.setAttribute('aId',id);g.instanceCount=0;
   const m=new T.Mesh(g,mat);m.customDepthMaterial=dep;m.castShadow=m.receiveShadow=true;m.frustumCulled=false;scn.add(m);return m};
  meshes.body=add(D.body);for(const k in D.heads)meshes[k]=add(D.heads[k],1);

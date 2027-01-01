@@ -42,13 +42,15 @@ const MAXP=420;
 function strip(mesh,r,pts,w){const pa=mesh.geometry.attributes.position,k=pts.length;for(let i=0;i<k;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(k-1,i+1)],p=pts[i];tv.subVectors(b,a);tw.subVectors(cam.position,p).cross(tv);const l=tw.length();if(l>1e-5)tw.multiplyScalar(w/l);else tw.set(w,0,0);const j=(r*k+i)*2;pa.setXYZ(j,p.x+tw.x,p.y+tw.y,p.z+tw.z);pa.setXYZ(j+1,p.x-tw.x,p.y-tw.y,p.z-tw.z)}pa.needsUpdate=true}
 
 // ===== blocky effects: grit, dust, stars, streaks, sweat, confetti =====
-const PT=[],PF=[],ST=[],rn=k=>(Math.random()-.5)*k,pick=a=>a[Math.random()*a.length|0];let stop=0,conf=0,wasJ=0,wasB=0,wasS=0,sweatT=0;
+const PT=[],PF=[],ST=[],rn=k=>(Math.random()-.5)*k,pick=a=>a[Math.random()*a.length|0];let stop=0,conf=0,wasB=0,wasS=0,sweatT=0;
 const spawn=p=>{if(PT.length>=MAXP)PT.shift();PT.push(Object.assign({y:.1,vx:0,vy:0,vz:0,g:19,s:.14,rx:Math.random()*6,ry:Math.random()*6,vr:rn(16),max:p.life},p))};
 const GRIT=['#8c92bd','#b4b9de','#5c6290','#2a2c4e','#6a6f9e'];
 const crumb=(x,z,vx,vz,n,up)=>{for(let i=0;i<n;i++)spawn({x:x+rn(.4),z:z+rn(.4),vx:vx*(.3+Math.random()*.7)+rn(2.4),vz:vz*(.3+Math.random()*.7)+rn(2.4),vy:up*(.6+Math.random()*.9),life:.3+Math.random()*.3,s:.1+Math.random()*.11,c:pick(GRIT)})};
 const puff=(x,z,vx,vz,s,n)=>{for(let i=0;i<(n||1);i++){if(PF.length>=60)PF.shift();const q=n>2?1.5:.5;PF.push({x:x+rn(q),y:.2+Math.random()*(n>2?.6:.2),z:z+rn(q),vx:vx+rn(1.6),vz:vz+rn(1.6),t:0,d:.26+Math.random()*.16,s:s*(.24+Math.random()*.26)})}};
 const star=(x,y,z,s,c)=>{if(ST.length<12)ST.push({x,y,z,s,c:c||'#ffffff',t:0,d:.2,a:Math.random()*2})};
 const burstFx=(x,y,z,n,sp,cols)=>{for(let i=0;i<n;i++){const a=i/n*2*PI+rn(.3),e=rn(1.3);spawn({x,y,z,vx:Math.cos(a)*sp,vy:sp*.35+e*3,vz:Math.sin(a)*sp,g:7,life:.22+Math.random()*.16,s:.2,c:pick(cols),k:1})}};
+// the big shove of a juke: dust and grit fly the other way from the foot that did it
+Body.onPush=(b,x,z,d)=>{if(!b.live)return;puff(x,z,b.vx*.2,-d*3.2,.5,3);crumb(x,z,b.vx*.2,-d*5.5,7,3.8)};
 Body.onStep=(b,x,z,sp,acc)=>{if(!b.live||sp<1.9)return;const hard=clamp((acc-8)/14,0,1),l=Math.hypot(b.vx,b.vz)||1,ux=b.vx/l,uz=b.vz/l;
  if(hard>.15||b.focus)crumb(x,z,-ux*(1.6+hard*3),-uz*(1.6+hard*3),1+Math.round(hard*4),2.4+hard*2.4);
  if(hard>.35||b.focus&&sp>3.4)puff(x-ux*.2,z-uz*.2,-ux*1.6,-uz*1.6,.34+hard*.3,hard>.5?3:1);
@@ -57,11 +59,10 @@ Body.onStep=(b,x,z,sp,acc)=>{if(!b.live||sp<1.9)return;const hard=clamp((acc-8)/
 function particles(dt){FX.forEach(f=>{if(f.flag||Math.random()<.4)return;crumb(G.los+f.d,f.a-12.5,f.vx*.12,0,1,3.2)});FX.length=0;POPS.length=0;
  const A0=CARRIER&&G.phase==='run'?slot(CARRIER):null,hy=1.8;
  if(A0){const l=A0.sp||1,ux=A0.vx/l,uz=A0.vz/l;
-  if(juke>0&&wasJ<=0){puff(A0.x,A0.z+jukeDir*-.6,-ux*2,-jukeDir*2,.45,2);crumb(A0.x,A0.z,0,-jukeDir*4,3,3.4)}
   if(stutter>0&&wasS<=0)puff(A0.x+ux*.8,A0.z,ux*2.5,0,.5,4);
   if(burst>0&&wasB<=0){puff(A0.x,A0.z,-ux*4,-uz*4,.7,6);star(A0.x-ux,1,A0.z-uz,1.5,'#7fe3ff')}
   if(burst>0)if(Math.random()<dt*45)spawn({x:A0.x-ux*.9+rn(.6),y:.5+Math.random()*3,z:A0.z-uz*.9+rn(1.6),vx:-ux*3,vz:-uz*3,g:0,life:.16,s:.09,L:1.5+Math.random()*1.3,h:Math.atan2(-uz,ux),c:Math.random()<.5?'#ffffff':'#7fe3ff'});
-  wasJ=juke;wasB=burst;wasS=stutter}else wasJ=wasB=wasS=0;
+  wasB=burst;wasS=stutter}else wasB=wasS=0;
  if(conf>0){conf-=dt;const c=C;for(let i=0;i<3;i++)if(Math.random()<dt*42)spawn({x:c.x+rn(26),y:8+Math.random()*3,z:c.z+rn(18),vx:rn(4),vy:-1,vz:rn(3),g:2.2,fl:1,life:2.4,s:.24,c:pick(['#ffd800','#ff3b3b','#3f7bff','#ffffff','#38d66b','#ff7ad9']),vr:rn(18)})}
  // tired players throw off drops of sweat
  if((sweatT+=dt)>.16){sweatT=0;act.forEach(A=>{if(!A.on||A.b.gas<.3||A.sp>3||A.b.prone>.4||Math.random()>A.b.gas*.5)return;tv.copy(A.b.f.p[3]).multiplyScalar(PH);const d=Math.random()<.5?-1:1;spawn({x:tv.x+d*.5,y:tv.y+.4,z:tv.z,vx:d*2,vy:3.2,vz:rn(1),g:13,life:.4,s:.13,c:'#9fe8ff'})})}
@@ -82,7 +83,7 @@ function sprites(){const inst=(g,m,n)=>{const o=new T3.InstancedMesh(g,m,n);o.fr
  const g=new T3.CircleGeometry(1,14);g.rotateX(-PI/2);shM=new T3.InstancedMesh(g,basic('#04122a',.5),40);shM.frustumCulled=false;shM.renderOrder=1;scn.add(shM)}
 let nsh=0;
 // one hard oval under everyone, the way a sprite is pinned to the ground. It shrinks when he jumps
-function floodShadow(A){if(nsh>=40)return;const b=A.b,pr=b.prone||0,k=1/(1+(b.hop||0)*.9),r=.55*PH*k,l=1+pr*.7,a=b.h,x=A.x+(A.px||0),z=A.z+(A.pz||0);m4.makeRotationY(a);m4.scale(tw.set(r,1,r*.72*l));m4.setPosition(x+Math.sin(a)*pr*.6,.028,z+Math.cos(a)*pr*.6);shM.setMatrixAt(nsh++,m4)}
+function floodShadow(A){if(nsh>=40)return;const b=A.b,pr=b.prone||0,k=1/(1+(b.hop||0)*.9),r=.55*PH*k,l=1+pr*.7,a=b.h,x=A.x+(A.px||0),z=A.z+(A.pz||0)+(b.lagO||0)*PH;m4.makeRotationY(a);m4.scale(tw.set(r,1,r*.72*l));m4.setPosition(x+Math.sin(a)*pr*.6,.028,z+Math.cos(a)*pr*.6);shM.setMatrixAt(nsh++,m4)}
 
 // ===== camera: tilted and close, always holding everyone who matters =====
 const CALM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,FOV=24,PIT=.78;
@@ -204,7 +205,7 @@ function sideline(dt){ // the ref follows the ball, everyone else waits for thei
 const V=new V3();
 function players(al,dt){
  const ph=G.phase,L=G.los,eng=P&&QBP&&['pre','live','air','run','dead'].includes(ph);used=0;nsh=0;frame++;FIGURE.begin();act.forEach(A=>A.on=0);let nr=0;
- const ring=(A,c,s,pulse)=>{if(nr>=16)return;const q=s*(pulse?1+Math.sin(time*10)*.09:1)*QBV.ring(A,cam);m4.makeScale(q,1,q);m4.setPosition(A.x,.035,A.z);ringM.setMatrixAt(nr,m4);ringM.setColorAt(nr,tc.set(c));nr++};
+ const ring=(A,c,s,pulse)=>{if(nr>=16)return;const q=s*(pulse?1+Math.sin(time*10)*.09:1)*QBV.ring(A,cam);m4.makeScale(q,1,q);m4.setPosition(A.x,.035,A.z+(A.b.lagO||0)*PH);ringM.setMatrixAt(nr,m4);ringM.setColorAt(nr,tc.set(c));nr++};
  watchBall(dt);if(ph==='title')title(dt);
  else if(!eng){ // between plays: they jog back and catch their breath
   const hx=clamp(L-6,-7,66),w=G.home-G.away;['Q','X','Y','Z','C'].forEach((k,i)=>{const A=slot(k),a=i/5*2*PI+.5;A.dead=0;if(Math.hypot(A.x-hx,A.z)>22){A.x=hx-4;A.z=Math.sin(a)*3}const cl=ph==='final'&&w>0,rr=cl?3:1.75;walk(A,hx+Math.cos(a)*rr,Math.sin(a)*rr,dt,6.4);const inn=cl?.25:Math.atan2(hx-A.x,-A.z);put(A,A.sp>1?Math.atan2(A.vx,A.vz):inn,{pose:ph==='final'?w>0?'cele'+(i+1)%5:w<0?'sad':'idle'+i%3:A.sp>.7?'stand':'huddle',ct:time},dt)});

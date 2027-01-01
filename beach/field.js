@@ -94,6 +94,8 @@ let wear=false;
 const spawn=p=>{if(PT.length>=240)PT.shift();PT.push(Object.assign({y:.05,vx:0,vy:0,vz:0,g:15,s:.05,rx:Math.random()*6,ry:Math.random()*6,vr:(Math.random()-.5)*20,max:p.life},p))};
 const crumb=(x,z,vx,vz,n,up)=>{for(let i=0;i<n;i++)spawn({x:x+(Math.random()-.5)*.25,z:z+(Math.random()-.5)*.25,vx:vx*(.3+Math.random()*.7)+(Math.random()-.5)*1.8,vz:vz*(.3+Math.random()*.7)+(Math.random()-.5)*1.8,vy:up*(.5+Math.random()*.9),life:.25+Math.random()*.35,s:.03+Math.random()*.045,c:Math.random()<.5?'#c9b48f':Math.random()<.5?'#e8d7b2':'#7d6c58'})};
 const scuff=(x,z,a,l,w,o)=>{if(SC.length<400)SC.push([x,z,a,l,w,o])};
+// the last shove of a cut throws a fan of it the other way
+Body.onPush=(b,x,z,d)=>{if(b.live)crumb(x,z,b.vx*.25,-d*5.5,12,3.4)};
 Body.onStep=(b,x,z,sp,acc)=>{if(!b.live||sp<2.6)return;const hard=clamp((acc-9)/16,0,1),l=Math.hypot(b.vx,b.vz)||1;
  crumb(x,z,-b.vx/l*(1.2+hard*3)-b.ax*.05*hard,-b.vz/l*(1.2+hard*3)-b.az*.05*hard,2+Math.round(hard*9)+(sp>4.6?2:0),1.7+hard*2.6);
  const a=Math.atan2(b.vz,b.vx);scuff(x,z,a,1+hard*.9,0,.6+hard*.25);if(FPN<FPM){sq.setFromAxisAngle(UP,-a);m4.compose(sp0.set(x,.03,z),sq,ss0.set((1+hard*.9)*.5,1,.27));fpM.setMatrixAt(FPN++,m4);fpM.count=FPN;fpM.instanceMatrix.needsUpdate=true}
@@ -293,7 +295,7 @@ function sideline(dt){ // the ref follows the ball, everyone else waits for thei
 const V=new V3(),QON=()=>!!(window.QBV&&QBV.on);
 function players(al,dt){
  const ph=G.phase,L=G.los,eng=P&&QBP&&['pre','live','air','run','dead'].includes(ph);used=0;nsh=0;frame++;FIGURE.begin();act.forEach(A=>A.on=0);let nr=0;
- const ring=(A,c,s,pulse)=>{if(nr>=16)return;const q=s*(QON()?QBV.ring(A,cam):1)*(pulse?1+Math.sin(time*10)*.09:1);m4.makeScale(q,1,q);m4.setPosition(A.x,.035,A.z);ringM.setMatrixAt(nr,m4);ringM.setColorAt(nr,tc.set(c));nr++};
+ const ring=(A,c,s,pulse)=>{if(nr>=16)return;const q=s*(QON()?QBV.ring(A,cam):1)*(pulse?1+Math.sin(time*10)*.09:1);m4.makeScale(q,1,q);m4.setPosition(A.x,.035,A.z+(A.b.lagO||0)*PH);ringM.setMatrixAt(nr,m4);ringM.setColorAt(nr,tc.set(c));nr++};
  watchBall(dt);if(ph!=='title')TT.on=0;if(ph==='title')title(dt);
  else if(!eng){ // between plays: they jog back and catch their breath
   const hx=clamp(L-6,-7,66),w=G.home-G.away;['Q','X','Y','Z','C'].forEach((k,i)=>{const A=slot(k),a=i/5*2*PI+.5;A.dead=0;if(Math.hypot(A.x-hx,A.z)>22){A.x=hx-4;A.z=Math.sin(a)*3}walk(A,hx+Math.cos(a)*1.12,Math.sin(a)*1.12,dt,6.4);const inn=Math.atan2(hx-A.x,-A.z);const c={pose:ph==='final'?w<0?'sad':'hips':A.sp>.7?'stand':'huddle'};if(ph==='final'&&w>0)cheering(c,KINDS[i%3],time-phAt-i*.15,3.4+i*.35);put(A,A.sp>1?Math.atan2(A.vx,A.vz):inn,c,dt)});
@@ -319,7 +321,7 @@ function players(al,dt){
      if(ph==='live'&&BALL.st==='qb'&&canHand(id)&&dist(o.pos,QBP.pos)<3){c.hands='pocket';A.side=A.z<qA.z?-1:1;A.b.side=A.side}
 }}
    if(mine&&!lay&&!grab.dive&&grab.s<.32){if(A.sp<2.2)h=Math.atan2(grab.fx,grab.fz);if(grab.s<0||!dead||grab.got||grab.s<.25)meet(A,c,h,dt)}
-   if(isC&&(BALL.st==='held'||dead)&&!(CE&&CE.on)){if(!A.carrying){A.carrying=1;const[n]=near(A);if(!lay)A.b.side=n?((n.x-A.x)*Math.cos(dir)-(n.z-A.z)*Math.sin(dir)>0?-1:1):A.z>0?-1:1}if(!(mine&&grab.s>=0&&(lay||grab.s<.3))){c.hands='carry';c.look=null}if(ph==='run'){if(juke>jk0+.02)FEET.start(A,'hop',jukeDir);else if(stutter>st0+.02)FEET.start(A,'patter',A.b.side);FEET.tick(A,c,dt)}jk0=juke;st0=stutter}else A.carrying=0;
+   if(isC&&(BALL.st==='held'||dead)&&!(CE&&CE.on)){if(!A.carrying){A.carrying=1;const[n]=near(A);if(!lay)A.b.side=n?((n.x-A.x)*Math.cos(dir)-(n.z-A.z)*Math.sin(dir)>0?-1:1):A.z>0?-1:1}if(!(mine&&grab.s>=0&&(lay||grab.s<.3))){c.hands='carry';c.look=null}if(ph==='run'){if(juke>jk0+.02)FEET.start(A,'hop',jukeDir);else if(stutter>st0+.02)FEET.start(A,'patter',A.b.side);FEET.tick(A,c,dt);c.burst=burst>0}jk0=juke;st0=stutter}else A.carrying=0;
    if(down){c.prone=1;c.down=t>.12?1:0;h=A.h;if(dead&&t>.75){c.prone=0}}
    if(dead&&!down){if(CE){if(!isC)h=mate(A,id,c,cA,dt);else if(CE.on||!lay&&(A.sp<2.4||t>1)&&!(mine&&grab.s<.35)){CE.on=true;h=scored(A,c,dt)}}else if(bad&&!isC)c.pose=A.sp<1?'sad':null;else if(A.sp<.8)c.pose=isC?A.b.gas>.2?'breathe':'stand':A.b.gas>.32&&IDS.indexOf(id)%2?'gassed':'hips'}
    if(lay)h=layout(A,c,dt);

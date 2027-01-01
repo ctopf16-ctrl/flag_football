@@ -50,14 +50,16 @@ const spawn=p=>{if(PT.length>=240)PT.shift();PT.push(Object.assign({y:.05,vx:0,v
 const TURF=['#4b5158','#2a2d33','#6a7078','#7a6a54'];
 // n bits thrown up from one spot. party: confetti colours instead of grass
 const crumb=(x,z,vx,vz,n,up,party)=>{for(let i=0;i<n;i++)spawn({x:x+(Math.random()-.5)*.3,z:z+(Math.random()-.5)*.3,vx:vx*(.3+Math.random()*.7)+(Math.random()-.5)*2.2,vz:vz*(.3+Math.random()*.7)+(Math.random()-.5)*2.2,vy:up*(.5+Math.random()*.9),life:.25+Math.random()*.35,s:.035+Math.random()*(party?.1:.05),c:party?[LIME,'#ff7a1f','#22c3b0','#f3ead6'][i%4]:TURF[Math.random()*4|0]})};
+// the big shove of a juke throws a fan of grit the other way
+Body.onPush=(b,x,z,d)=>{if(b.live)crumb(x,z,b.vx*.25,-d*5.5,12,3.2)};
 Body.onStep=(b,x,z,sp,acc)=>{if(!b.live||sp<2.2)return;const hard=clamp((acc-9)/16,0,1),l=Math.hypot(b.vx,b.vz)||1;
  crumb(x,z,-b.vx/l*(1+hard*3)-b.ax*.05*hard,-b.vz/l*(1+hard*3)-b.az*.05*hard,(hard>.12?2:Math.random()<.5?1:0)+Math.round(hard*9),1.3+hard*2.7);
  if(hard>.22||Math.random()<.14)scuff(x,z,Math.atan2(b.vz-b.az*.1*hard,b.vx-b.ax*.1*hard),.3+hard*.95,.07+hard*.1,.14+hard*.34);
  if(window.LSND)LSND.step(b.focus?1:.42,hard,sp)};
-let lineT=0,jk=0;
+let lineT=0;
 function particles(dt){FX.forEach(f=>{if(f.flag||Math.random()<.3)return;crumb(G.los+f.d,f.a-12.5,f.vx*.12,0,1,2.6)});FX.length=0;POPS.length=0;
  const cr=CARRIER&&G.phase==='run'?slot(CARRIER):null;
- if(cr){if(burst>0){lineT-=dt;if(lineT<=0){lineT=.05;crumb(cr.x,cr.z,-cr.vx*.25,-cr.vz*.25,2,1.9)}}if(juke>0&&jk<=0){crumb(cr.x,cr.z,0,-jukeDir*3,5,2.6)}}jk=juke;
+ if(cr){if(burst>0){lineT-=dt;if(lineT<=0){lineT=.05;crumb(cr.x,cr.z,-cr.vx*.25,-cr.vz*.25,2,1.9)}}}
  const o=particles.o||(particles.o=new T3.Object3D());let n=0;for(let i=PT.length-1;i>=0;i--){const p=PT[i];p.life-=dt;if(p.life<=0){PT.splice(i,1);continue}p.vy-=p.g*dt;const d=Math.exp(-.8*dt);p.vx*=d;p.vz*=d;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.y<.03){p.y=.03;p.vy=p.vx=p.vz=0;p.vr=0;p.flat=1}
   p.rx+=p.vr*dt;p.ry+=p.vr*.7*dt;const k=Math.min(1,p.life/(p.max*.3));o.position.set(p.x,p.y,p.z);o.rotation.set(p.rx,p.ry,0);if(p.flat){o.rotation.set(0,p.ry,0);o.scale.set(p.s*k*1.9,p.s*.2,p.s*k*1.5)}else o.scale.setScalar(p.s*k*1.35);o.updateMatrix();fxM.setMatrixAt(n,o.matrix);fxM.setColorAt(n,tc.set(p.c));n++}
  const done=(m,k)=>{m.count=k;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true};done(fxM,n)}
@@ -200,7 +202,7 @@ const CELE0=.3,SPIKE=.45; // he celebrates this long after the whistle, and the 
 const V=new V3();
 function players(al,dt){
  const ph=G.phase,L=G.los,eng=P&&QBP&&['pre','live','air','run','dead'].includes(ph);used=0;nsh=0;frame++;FIGURE.begin();act.forEach(A=>A.on=0);let nr=0;
- const ring=(A,c,s,pulse)=>{if(nr>=16)return;const q=s*(pulse?1+Math.sin(time*10)*.09:1)*QBV.ring(A,cam);m4.makeScale(q,1,q);m4.setPosition(A.x,.035,A.z);ringM.setMatrixAt(nr,m4);ringM.setColorAt(nr,tc.set(c));nr++};
+ const ring=(A,c,s,pulse)=>{if(nr>=16)return;const q=s*(pulse?1+Math.sin(time*10)*.09:1)*QBV.ring(A,cam);m4.makeScale(q,1,q);m4.setPosition(A.x,.035,A.z+(A.b.lagO||0)*PH);ringM.setMatrixAt(nr,m4);ringM.setColorAt(nr,tc.set(c));nr++};
  watchBall(dt);if(ph==='title')title(dt);
  else if(!eng){ // between plays: they jog back and catch their breath
   const hx=clamp(L-6,-7,66),w=G.home-G.away;['Q','X','Y','Z','C'].forEach((k,i)=>{const A=slot(k),a=i/5*2*PI+.5;A.dead=0;if(Math.hypot(A.x-hx,A.z)>22){A.x=hx-4;A.z=Math.sin(a)*3}const won=ph==='final'&&w>0,rr=won?2.7:1.5;walk(A,hx+Math.cos(a)*rr,Math.sin(a)*rr,dt,5.6);const inn=won?.3:Math.atan2(hx-A.x,-A.z);put(A,A.sp>1?Math.atan2(A.vx,A.vz):inn,{pose:ph==='final'?w>0?'cele'+(k==='Q'?1:1+i%4):w<0?'sad':'hips':A.sp>.7?'stand':k==='Q'?'idle1':idle(A,i,.6)||'huddle',ct:time+i*.4,look:k==='Q'||ph==='final'?null:M(slot('Q').x,1.6,slot('Q').z)},dt)});

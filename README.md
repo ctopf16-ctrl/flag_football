@@ -61,7 +61,7 @@ Tap **CITY CLUB** under **Other versions**, or go straight to https://ctopf16-ct
 
 This version used to be called Blacktop. Old links still work.
 
-Flag Bowl '94 and City Club have the same plays, rules, controls and difficulty levels as League Night, and your saved plays and route tweaks show up in them too. The moves change how a juke looks, not what it does: League Night plants a foot and shoves off it, Flag Bowl '94 chops its feet first, City Club crosses over, and Beach Bowl hops into the sand and drives out of it. Season mode, study mode and the play maker are only in the classic and 3D versions.
+Flag Bowl '94 and City Club have the same plays, rules, controls and difficulty levels as League Night, and your saved plays and route tweaks show up in them too. The moves change how a juke looks, not what it does: League Night plants a foot and shoves off it, Flag Bowl '94 chops its feet first, City Club crosses over, and Beach Bowl hops into the sand and drives out of it. Season mode, study mode and the play maker are only in the classic and 3D versions. How players run and cut in all four is in `shared/feet.js`: the stride, the steps of each juke, and how the hips, shoulders and arms go with them.
 
 ## League Night
 
