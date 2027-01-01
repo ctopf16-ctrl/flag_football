@@ -13,7 +13,9 @@ const v3=a=>new V3(a[0],a[1],a[2]),flip=a=>new V3(-a[0],a[1],a[2]);
 const REST=[v3(J.hips),v3(J.spine),v3(J.chest),v3(J.head),v3(J.uarm),v3(J.fore),v3(J.hand),flip(J.uarm),flip(J.fore),flip(J.hand),v3(J.thigh),v3(J.shin),v3(J.foot),flip(J.thigh),flip(J.shin),flip(J.foot)];
 const aq=s=>new Q4().setFromAxisAngle(Z,s*(Math.PI/2-D.armAngle)).invert(),RQ=REST.map((_,i)=>i>=4&&i<=6?aq(1):i>=7&&i<=9?aq(-1):new Q4());
 const rel=(a,b)=>REST[a].clone().sub(REST[b]),O={spine:rel(1,0),chest:rel(2,1),head:rel(3,2),shL:rel(4,2),shR:rel(7,2),hipL:rel(10,0),hipR:rel(13,0)};
-const UA=REST[4].distanceTo(REST[5]),FA=REST[5].distanceTo(REST[6]),TH=REST[10].distanceTo(REST[11]),SH=REST[11].distanceTo(REST[12]),HAND=.1,HK=D.headK||1,HP=D.headP||[0,0,0];
+// legs are drawn LEG times as long as the mesh has them: each thigh and shin is stretched along its own length
+const LEG=1.12,long=i=>i===10||i===11||i===13||i===14?LEG:1;
+const UA=REST[4].distanceTo(REST[5]),FA=REST[5].distanceTo(REST[6]),TH=REST[10].distanceTo(REST[11])*LEG,SH=REST[11].distanceTo(REST[12])*LEG,HAND=.1,HK=D.headK||1,HP=D.headP||[0,0,0];
 
 const data=new Float32Array(BW*MAX*4),tex=new T.DataTexture(data,BW,MAX,T.RGBAFormat,T.FloatType);tex.needsUpdate=true;
 const tq=new Q4(),tp=new V3(),e1=new V3(),e2=new V3(),e3=new V3(),mm=new T.Matrix4();
@@ -33,8 +35,8 @@ class Figure{
   set(q1,a,knee);set(q2,knee,end);this.chain(i,l1,l2)}
  chain(i,l1,l2){this.p[i+1].set(0,-l1,0).applyQuaternion(this.q[i]).add(this.p[i]);this.p[i+2].set(0,-l2,0).applyQuaternion(this.q[i+1]).add(this.p[i+1])}
  palm(side,out){const i=side>0?6:9;return out.set(0,-HAND,.03).applyQuaternion(this.q[i]).add(this.p[i])}
- write(row){let o=row*BW*4;for(let i=0;i<NB;i++){tq.copy(this.q[i]).multiply(RQ[i]);tp.copy(REST[i]).applyQuaternion(tq);mm.makeRotationFromQuaternion(tq);const m=mm.elements,p=this.p[i],SY=SCALE*(this.sq||1),S=SCALE/Math.sqrt(this.sq||1),px=this.p[0].x*SCALE*(1-S/SCALE),pz=this.p[0].z*SCALE*(1-S/SCALE);
-   data[o]=m[0]*S;data[o+1]=m[4]*S;data[o+2]=m[8]*S;data[o+3]=(p.x-tp.x)*S+px;data[o+4]=m[1]*SY;data[o+5]=m[5]*SY;data[o+6]=m[9]*SY;data[o+7]=(p.y-tp.y)*SY;data[o+8]=m[2]*S;data[o+9]=m[6]*S;data[o+10]=m[10]*S;data[o+11]=(p.z-tp.z)*S+pz;o+=12}
+ write(row){let o=row*BW*4;for(let i=0;i<NB;i++){tq.copy(this.q[i]).multiply(RQ[i]);const lg=long(i);tp.copy(REST[i]);tp.y*=lg;tp.applyQuaternion(tq);mm.makeRotationFromQuaternion(tq);const m=mm.elements,p=this.p[i],SY=SCALE*(this.sq||1),S=SCALE/Math.sqrt(this.sq||1),px=this.p[0].x*SCALE*(1-S/SCALE),pz=this.p[0].z*SCALE*(1-S/SCALE);
+   m[4]*=lg;m[5]*=lg;m[6]*=lg;data[o]=m[0]*S;data[o+1]=m[4]*S;data[o+2]=m[8]*S;data[o+3]=(p.x-tp.x)*S+px;data[o+4]=m[1]*SY;data[o+5]=m[5]*SY;data[o+6]=m[9]*SY;data[o+7]=(p.y-tp.y)*SY;data[o+8]=m[2]*S;data[o+9]=m[6]*S;data[o+10]=m[10]*S;data[o+11]=(p.z-tp.z)*S+pz;o+=12}
   PAL.forEach((k,i)=>{const c=color(this.col[k]||(BARE[k]?this.col.skin:'#ffffff')),j=(row*BW+48+i)*4;data[j]=c.r;data[j+1]=c.g;data[j+2]=c.b;data[j+3]=k==='numc'?this.num:k==='jersey'?this.sweat:k==='grime'?this.dirt:k==='trim'?(this.stripe?1:0):k==='beard'?this.stubble:this.col[k]?1:0})}
 }
 Figure.n=new V3();Figure.t=new V3();Figure.x=new V3();Figure.y=new V3();Figure.z=new V3();
@@ -119,7 +121,7 @@ function build(scn){const mat=bodyMat(),dep=depthMat(),gm=ghostMat();
  const c=document.createElement('canvas');c.width=1024;c.height=384;uni.uN.value=new T.CanvasTexture(c);uni.uN.value.anisotropy=8;numbers()}
 const NUMS=['12','81','84','28','55','19','4','88','24','50','8','33','2','42','15','99','21','7','60','31','',''];
 function numbers(){const t=uni.uN.value,g=t.image.getContext('2d');g.clearRect(0,0,1024,384);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';NUMS.forEach((n,i)=>{g.save();g.translate(64+i%8*128,64+(i>>3)*128+6);g.scale(n.length>1?1.02:1.15,1);g.font='900 104px "Arial Black","Barlow Condensed","Arial Narrow",sans-serif';const w=g.measureText(n).width;g.scale(Math.min(1,96/w),1.08);g.lineJoin='miter';g.miterLimit=3;g.strokeStyle='#f00';g.lineWidth=20;g.strokeText(n,0,0);g.fillText(n,0,0);g.restore()});t.needsUpdate=true}
-window.FIGURE={SCALE,MAX,Figure,build,numbers,O,LEN:{UA,FA,TH,SH},REST,uni,X,Y,Z,HEADS:Object.keys(D.heads),
+window.FIGURE={SCALE,MAX,Figure,build,numbers,O,LEN:{UA,FA,TH,SH},LEG,REST,uni,X,Y,Z,HEADS:Object.keys(D.heads),
  begin(){rows.length=trail.length=0},add(f){if(rows.length+trail.length<MAX){f.write(rows.length);rows.push(f)}},
  // a frozen copy of a pose, and drawing it as a flat see-through afterimage
  snap(f){const o=Object.create(Figure.prototype);o.p=f.p.map(v=>v.clone());o.q=f.q.map(v=>v.clone());o.sq=f.sq;o.style=f.style;o.col={};o.num=0;o.sweat=o.dirt=o.stubble=0;return o},

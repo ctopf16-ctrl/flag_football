@@ -10,7 +10,7 @@ const ease=(a,b,r,dt)=>a+(b-a)*(1-Math.exp(-r*dt));
 const spr=(o,k,to,w,z,dt)=>{const n=Math.max(1,Math.ceil(dt*w/.5)),h=dt/n;let x=o[k],v=o['_'+k]||0;for(let i=0;i<n;i++){v+=(w*w*(to-x)-2*z*w*v)*h;x+=v*h}o[k]=x;o['_'+k]=v;return x};
 const q=()=>new Q4(),v=(x,y,z)=>new V3(x,y,z);
 const t1=v(),t2=v(),t3=v(),t4=v(),qa=q(),qb=q(),qc=q(),qd=q(),qy=(a,o)=>o.setFromAxisAngle(Y,a);
-const RE=FIGURE.REST,HIP=RE[0].y,ANK=RE[12].y,K=HIP/.95,AK=(LEN.UA+LEN.FA)/.557,VK=SCALE/1.36; // body sizes against the first model, so poses fit whatever build-retro-players.mjs makes
+const RE=FIGURE.REST,HIP=RE[0].y,ANK=RE[12].y,LONG=(LEN.TH+LEN.SH)*(1-1/FIGURE.LEG),K=HIP/.95,AK=(LEN.UA+LEN.FA)/.557,VK=SCALE/1.36; // body sizes against the first model, so poses fit whatever build-retro-players.mjs makes
 const wave=(t,f,p)=>Math.sin(t*f*2*PI+(p||0)),up1=x=>Math.max(0,x),arc=u=>u<=0||u>=1?0:4*u*(1-u),mixA=(a,b,t)=>a.map((n,i)=>lerp(n,b[i],t));
 const FLEX=e=>[.25,1.35,-1.45,2+e];
 
@@ -108,7 +108,7 @@ class Body{
   const ph=(this.ph+(go?freq*dt:0))%1,a=2*PI*ph,mid=a-PI*duty,br=Math.sin((this.bt=(this.bt||0)+dt*(2+this.gas*5.2))+this.seed)*(1+this.gas*3.4),chop=(c.pose==='dready'||c.pose==='gun')&&!go?1:0,cw=Math.sin(this.time*(c.pose==='gun'?6.5:11)+this.seed),bn=chop*Math.abs(cw)*(c.pose==='gun'?.012:.03);
   const phop=c.pose==='party'&&up>.6?Math.max(0,Math.sin(this.time*8.5+this.seed)):0;
   spr(this,'py',(lerp(po.py,.05+run*.025+off*.07,mv)+ev('py')-ex*po.py*(E.py!=null?1:0)+(c.low||0)+Math.min(.11,Math.hypot(this.ax,this.az)*VK*.005)*(1-.9*ck)+(cut?cut.low:0)+wSp*.1+wSt*.13+wBu*.06-wHi*.05+wHu*.2*(1-ss(0,.2,mu)))*K,cut?34:18,cut?.85:.55,dt);
-  const air_=-Math.cos(2*mid),bob=air_*lerp(.014,.046,run)*(1+wHi*.6)*K*mv*(go?1:0)*(1-ck),y0=HIP-this.py+bob+bn+hop+phop*.1+(cut?cut.air*K:0);
+  const air_=-Math.cos(2*mid),bob=air_*lerp(.014,.046,run)*(1+wHi*.6)*K*mv*(go?1:0)*(1-ck),y0=HIP+LONG*(1-ss(.1,.34,this.py))-this.py+bob+bn+hop+phop*.1+(cut?cut.air*K:0);
   for(const k of['tilt','hip','tw','head','arm'])spr(this,'c'+k,cut?cut[k]:0,cut?38:16,.72,dt);spr(this,'cb',cut?cut.bend:0,cut?30:16,.8,dt);
   // the throw: chest whips over the front leg, the back foot comes off the ground and swings through
   const thU=c.hands==='throw'?cl(c.t/.5,0,1):1,thB=c.hands==='throw'?.62*Math.sin(PI*Math.pow(thU,.6)):c.hands==='cock'?-.16:0;this.kick=ease(this.kick,c.hands==='throw'&&thU>.1&&thU<.9&&!go?1:0,16,dt);
@@ -188,7 +188,7 @@ class Body{
    if(this.kick>.01&&s<0&&!go){const k=this.kick;t1.y+=.34*K*k;t1.x-=sh*.3*K*k;t1.z-=ch*.3*K*k;pt+=1.1*k}
    if(E.lift&&ex>.01){const l=E.lift[s>0?0:1]*ex;t1.y+=l*K;if(ek==='cele1'){t1.x-=sh*l*.7*K;t1.z-=ch*l*.7*K;pt+=l*3}else{t1.x+=sh*l*.35*K;t1.z+=ch*l*.35*K;pt+=l*.9}}
    if(chop&&up>.6){const l=.055*up1(cw*s)*(c.pose==='gun'?.35:1);t1.y+=l;pt+=l*4}
-   if(pr>.01){t2.set(s*.13,(-.74-(s>0?.05:-.02)+rk*(s>0?.2:.34))*K,-.03-(c.down?(s>0?.0:.16):.05)*(1-rk)+rk*(s>0?.2:.34)*K).applyQuaternion(pq).add(pel);t2.y=Math.max(.08*K,t2.y);t1.lerp(t2,ss(0,1,pr))}
+   if(pr>.01){t2.set(s*.13,(-.74*FIGURE.LEG-(s>0?.05:-.02)+rk*(s>0?.2:.34))*K,-.03-(c.down?(s>0?.0:.16):.05)*(1-rk)+rk*(s>0?.2:.34)*K).applyQuaternion(pq).add(pel);t2.y=Math.max(.08*K,t2.y);t1.lerp(t2,ss(0,1,pr))}
    if(wHu>.01||wLe>.01)t3.set(sh+ch*s*.16,.12,ch-sh*s*.16);else FEET.pole(f.p[i],t1,h,s,t3);if(pr>.01){t4.set(s*.3,0,1).applyQuaternion(pq);t3.lerp(t4,pr)}f.reach(i,t1,t3,LEN.TH,LEN.SH,1,1);
    qy(o.yaw+s*.14,qa);qb.setFromAxisAngle(X,pt);qa.multiply(qb);if(go&&o.edge){qb.setFromAxisAngle(Z,o.edge);qa.multiply(qb)}if(pr>.01){qb.copy(f.q[i+1]);qc.setFromAxisAngle(X,.9);qb.multiply(qc);qa.slerp(qb,pr)}f.q[i+2].copy(qa)}
   this.cloth(dt)}

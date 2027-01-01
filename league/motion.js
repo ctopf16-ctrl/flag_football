@@ -10,7 +10,7 @@ const ease=(a,b,r,dt)=>a+(b-a)*(1-Math.exp(-r*dt));
 const spr=(o,k,to,w,z,dt)=>{const n=Math.max(1,Math.ceil(dt*w/.5)),h=dt/n;let x=o[k],v=o['_'+k]||0;for(let i=0;i<n;i++){v+=(w*w*(to-x)-2*z*w*v)*h;x+=v*h}o[k]=x;o['_'+k]=v;return x};
 const q=()=>new Q4(),v=(x,y,z)=>new V3(x,y,z);
 const t1=v(),t2=v(),t3=v(),t4=v(),qa=q(),qb=q(),qc=q(),qd=q(),qy=(a,o)=>o.setFromAxisAngle(Y,a);
-const HIP=.95,ANK=.1,mix4=(a,b,w)=>a.map((n,i)=>n+(b[i]-n)*w);
+const HIP=.95,ANK=.1,LONG=(LEN.TH+LEN.SH)*(1-1/FIGURE.LEG),mix4=(a,b,w)=>a.map((n,i)=>n+(b[i]-n)*w);
 
 // ---- poses: py lowers the hips, tx leans the chest, hx tips the head. Arms are [forward, out, twist in, elbow]
 const P={
@@ -61,7 +61,7 @@ class Body{
   // ---- hips: how high, and how they turn and tip with the stride. The legs hang from here
   const ph=(this.ph+(go?freq*dt:0))%1,a=2*PI*ph,mid=a-PI*duty,cyc=mv*(go?1:0),ck=this.ck,hipT=-Math.cos(a+.5)*(.08+run*.17)*cyc*(1-.8*ck),bn=c.pose==='dready'&&!go?Math.sin(this.time*8+this.seed)*.012:0;
   spr(this,'py',lerp(po.py,.045+run*.022+bu*.035+off*.07,mv)+(c.low||0)+(cut?cut.low:0)+Math.min(.15,Math.hypot(this.ax,this.az)*.007)*(1-.9*ck),cut?34:17,.85,dt);
-  const bob=-Math.cos(2*mid)*lerp(.012,.034,run)*cyc*(1-ck),y0=HIP-this.py+bob+bn+(cut?cut.air:0)+(c.jump||0);
+  const bob=-Math.cos(2*mid)*lerp(.012,.034,run)*cyc*(1-ck),y0=HIP+LONG*(1-ss(.1,.34,this.py))-this.py+bob+bn+(cut?cut.air:0)+(c.jump||0);
   for(const k of['tilt','hip','tw','head','arm'])spr(this,'c'+k,cut?cut[k]:0,cut?38:16,.8,dt);spr(this,'cb',cut?cut.bend:0,cut?30:16,.8,dt);
   const leanA=Math.hypot(this.lx,this.lz);t1.set(this.lz,0,-this.lx);qa.identity();if(leanA>1e-4)qa.setFromAxisAngle(t1.divideScalar(leanA),leanA*.8);
   let ay=c.aim!=null?cl(wrap(c.aim-h),-1.75,1.5):0;spr(this,'ty',ay+(c.twist||0),c.hands==='throw'?34:17,.62,dt);
@@ -122,7 +122,7 @@ class Body{
 
   // ---- legs
   for(const o of this.feet){const s=o.s,i=s>0?10:13;f.p[i].copy(s>0?O.hipL:O.hipR).applyQuaternion(pq).add(pel);
-   t1.copy(o.p);if(pr>.01){t2.set(s*.13,-.74-(s>0?.05:-.02)+rk*(s>0?.2:.34),-.03-(c.down?(s>0?.0:.16):.05)*(1-rk)+rk*(s>0?.2:.34)).applyQuaternion(pq).add(pel);t2.y=Math.max(.08,t2.y);t1.lerp(t2,ss(0,1,pr))}
+   t1.copy(o.p);if(pr>.01){t2.set(s*.13,-.74*FIGURE.LEG-(s>0?.05:-.02)+rk*(s>0?.2:.34),-.03-(c.down?(s>0?.0:.16):.05)*(1-rk)+rk*(s>0?.2:.34)).applyQuaternion(pq).add(pel);t2.y=Math.max(.08,t2.y);t1.lerp(t2,ss(0,1,pr))}
    FEET.pole(f.p[i],t1,h,s,t3);if(pr>.01){t4.set(s*.3,0,1).applyQuaternion(pq);t3.lerp(t4,pr)}f.reach(i,t1,t3,LEN.TH,LEN.SH,1,1);
    qy(o.yaw+s*.12,qa);qb.setFromAxisAngle(X,o.pitch);qa.multiply(qb);if(go&&o.edge){qb.setFromAxisAngle(Z,o.edge);qa.multiply(qb)}if(pr>.01){qb.copy(f.q[i+1]);qc.setFromAxisAngle(X,.9);qb.multiply(qc);qa.slerp(qb,pr)}f.q[i+2].copy(qa);
    // toes stay flat on the ground while the heel comes up
