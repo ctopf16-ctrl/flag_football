@@ -140,7 +140,7 @@ const aimView=L=>{if(!aim||G.phase!=='live')return null;const y=aimTarget(aim)[1
 const lineup=(asp,min)=>{const h=Math.max(min,WIDE,34/asp),w=h*asp*WK;return{x:line.L+w*(.5-LOSAT),h}}; // room behind the quarterback, open ground on the right
 const RUNH=25.5,RUNW=26,runZ=(z,at,h)=>Math.min(nearZ(z,h),Math.max(z,at-4+FT*h)); // near sideline in view, unless that would cut off whoever has the ball on the far side
 function goal(){const ph=G.phase,asp=W2/H2,L=G.los,fit=(h,w)=>Math.max(h,w/asp); // h, w: yards that must be visible down and across the screen
- if(ph==='title'){const wide=asp>1.1,w=-.42+(CALM?0:Math.sin(TT.t*.11)*.06);return wide?{x:TX-4.1,z:1.2,h:33,p:.27,w,y:1.4,r:9}:{x:TX-.1,z:9,h:54,p:.4,w:w*.6,y:0,r:9}} // the whole lineup, clear of the words: they sit on the left, or below on an upright phone
+ if(ph==='title'){const wide=asp>1.1,w=-.42+(CALM?0:Math.sin(TT.t*.11)*.06);return wide?{x:TX-4.2,z:1,h:36*clamp(2.15/asp,1,1.35),p:.27,w,y:1.4,r:9}:{x:TX-.1,z:9,h:54,p:.4,w:w*.6,y:0,r:9}} // everyone clear of the words: they sit on the left, or below on an upright phone
  if(ph==='call'||ph==='final'){line={L,lo:-6,hi:6};const l=lineup(asp,22),fin=ph==='final';F.x=fin?clamp(L-1,2,68):l.x;F.z=fin?-1.3:nearZ(2,l.h);F.h=fin?fit(19,30):l.h;return{x:F.x,z:F.z,h:F.h,p:PIT,r:2.8}}
  if(ph==='pre'||cut&&P&&QBP&&ph!=='dead'){const zs=IDS.map(i=>P.pos[i][0]-12.5);line={L,lo:Math.min(...zs,-6),hi:Math.max(...zs,6)};const l=lineup(asp,clamp(line.hi-line.lo+6.5,19.5,27));F.x=l.x;F.h=line.h=l.h;F.z=nearZ(Math.max((line.lo+line.hi)/2*.9-1.3,line.hi+2-F.h*NB),F.h);if(ph==='pre')return{x:F.x,z:F.z,h:F.h,p:PIT,r:2.8+clamp((Math.abs(C.x-F.x)-8)*.15,0,1.2)}}
  if(ph==='dead'){const t=time-deadAt;if(tdOn){const A=slot(carr()||'Q'),u=ss(.1,.6,t);F.x=A.x;F.z=clamp(A.z,-10.5,10.5)+.3;F.h=fit(18,17); // the scorer stands between the big word and the buttons
@@ -248,18 +248,44 @@ function coast(A,o,dt){if(!A.dead){A.dead=1;const s=Math.min(1,8/(len(o.vel)||1)
 function put(A,h,c,dt,fixed){let px=0,pz=0;const over=G.phase==='dead',near=over?1.15:.95,cap=over?1.5:.42;if(!fixed&&!c.prone)act.forEach(B=>{if(B===A||B.fr<frame-1)return;const dx=A.x-B.x,dz=A.z-B.z,d=Math.hypot(dx,dz);const R0=B.b.prone>.5&&over?1.7:near;if(d<R0&&d>.01){const k=(R0-d)*(over?1:.55)/d;px+=dx*k;pz+=dz*k}});const m=Math.hypot(px,pz);if(m>cap){px*=cap/m;pz*=cap/m}A.px=damp(A.px||0,px,7,dt);A.pz=damp(A.pz||0,pz,7,dt);
  A.fr=frame;A.h=h;A.b.step(A.x+A.px,A.z+A.pz,h,c,dt);A.on=1;FIGURE.add(A.b.f);floodShadow(A);used++;const f=A.b.f;f.sweat=Math.min(1,f.sweat+dt*A.b.gas*.035);if(c.prone&&G.phase!=='title')f.dirt=Math.min(1,f.dirt+dt*.5)}
 const M=(x,y,z,o)=>(o||new V3()).set(x/PH,y/PH,z/PH),body=k=>slot(k).b,look=new V3();
-const TT={t:0};
-// Before the game: both teams lined up over the ball, nobody running. They shift their weight, look around and wait for the snap.
-const TX=20,LINEUP=[['C',-.75,0,'center'],['Q',-5.2,0,'gun'],['X',-.9,7.2,'ready'],['Y',-.9,-9.2,'ready'],['Z',-1.5,-4.6,'ready'],
- ['D0',5,7.4,'dready'],['D1',4.6,3,'dready'],['D2',5,-4.2,'dready'],['D3',11.5,-7.6,'hips'],['D4',12.5,2.4,'dready'],
- ['ref',2.5,-13.7,'ref'],['s0',-5.2,-14.9,'fold'],['s1',-3.6,-14.5,'stand'],['b0',6.4,-14.6,'hips'],['b1',8,-14.3,'fold']];
-function title(dt){TT.t+=dt;LINEUP.forEach(([k,dx,dz,pose],i)=>{const A=slot(k),t=TT.t+i*2.7,x=TX+dx,z=dz;
-  const s=k==='C'||i>9?0:Math.round(Math.sin(t*.5)*1.3)*.22; // now and then a short step to one side
-  A.dead=0;if(A.b.fresh||Math.abs(A.x-x)>1){A.x=x;A.z=z+s;A.fx=A.fz=0}walk(A,x,z+s,dt,1.1);
-  const c={pose},g=Math.sin(t*.37)+.5*Math.sin(t*.83+i); // where he looks: mostly across the ball, sometimes along the line
-  c.look=k==='C'?null:k==='Q'?M(TX+14,1.4,g*9):g>.95?M(x+(A.D?-3:3),1.7,z+8):g<-.95?M(x+(A.D?-3:3),1.7,z-8):M(TX+(A.D?-2:4),1.3,z*.55);
-  if(k==='C'){c.reach=M(A.x+BALLX,.35,A.z);c.reachSide=-1}
-  put(A,i>9?Math.atan2(TX-A.x,-A.z):A.D?-PI/2:PI/2,c,dt,1)})}
+// Before the game, nobody in a hurry: two of them throw a ball back and forth, a few stand around talking, the others wander on,
+// stretch, and wander off again. Each has a round of stops: [x, z, what he does there, for how many seconds], in yards from TX.
+const TX=20,CATCH=[['Q',-1.6,-4.6],['Y',4.6,2.9]],CREW={
+ D0:[[3.5,-7.6,'talk',1e9]],D1:[[5.4,-7.7,'talk',1e9]],D2:[[1.5,-13.2,'stand',1],[4.4,-5.9,'talk',21],[-1,-10,'warm',11]],
+ X:[[9,-10.5,'stand',0],[8.2,-3.6,'talk',9],[7.4,3.4,'warm',17],[9.4,-1,'stand',2]],Z:[[10.3,-10.3,'stand',0],[9.5,-3.3,'talk',9],[9.4,3,'warm',17],[10.8,-.8,'stand',2]],
+ C:[[-4.2,-4,'stand',0],[-3.6,1.5,'stand',0],[1.6,6.4,'warm',22],[-3.8,1.2,'stand',0],[-4.5,-12.5,'stand',4]],
+ D3:[[5.2,7.6,'warm',16],[8.2,7.2,'stand',3]],D4:[[.4,2.4,'warm',19],[-2.8,-1,'stand',0],[-2.9,-10.4,'stand',4],[-2.8,-1,'stand',0]],
+ ref:[[1.6,-13.7,'talk',1e9]],s1:[[.1,-14.2,'talk',16],[-5,-14.3,'stand',5]],s0:[[-5.9,-14.9,'fold',1e9]],b0:[[6.4,-14.6,'talk',1e9]],b1:[[7.9,-14.2,'talk',1e9]]};
+const CHAT=[['D0','D1','D2'],['X','Z'],['ref','s1'],['b0','b1']],WARM=['toes','td','twist','lunge','hop'];
+const TT={on:0,t:0,who:0,hold:0,len:1.4,air:null,p:new V3(),d:new V3()};
+function warmup(c,t,n){const L=5.4,u=t%L,w=WARM[(Math.floor(t/L)+n)%WARM.length];if(u<.5||u>L-.6)return; // a breath between two stretches
+ if(w==='hop')c.jump=.1*Math.max(0,Math.sin(u*8.5));else if(w==='twist'){c.pose='hips';c.twist=.8*Math.sin((u-.5)*2.5)}else{c.pose=w;c.mir=w==='lunge'&&u>L/2}}
+function catchers(dt){ // one throws, the other one catches it and takes their time
+ TT.hold+=dt;const ps=CATCH.map(([k])=>slot(k)),f=TT.air?TT.hold/TT.air.T:0;
+ if(!TT.air&&TT.hold>TT.len){const A=ps[TT.who],B=ps[1-TT.who],a=Math.atan2(A.x-B.x,A.z-B.z);A.b.f.palm(-1,tv);TT.air={T:.92,a:tv.clone().multiplyScalar(PH),b:new V3(B.x+Math.sin(a)*.6,1.95,B.z+Math.cos(a)*.6)};TT.p.copy(TT.air.a);TT.who=1-TT.who;TT.hold=0}
+ else if(f>=1){TT.air=null;TT.hold=0;TT.len=1.5+Math.random()*1.9}
+ ps.forEach((A,i)=>{const B=ps[1-i],a=Math.atan2(B.x-A.x,B.z-A.z),c={pose:'stand',look:M(B.x,1.9,B.z)},mine=TT.who===i,t=TT.hold;let h=a;
+  if(TT.air){c.look=M(TT.p.x,TT.p.y,TT.p.z);if(!mine){if(t<.5){h=a-.1;c.aim=a+.4;c.hands='throw';c.t=t}}else if(TT.air.T-t<.5){c.hands='meet';c.pt=M(TT.air.b.x,TT.air.b.y,TT.air.b.z)}else c.pose='dready'}
+  else if(mine){if(TT.len-t<.5){h=a-.35;c.aim=a-1.3;c.hands='cock'}else c.hands='chest'}
+  walk(A,TX+CATCH[i][1],CATCH[i][2],dt,1.5);put(A,h,c,dt,1)});
+ if(TT.air){const q=clamp(TT.hold/TT.air.T,0,1),o=TT.air;tw.copy(o.b);if(q>.55){const b=ps[TT.who].b.f;b.palm(1,sp0);b.palm(-1,ss0);tw.lerp(sp0.add(ss0).multiplyScalar(.5*PH),ss(.55,1,q))} // the last bit of the way it goes where the hands are
+  tv.lerpVectors(o.a,tw,q);tv.y+=4.4*q*(1-q);TT.p.copy(tv);TT.d.subVectors(tw,o.a);TT.d.y+=4.4*(1-2*q);TT.d.normalize()}}
+function title(dt){TT.t+=dt;const all=Object.keys(CREW);
+ if(!TT.on){Object.assign(TT,{on:1,who:0,hold:0,air:null});all.forEach(k=>{const A=slot(k),s=CREW[k][0];A.at=0;A.stay=0;A.x=TX+s[0];A.z=s[1]});CATCH.forEach(([k,x,z])=>{const A=slot(k);A.x=TX+x;A.z=z});act.forEach(A=>{A.b.fresh=1;A.b.gas=0;A.vx=A.vz=A.fx=A.fz=A.sp=A.px=A.pz=A.dead=0;A.o=null})}
+ catchers(dt);
+ const there=k=>{const A=slot(k);return A.stay>0?CREW[k][A.at][2]:''};
+ all.forEach((k,n)=>{const A=slot(k),R=CREW[k],S=R[A.at],x=TX+S[0],z=S[1],d=Math.hypot(x-A.x,z-A.z);
+  if(A.stay>0||d<(S[3]?.25:1.2)){A.stay+=dt;if(A.stay>S[3]){A.at=(A.at+1)%R.length;A.stay=0}}
+  walk(A,x,z,dt,1.75+n%3*.12);
+  const c={pose:'stand'},t=A.stay;let h=A.turn==null?0:A.turn;
+  if(A.sp>.5)h=Math.atan2(A.vx,A.vz);
+  else if(t>0&&S[2]==='talk'){const G_=CHAT.find(g=>g.includes(k)),on=G_.filter(i=>there(i)==='talk'),who=on[Math.floor(TT.t/3.3)%on.length],o=on.filter(i=>i!==k).map(slot);
+   if(o.length){h=Math.atan2(o.reduce((s,B)=>s+B.x,0)/o.length-A.x,o.reduce((s,B)=>s+B.z,0)/o.length-A.z);const W=who===k?o[Math.floor(TT.t/1.7)%o.length]:slot(who);c.look=M(W.x,2.1+.06*Math.sin(TT.t*3+n),W.z);
+    if(who===k){const g=.5+.5*Math.sin(TT.t*3.1+n);c.reach=M(A.x+Math.sin(h)*.5+Math.cos(h)*-.28,1.5+g*.22,A.z+Math.cos(h)*.5+Math.sin(h)*.28);c.reachSide=-1}else c.pose=['hips','fold','stand'][n%3]}else c.pose='hips'}
+  else if(S[2]==='warm'){if(t>.3){h=-.25+(n%4-1.5)*.5;warmup(c,t,n)}}
+  else if(S[2]==='fold'){c.pose='fold';h=.5;c.look=M(TT.p.x,1.8,TT.p.z)}
+  else if(t>0)c.pose='hips';
+  A.turn=h;c.turn=6;put(A,h,c,dt)})}
 const KINDS=['arms','clap','up'];
 function sideline(dt){ // the ref follows the ball, everyone else waits for their turn
  const ph=G.phase,L=G.los,bx=['live','air','run','dead'].includes(ph)?ballPos.x:L+1.5,A=slot('ref');if(Math.abs(A.x-bx)>26){A.x=bx;A.z=-13.7}if(A.z<-15||A.z>-13)A.z=-13.7;walk(A,clamp(bx,-9,79),-13.7,dt,6.4);const st=A.sp>1.2;put(A,st?Math.atan2(A.vx,A.vz):Math.atan2(ballPos.x-A.x,ballPos.z-A.z),{pose:tdOn&&time-deadAt>.15?'td':ph==='pre'||ph==='live'?'ref':'stand',look:M(ballPos.x,1,ballPos.z,V)},dt,1);
@@ -268,7 +294,7 @@ const V=new V3(),QON=()=>!!(window.QBV&&QBV.on);
 function players(al,dt){
  const ph=G.phase,L=G.los,eng=P&&QBP&&['pre','live','air','run','dead'].includes(ph);used=0;nsh=0;frame++;FIGURE.begin();act.forEach(A=>A.on=0);let nr=0;
  const ring=(A,c,s,pulse)=>{if(nr>=16)return;const q=s*(QON()?QBV.ring(A,cam):1)*(pulse?1+Math.sin(time*10)*.09:1);m4.makeScale(q,1,q);m4.setPosition(A.x,.035,A.z);ringM.setMatrixAt(nr,m4);ringM.setColorAt(nr,tc.set(c));nr++};
- watchBall(dt);if(ph==='title')title(dt);
+ watchBall(dt);if(ph!=='title')TT.on=0;if(ph==='title')title(dt);
  else if(!eng){ // between plays: they jog back and catch their breath
   const hx=clamp(L-6,-7,66),w=G.home-G.away;['Q','X','Y','Z','C'].forEach((k,i)=>{const A=slot(k),a=i/5*2*PI+.5;A.dead=0;if(Math.hypot(A.x-hx,A.z)>22){A.x=hx-4;A.z=Math.sin(a)*3}walk(A,hx+Math.cos(a)*1.12,Math.sin(a)*1.12,dt,6.4);const inn=Math.atan2(hx-A.x,-A.z);const c={pose:ph==='final'?w<0?'sad':'hips':A.sp>.7?'stand':'huddle'};if(ph==='final'&&w>0)cheering(c,KINDS[i%3],time-phAt-i*.15,3.4+i*.35);put(A,A.sp>1?Math.atan2(A.vx,A.vz):inn,c,dt)});
   for(let i=0;i<5;i++){const k='D'+i,A=slot(k);relay(A,k);A.dead=0;const x=clamp(L+6,4,78)+Math.sin(i*2.1)*1.3,z=-8+i*4;if(Math.hypot(A.x-x,A.z-z)>22){A.x=x+4;A.z=z}walk(A,x,z,dt,6);const c={pose:A.b.gas>.22&&i%2===0?'gassed':['hips','breathe','stand'][i%3]};if(ph==='final'&&w<0)cheering(c,KINDS[i%3],time-phAt-i*.15,3.4+i*.35);put(A,A.sp>1?Math.atan2(A.vx,A.vz):-PI/2,c,dt)}}
@@ -340,7 +366,8 @@ function ball(al,dt){const ph=G.phase,eng=P&&QBP&&['pre','live','air','run','dea
  const held=(A,mode)=>{const f=A.b.f;if(mode==='carry'&&grab&&grab.k===A.k&&grab.s>=0&&grab.s<(grab.dive?1.3:.3))mode='both';if(mode==='chest'||mode==='both'){f.palm(1,tv);f.palm(-1,tw);tv.add(tw).multiplyScalar(.5)}else if(mode==='carry'){const s=A.b.side,i=s>0?5:8;f.palm(s,tv);tw.set(s*.05,-.14,.085).applyQuaternion(f.q[i]).add(f.p[i]);tv.lerp(tw,.6);ax=tw.set(0,1,0).applyQuaternion(f.q[i]).clone()}else{f.palm(mode==='palm'?A.b.side:-1,tv);if(mode==='palm')ax=tw.set(0,1,0).clone()}tv.multiplyScalar(PH);key=A.k+(mode==='carry'?'c':mode==='palm'?'p':mode==='both'?'b':'');if(!ax)ax=mode==='cock'?new V3(Math.sin(A.b.h),.25,Math.cos(A.b.h)).normalize():new V3(Math.cos(A.b.h),.5,-Math.sin(A.b.h)).normalize()};
  if(loose){tumble(dt);tv.copy(ballPos);key='l'}
  else if(!eng&&ph!=='title')vis=false;
- else if(ph==='pre'||ph==='title'){const A=slot('C');tv.set(A.x+BALLX,.15,A.z);ax=new V3(1,0,0);key='g'}
+ else if(ph==='title'){if(TT.air){tv.copy(TT.p);ax=TT.d;key='a'}else held(slot(CATCH[TT.who][0]),TT.len-TT.hold<.5?'cock':'chest')}
+ else if(ph==='pre'){const A=slot('C');tv.set(A.x+BALLX,.15,A.z);ax=new V3(1,0,0);key='g'}
  else if(BALL.st==='air'&&!(ph==='dead'&&(scorer||how==='int'))){const now=Math.max(0,T-DT+al*DT),f=clamp((now-BALL.t0)/BALL.T,0,1);let hand=null;if(grab&&grab.ball===BALL&&ph==='air'){const b=slot(grab.k).b.f;b.palm(1,sp0);b.palm(-1,ss0);sp0.add(ss0).multiplyScalar(.5*PH);hand=sp0}tv.copy(FLIGHT.step(BALL,now,ballPos,1.85,hand));ax=FLIGHT.dir();key='a';landM.visible=ph==='air';landM.position.set(G.los+BALL.to[1],.045,BALL.to[0]-12.5);const q=.55+(1-f)*1.4;landM.scale.set(q,1,q);landM.material.opacity=.2+.6*f}
  else{const dB=ph==='dead'&&DEFS.findIndex(d=>d.hasBall),I=dB>=0&&dB!==false?slot('D'+dB):null;if(I)held(I,'carry');else if(BALL.st==='held'||scorer)held(slot(BALL.holder||scorer),CE&&CE.palm?'palm':'carry');else held(slot('Q'),aim?'cock':'chest')}
  ballL.visible=ballH.visible=vis;if(!vis){ballM.visible=trailM.visible=false;holdKey='';return}

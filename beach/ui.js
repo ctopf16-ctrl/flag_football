@@ -92,6 +92,7 @@ window.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;c
  else if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();const T_=TABS.filter(t=>t[0]!=='MINE'||MINE.length).map(t=>t[0]);tab=T_[(T_.indexOf(tab)+(e.key==='ArrowUp'?T_.length-1:1))%T_.length];sel=null;toCall()}},true);
 
 // ---- title and menu
+window.addEventListener('load',()=>document.querySelectorAll('#qbSeg,#defSeg').forEach(e=>$('#opts').append(e))); // the two switches sit out of the way, by the edge
 UI.showTitle=()=>{hideBanner();hush();on('#call',0);on('#preBar',0);G.phase='title';on('#title',1)};
 $('#start').onclick=()=>{unlockAudio();mobileFS();on('#title',0);sh=sa=0;newGame()};
 const seg=(k,opts,cur)=>`<div class="seg">${opts.map((o,i)=>`<button data-k="${k}" data-i="${i}" class="${i===cur?'on':''}">${o}</button>`).join('')}</div>`;

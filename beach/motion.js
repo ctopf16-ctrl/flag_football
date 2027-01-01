@@ -27,6 +27,8 @@ const P={
  up:{py:.02,tx:-.03,hx:-.2,w:.17,st:.06,L:[.05,.2,.2,.3],R:[2.9,.1,0,.1]},               // one arm straight up (the left one with c.mir)
  arms:{py:.02,tx:-.05,hx:-.22,w:.17,st:.06,L:[2.7,.38,0,.16],R:[2.7,.38,0,.16]},        // both arms up in a V
  wide:{py:.03,tx:-.1,hx:-.3,w:.2,st:.05,L:[.25,1.42,0,.12],R:[.25,1.42,0,.12]},           // arms out, chin up
+ toes:{py:.1,tx:1.5,hx:.1,w:.15,st:.02,L:[1.5,.06,0,.06],R:[1.5,.06,0,.06]},             // down to the toes
+ lunge:{grip:'hip',py:.27,tx:.05,hx:0,w:.1,st:.4,L:[-.35,.62,-.5,1.75],R:[-.35,.62,-.5,1.75]}, // one long step (the other leg in front with c.mir)
  ref:{grip:'knee',py:.1,tx:.6,hx:-.45,w:.18,st:.05,L:[.72,.2,.2,.35],R:[.72,.2,.2,.35]},
  fold:{grip:'fold',py:.02,tx:.04,hx:.04,w:.14,st:.04,L:[.55,.12,1.05,1.75],R:[.45,.12,1.05,1.75]},
  td:{py:.01,tx:-.04,hx:-.12,w:.14,st:.02,L:[2.95,.12,0,.05],R:[2.95,.12,0,.05]},
@@ -69,7 +71,7 @@ class Body{
      o.p.y=lerp(o.from.y,ANK,ss(.2,1,u))+(.05+run*(.4*Math.max(0,fwd)+.06))*back+run*.16*knee;
      o.pitch=lerp((o.fp||0)+run*.75*Math.sin(PI*Math.min(1,u*1.5))*Math.max(0,fwd),-.22*mv*Math.max(0,fwd),ss(.35,1,u));o.yaw=h}}
    else{ // standing: take a small step whenever the feet end up in the wrong place
-    const st=po.st*(s>0?1:-1),gx=hx+sh*st,gz=hz+ch*st,other=this.feet[1-i];
+    const st=po.st*((s>0)===!c.mir?1:-1),gx=hx+sh*st,gz=hz+ch*st,other=this.feet[1-i];
     if(o.plant||o.u===undefined){const d=Math.hypot(o.p.x-gx,o.p.z-gz);if((d>.11||Math.abs(wrap(h-o.yaw))>.5)&&(other.plant||other.u>.6)){o.plant=0;o.u=0;o.dur=d>.4?.16:.2;o.from.copy(o.p);o.fp=o.pitch}else{o.p.y=ease(o.p.y,ANK,20,dt);o.pitch=ease(o.pitch,0,16,dt)}}
     else{if(!(o.u<1))o.u=0;if(o.u===0&&o.from.distanceTo(o.p)>.3){o.from.copy(o.p);o.fp=o.pitch}o.u=Math.min(1,o.u+dt/(o.dur||.2));const e=ss(0,1,o.u);o.p.x=lerp(o.from.x,gx,e);o.p.z=lerp(o.from.z,gz,e);o.p.y=lerp(o.from.y,ANK,e)+Math.sin(PI*o.u)*.07;o.pitch=lerp(o.fp||0,0,e);o.yaw=h;if(o.u>=1){o.plant=1;o.p.y=ANK}}}});
   if(go)this.feet.forEach(o=>o.u=0);FEET.out(this,cutting,dt);
