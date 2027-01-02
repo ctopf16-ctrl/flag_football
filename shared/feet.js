@@ -2,8 +2,7 @@
 // file owns the legs, and the timing of everything that has to agree with them.
 //
 // Running: a foot lands, stays on that spot while the hips pass over it, rolls up onto its toes and leaves. In the air it follows the
-// angles a real sprinter's hip and knee go through (RUN below): heel up under the seat, knee driven through high, shin reaching out
-// and pulling back to meet the ground. The path starts where the foot really was and ends where it really has to land.
+// angles in RUN below. The path starts where the foot really was and ends where it really has to land.
 //
 // Juking: the rules only slide the runner sideways. Here he sits down and shows the defender the wrong shoulder while the outside foot
 // stabs the ground wide, drives off it until that leg is long, flies across, and catches himself on the inside foot, leaning back
@@ -16,8 +15,14 @@ const curve=(...p)=>{const n=p.length,m=p.map((q,i)=>{if(!i||i===n-1)return 0;co
  return x=>{if(x<=p[0][0])return p[0][1];if(x>=p[n-1][0])return p[n-1][1];let i=1;while(x>p[i][0])i++;const a=p[i-1],b=p[i],h=b[0]-a[0],t=(x-a[0])/h,t2=t*t,t3=t2*t;return(2*t3-3*t2+1)*a[1]+(t3-2*t2+t)*h*m[i-1]+(3*t2-2*t3)*b[1]+(t3-t2)*h*m[i]}};
 const D=PI/180,deg=(...p)=>curve(...p.map(q=>[q[0],q[1]*D]));
 // one leg in the air, from toe-off (0) to landing (1). thigh: ahead of straight down. knee: how far it's bent. foot: toes down is +
-const RUN={thigh:deg([0,-36],[.12,-37],[.32,-2],[.52,52],[.7,86],[.82,76],[.93,47],[1,28]),knee:deg([0,14],[.15,56],[.34,114],[.5,118],[.68,88],[.82,46],[.93,16],[1,13]),foot:deg([0,58],[.14,82],[.32,74],[.5,42],[.68,8],[.84,-12],[.94,-9],[1,0])},
+// Flat out, the leg that pushed is kicked out long and high behind him, folds up as it comes through, and the knee is punched up to his waist
+const RUN={thigh:deg([0,-42],[.14,-68],[.28,-60],[.45,2],[.61,60],[.76,90],[.87,74],[.95,46],[1,31]),knee:deg([0,16],[.14,36],[.28,82],[.44,118],[.6,110],[.76,84],[.88,50],[.96,28],[1,22]),foot:deg([0,58],[.14,84],[.32,76],[.5,46],[.7,12],[.86,-12],[.95,-9],[1,0])},
  JOG={thigh:deg([0,-18],[.12,-13],[.35,10],[.6,27],[.78,28],[1,19]),knee:deg([0,30],[.16,52],[.36,66],[.6,46],[.8,20],[1,12]),foot:deg([0,40],[.2,48],[.45,22],[.7,-6],[.9,-12],[1,0])};
+// how each version runs. freq: steps a second with each leg, from a walk to flat out (at the speed given third).
+// reach: how much ground passes under a foot while it's down, the same way
+const G={run:{freq:[1.1,2.4,6.2],reach:[.34,.9,5]}, // Beach Bowl and League Night
+ glide:{freq:[.95,2.05,5.6],reach:[.36,.93,4.6]}, // City Club: slower and longer
+ scamper:{freq:[1.2,2.5,6.2],reach:[.3,.66,5]}}; // Flag Bowl '94: quick feet, a lot of air
 // ---- the cuts. steps: [which foot, leaves the ground at, lands at, how far to the side he's going, how far ahead, how high].
 // 'o' is the outside foot, the one he pushes off with, 'i' the inside one. After the last step lands he's running again.
 // The rest is the body, all of it towards the side he's going: lean (whole body), tilt (ribs over hips), hip and tw (which way hips and
@@ -48,7 +53,7 @@ const S={
  patter:{dur:.33,lag:0,steps:[['o',0,.05,-.33,.14,.13],['i',.045,.1,.33,.14,.17],['o',.095,.15,-.33,.12,.17],['i',.145,.2,.33,.12,.17],['o',.195,.25,-.28,.16,.17],['i',.245,.31,.16,.34,.18]],
   low:curve([0,0],[.07,.2],[.2,.19],[.3,.06]),tilt:curve([0,0],[.06,-.36],[.14,.4],[.23,-.34],[.33,0]),hip:curve([0,0],[.07,.2],[.15,-.2],[.24,.18],[.33,0]),tw:curve([0,0],[.07,-.55],[.15,.6],[.24,-.5],[.33,0]),head:curve([0,0],[.1,-.3],[.2,.3],[.3,0]),bend:curve([0,0],[.08,.34],[.2,.3],[.3,.05]),arm:curve([0,0],[.06,.8],[.22,.8],[.3,0])}};
 const FOOT={ball:.122,up:.082}; // from his ankle to the ball of his foot: ahead, and down
-const F=window.FEET={S,curve,ss,
+const F=window.FEET={S,G,curve,ss,
  start(A,n,d){A.ft={n,t:0,d:d<0?-1:1,id:FEET.id=(FEET.id||0)+1}},
  // hands the cut he is in to his body, and counts it down
  tick(A,c,dt){const m=A.ft;if(!m)return;m.t+=dt;if(m.t>=S[m.n].dur){A.ft=null;return}c.ft=m},
@@ -62,9 +67,9 @@ const F=window.FEET={S,curve,ss,
  // steps per second and how long a foot stays down. A full sprint leaves the ground between steps,
  // and coming out of a cut (ck) the feet are quicker and lower.
  // side: how much of it isn't forwards. Backing up and shuffling take short quick steps
- pace(sp,k,ck,side){const q=side||0,f=lerp(1,1.78,ss(.4,6,sp))*(k||1)*(1+.3*(ck||0))*(1+.45*q),reach=lerp(.34,.98,ss(.3,4.6,sp))*(1-.42*q);return{freq:f,duty:cl(reach*f/Math.max(sp,.3),.24,.66)}},
- // moves both feet of body b while he's running or cutting. h: his heading, H: the middle of his hips (a point), run: 0 jogging to 1 flat out
- move(b,m,o){const{H,h,K,ank,freq,duty,run,sp,dt}=o,cut=m&&S[m.n],sh=Math.sin(h),ch=Math.cos(h),LT=FIGURE.LEN.TH,LS=FIGURE.LEN.SH,LG=(LT+LS)*.985,fwd=(b.vx*sh+b.vz*ch)/(sp||1),mv=sp||1,ux=b.vx/mv,uz=b.vz/mv,KL=K*(FIGURE.LEG||1),BF=FOOT.ball*K,BH=FOOT.up*K,Tst=duty/freq,Tsw=(1-duty)/freq;
+ pace(g,sp,k,ck,side){const q=side||0,f=lerp(g.freq[0],g.freq[1],ss(.4,g.freq[2],sp))*(k||1)*(1+.3*(ck||0))*(1+.45*q),reach=lerp(g.reach[0],g.reach[1],ss(.3,g.reach[2],sp))*(1-.42*q);return{freq:f,duty:cl(reach*f/Math.max(sp,.3),.24,.66)}},
+ // moves both feet of body b while he's running or cutting. h: his heading, H: the middle of his hips (a point), run: 0 jogging to 1 flat out, g: one of the runs in G, knee: extra knee drive
+ move(b,m,o){const{H,h,K,ank,freq,duty,run,sp,dt}=o,cut=m&&S[m.n],sh=Math.sin(h),ch=Math.cos(h),LT=FIGURE.LEN.TH,LS=FIGURE.LEN.SH,LG=(LT+LS)*.985,fwd=(b.vx*sh+b.vz*ch)/(sp||1),mv=sp||1,ux=b.vx/mv,uz=b.vz/mv,BF=FOOT.ball*K,BH=FOOT.up*K,Tst=duty/freq,Tsw=(1-duty)/freq;
   // the foot pivots on its ball: where the ankle goes when the heel comes up
   const roll=(f,p)=>{const q=Math.max(0,p),a=BF*(1-Math.cos(q))+BH*Math.sin(q),y=f.yaw;f.p.set(f.gx+Math.sin(y)*a,ank+BF*Math.sin(q)-BH*(1-Math.cos(q)),f.gz+Math.cos(y)*a)};
   const land=(f,hard)=>{f.plant=1;f.air=0;f.gx=f.p.x;f.gz=f.p.z;f.pitch=Math.min(0,f.pitch);f.p.y=ank;f.lift=0;if(o.step)o.step(f,hard)},off=f=>{f.plant=0;f.air=1;f.from.copy(f.p);f.fp=f.pitch;f.u0=-1};
@@ -81,8 +86,8 @@ const F=window.FEET={S,curve,ss,
      else if(next===9)next=q[1]});const q=cut.steps[k];f.edge=0;f.yaw=h;
     if(q&&f.skip!==k&&f.k<=k&&u<q[2]){ // on its way to the next spot
      if(f.k!==k||f.plant||f.air!==2){f.k=k;f.plant=0;f.air=2;f.from.set(f.p.x-H.x,f.p.y,f.p.z-H.z);f.fp=f.pitch;f.t0=u}
-     const w=cl((u-f.t0)/(q[2]-f.t0),0,1),e=ss(0,1,w),hz=-sh*f.s*.09*K,rz=m.d*q[3]*KL-hz,rx=q[4]*KL,far=Math.min(1,Math.sqrt(Math.max(.05,LG*LG-(H.y-ank)*(H.y-ank)))*.97/Math.hypot(rz,rx)),tx=sh*rx*far,tz=ch*rx*far+hz+rz*far; // measured from his hips, so it travels with him, and never further than the leg is long
-     f.p.set(H.x+lerp(f.from.x,tx,e),lerp(f.from.y,ank,ss(.25,1,w))+Math.sin(PI*Math.pow(w,.8))*q[5]*K,H.z+lerp(f.from.z,tz,e));
+     const w=cl((u-f.t0)/(q[2]-f.t0),0,1),e=ss(0,1,w),hz=-sh*f.s*.09*K,rz=m.d*q[3]*K-hz,rx=q[4]*K,far=Math.min(1,Math.sqrt(Math.max(.05,LG*LG-(H.y-ank)*(H.y-ank)))*.97/Math.hypot(rz,rx)),tx=sh*rx*far,tz=ch*rx*far+hz+rz*far; // measured from his hips, so it travels with him, and never further than the leg is long. A heel that was kicked up high comes down first: his hips are about to drop
+     f.p.set(H.x+lerp(f.from.x,tx,e),ank+Math.min(f.from.y-ank,.2*K)*(1-ss(.25,1,w))+Math.max(0,f.from.y-ank-.2*K)*(1-ss(0,.4,w))+Math.sin(PI*Math.pow(w,.8))*q[5]*K,H.z+lerp(f.from.z,tz,e));
      f.pitch=lerp(f.fp,0,ss(0,.8,w))+.5*Math.sin(PI*w)*(q[5]>.12?1:.3);f.yaw=h-m.d*sh*-.18*e*(q[3]>0?1:-1);return}
     if(q&&f.air===2){f.p.y=ank;f.pitch=0;f.yaw=h;land(f,Math.abs(q[3])>.3?26:12)}
     if(f.plant){ // pushing: up onto the inside edge of the ball of the foot, until the leg is straight and the push is over
@@ -102,8 +107,8 @@ const F=window.FEET={S,curve,ss,
     const[over,dx,dz]=reachable(f);if(over>0){const more=Math.min(over*5,.5);f.pitch=Math.min(1.25,f.pitch+more);roll(f,f.pitch);const[o2,x2,z2]=reachable(f);if(o2>0){f.gx+=x2*o2;f.gz+=z2*o2;roll(f,f.pitch);if(k>.5&&o2>.02*K){off(f);f.early=1}}}}
    else{const u=Math.max(0,(p-duty)/(1-duty)),left=(1-u)*Tsw;if(f.plant)off(f);
     // where the leg would be by the book, in the plane he's moving in
-    const th=lerp(JOG.thigh(u),RUN.thigh(u),run)*(o.knee?1+(o.knee)*ss(.2,.6,u)*ss(1,.8,u):1),kn=lerp(JOG.knee(u),RUN.knee(u),run),a=(LT*Math.sin(th)+LS*Math.sin(th-kn)),y=-LT*Math.cos(th)-LS*Math.cos(th-kn),lead=.36*Tst*sp+brake;
-    const T=lerp(JOG.thigh(1),RUN.thigh(1),run),N=lerp(JOG.knee(1),RUN.knee(1),run),a1=LT*Math.sin(T)+LS*Math.sin(T-N),y1=-LT*Math.cos(T)-LS*Math.cos(T-N),e1=ss(.45,1,u),pitch=lerp(JOG.foot(u),RUN.foot(u),run);
+    const th=Math.min(1.95,lerp(JOG.thigh(u),RUN.thigh(u),run)*(o.knee?1+o.knee*ss(.3,.7,u)*ss(1,.86,u):1)),kn=lerp(JOG.knee(u),RUN.knee(u),run),a=LT*Math.sin(th)+LS*Math.sin(th-kn),y=-LT*Math.cos(th)-LS*Math.cos(th-kn),lead=.34*Tst*sp+brake;
+    const T=lerp(JOG.thigh(1),RUN.thigh(1),run),N=lerp(JOG.knee(1),RUN.knee(1),run),a1=LT*Math.sin(T)+LS*Math.sin(T-N),y1=-LT*Math.cos(T)-LS*Math.cos(T-N),e1=ss(.55,1,u),pitch=lerp(JOG.foot(u),RUN.foot(u),run);
     const A=a+(lead-a1)*e1,Yb=H.y+y+(ank-H.y-y1)*e1; // ends exactly on the ground, exactly one stride ahead
     // running backwards or sideways there's no knee drive, just a low quick step
     const g=ss(0,1,u)*.6+u*.4,A2=lerp(-.55*Tst*sp,.5*Tst*sp,g),Y2=ank+(.07+.1*run)*Math.sin(PI*u)*K;
